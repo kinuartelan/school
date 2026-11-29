@@ -464,7 +464,7 @@
                 </div>
 
                 <div id="adminTabDashboard" class="space-y-6">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
                             <div class="w-12 h-12 bg-sky-100 text-sky-600 rounded-xl flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-users"></i></div>
                             <div><p class="text-xs text-slate-500 font-semibold uppercase">Total Enrolled Teachers</p><h3 id="statTotalTeachers" class="text-2xl font-bold text-slate-800">0</h3></div>
@@ -476,6 +476,10 @@
                         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
                             <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-book-open-reader"></i></div>
                             <div><p class="text-xs text-slate-500 font-semibold uppercase">Successful Reflections Submitted</p><h3 id="statSuccessfulRef" class="text-2xl font-bold text-purple-600">0 / 0</h3></div>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-xl flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-clipboard-check"></i></div>
+                            <div><p class="text-xs text-slate-500 font-semibold uppercase">Lesson Plan Rubrics Accomplished</p><h3 id="statSuccessfulRubrics" class="text-2xl font-bold text-amber-600">0 / 0</h3></div>
                         </div>
                     </div>
 
@@ -772,6 +776,8 @@
         let activeRubricUid = null;
         let activeRubricWeek = null;
         let activeRubricIsAdmin = false;
+        let allRubricRecords = {};
+        let teacherRubricRecords = {};
 
         let currentUser = null;
         let currentUserRole = null;
@@ -1112,8 +1118,10 @@
             filteredTeacherHistory = [...teacherHistoryRecords];
             teacherHistoryPage = 1;
 
+            await loadTeacherRubricCache(uid);
             renderTeacherDashboard();
             renderTeacherHistoryTable();
+            renderTeacherSubmissionCalendar();
         }
 
         function getCurrentTeacherWeekRecord() {
@@ -1219,9 +1227,13 @@
             return {};
         }
 
-        function changeTeacherCalendarMonth(delta) {
+        async function changeTeacherCalendarMonth(delta) {
             teacherCalendarMonth = new Date(teacherCalendarMonth.getFullYear(), teacherCalendarMonth.getMonth() + delta, 1);
             renderTeacherSubmissionCalendar();
+            if (currentUser && currentUser.role === 'teacher') {
+                await loadTeacherRubricCache(currentUser.uid);
+                renderTeacherSubmissionCalendar();
+            }
         }
 
         function openTeacherCalendarWeek(dateText) {
@@ -1232,6 +1244,14 @@
             changeTeacherWeek(weekKey, true);
             const wrap = document.getElementById('teacherWeekSelectorWrap');
             if (wrap) wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        async function openTeacherCalendarRubric(dateText) {
+            const selectedDate = new Date(`${dateText}T12:00:00`);
+            if (isNaN(selectedDate.getTime())) return;
+            const weekKey = getWeekStorageKey(selectedDate);
+            await changeTeacherWeek(weekKey, true);
+            switchTeacherTab('rubrics');
         }
 
         function renderTeacherSubmissionCalendar() {
@@ -1312,7 +1332,13 @@
                 button.type = 'button';
                 button.className = `min-h-[76px] p-1.5 border rounded-lg flex flex-col items-center justify-center gap-1 transition ${stateClass} ${inMonth ? '' : 'opacity-40'}`;
                 button.title = `${dateText} · ${getWeekDisplayLabel(weekKey)} · ${status || 'Future / weekend'}. Click to open this teaching week.`;
-                button.innerHTML = `<span class="text-sm font-bold">${date.getDate()}</span><span class="text-[9px] leading-tight text-center">${status}</span>`;
+                const rubricRec = teacherRubricRecords[getRubricCacheKey(currentUser.uid, weekKey)];
+                const rubricDone = isRubricCompleted(rubricRec);
+                const isMonday = date.getDay() === 1;
+                const rubricBadgeHtml = isMonday && date <= today
+                    ? `<span onclick="event.stopPropagation(); openTeacherCalendarRubric('${dateText}')" class="mt-0.5 px-1.5 py-0.5 rounded text-[8px] font-bold ${rubricDone ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-slate-200/80 text-slate-600 hover:bg-amber-100 hover:text-amber-800'}" title="Click to open Lesson Plan Rubric for ${getWeekDisplayLabel(weekKey)}">${rubricDone ? 'Rubric ✓' : 'Rubric'}</span>`
+                    : '';
+                button.innerHTML = `<span class="text-sm font-bold">${date.getDate()}</span><span class="text-[9px] leading-tight text-center">${status}</span>${rubricBadgeHtml}`;
                 button.onclick = () => openTeacherCalendarWeek(dateText);
                 container.appendChild(button);
             }
@@ -1735,6 +1761,7 @@
 
             populateAdminTeacherDropdown();
             populateAdminWeekSelector();
+            await loadAdminRubricsForWeek(selectedAdminWeekKey || getWeekStorageKey());
             applyAdminFilters(false);
             populateAdminAnalyticsTeacher();
             renderAdminDashboard();
@@ -1824,11 +1851,13 @@
             select.value = teachers.some(t => t.id === previous) ? previous : '';
         }
 
-        function changeAdminAnalyticsWeek(weekKey) {
+        async function changeAdminAnalyticsWeek(weekKey) {
             selectedAdminWeekKey = weekKey || getWeekStorageKey();
             const uploadWeek = document.getElementById('adminDateFilter');
             if (uploadWeek) uploadWeek.value = selectedAdminWeekKey;
             applyAdminFilters(true);
+            await loadAdminRubricsForWeek(selectedAdminWeekKey);
+            renderAdminDashboard();
         }
 
         function applyAdminFilters(resetPage = true) {
@@ -1957,9 +1986,12 @@
             const enrolled = teachers.length;
             const submitted = Math.min(enrolled, submittedTeacherIds.size);
             const notSubmitted = Math.max(0, enrolled - submitted);
+            const rubricsDoneCount = teachers.filter(t => isRubricCompleted(allRubricRecords[getRubricCacheKey(t.id, weekKey)])).length;
             document.getElementById('statTotalTeachers').innerText = enrolled;
             document.getElementById('statSuccessfulLp').innerText = `${lpCount} / ${Math.max(enrolled, lpCount)}`;
             document.getElementById('statSuccessfulRef').innerText = `${lpWithReflection} / ${lpCount}`;
+            const rubricStatEl = document.getElementById('statSuccessfulRubrics');
+            if (rubricStatEl) rubricStatEl.innerText = `${rubricsDoneCount} / ${enrolled}`;
 
             const weekSelect = document.getElementById('adminAnalyticsWeek');
             if (weekSelect) weekSelect.value = weekKey;
@@ -1994,14 +2026,15 @@
                     <div class="flex justify-between items-center p-3 rounded-lg bg-slate-50"><span class="text-sm text-slate-600">Lesson plans uploaded</span><strong class="text-lg text-sky-700">${lpCount}</strong></div>
                     <div class="flex justify-between items-center p-3 rounded-lg bg-slate-50"><span class="text-sm text-slate-600">Teachers who submitted</span><strong class="text-lg text-emerald-700">${submitted} / ${enrolled}</strong></div>
                     <div class="flex justify-between items-center p-3 rounded-lg bg-slate-50"><span class="text-sm text-slate-600">Lesson plans with reflection</span><strong class="text-lg text-purple-700">${lpWithReflection} / ${lpCount}</strong></div>
-                    <div class="flex justify-between items-center p-3 rounded-lg bg-slate-50"><span class="text-sm text-slate-600">Reflection entries</span><strong class="text-lg text-purple-700">${reflectionCount}</strong></div>`;
+                    <div class="flex justify-between items-center p-3 rounded-lg bg-slate-50"><span class="text-sm text-slate-600">Reflection entries</span><strong class="text-lg text-purple-700">${reflectionCount}</strong></div>
+                    <div class="flex justify-between items-center p-3 rounded-lg bg-amber-50/70"><span class="text-sm text-amber-900">Lesson plan rubrics accomplished</span><strong class="text-lg text-amber-700">${rubricsDoneCount} / ${enrolled}</strong></div>`;
             }
 
             populateAdminAnalyticsTeacher();
             renderAdminTeacherAnalytics();
         }
 
-        function renderAdminTeacherAnalytics() {
+        async function renderAdminTeacherAnalytics() {
             const container = document.getElementById('adminTeacherAnalytics');
             const select = document.getElementById('adminAnalyticsTeacher');
             if (!container || !select) return;
@@ -2010,6 +2043,8 @@
                 container.innerHTML = '<p class="text-sm text-slate-400 text-center py-10">Select a teacher to view their submission history.</p>';
                 return;
             }
+            await loadAdminRubricsForTeacher(uid);
+            if (select.value !== uid) return;
             const teacher = teachers.find(t => t.id === uid);
             const weekKeys = getWeekKeysForAnalytics(uid);
             const records = allSubmissionRecords.filter(r => r.uid === uid);
@@ -2017,7 +2052,8 @@
                 const record = records.find(r => r.weekKey === key);
                 const plans = record ? getRecordPlansForWeek(record, key) : [];
                 const refs = plans.reduce((sum, plan) => sum + getReflectionEntriesForPlan(record, plan, key).length, 0);
-                return { key, label: getWeekDisplayLabel(key), plans: plans.length, reflections: refs, averageReflections: plans.length ? refs / plans.length : 0 };
+                const rubricDone = isRubricCompleted(allRubricRecords[getRubricCacheKey(uid, key)]);
+                return { key, label: getWeekDisplayLabel(key), plans: plans.length, reflections: refs, averageReflections: plans.length ? refs / plans.length : 0, rubricDone };
             });
             const maxValue = Math.max(1, ...data.map(d => Math.max(d.plans, d.reflections)));
             const width = Math.max(650, data.length * 58);
@@ -2047,6 +2083,7 @@
                             <span class="text-slate-600">${escapeHtml(d.label)}</span>
                             <span class="font-semibold ${d.plans ? 'text-emerald-700' : 'text-rose-600'}">${d.plans ? `${d.plans} LP upload${d.plans === 1 ? '' : 's'}` : 'NO LP UPLOAD'}</span>
                             <span class="text-purple-700">${d.reflections} reflection${d.reflections === 1 ? '' : 's'} · ${d.averageReflections.toFixed(1)} / LP</span>
+                            <span class="font-semibold ${d.rubricDone ? 'text-amber-700' : 'text-slate-400'}">${d.rubricDone ? 'Rubric ✓' : 'No Rubric'}</span>
                         </div>`).join('')}
                 </div>`).join('');
             const totalPlans = data.reduce((sum, d) => sum + d.plans, 0);
@@ -2116,7 +2153,7 @@
                         <div class="text-slate-400">${escapeHtml(getWeekDisplayLabel(rec.weekKey))}</div>
                     </td>
                     <td class="p-4">
-                        ${plans.length ? plans.map(plan => `<div class="mb-1"><a href="${escapeHtml(plan.fileUrl || '#')}" target="_blank" class="inline-flex items-center px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 font-semibold text-xs border border-sky-200"><i class="fa-solid fa-file-arrow-down mr-1.5"></i>${escapeHtml(plan.title || 'NO TITLE')}</a></div>`).join('') : `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-500">Not Uploaded</span>`}
+                        ${plans.length ? plans.map(plan => `<div class="mb-1 flex items-center gap-1.5"><a href="${escapeHtml(plan.fileUrl || '#')}" target="_blank" class="inline-flex items-center px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 font-semibold text-xs border border-sky-200"><i class="fa-solid fa-file-arrow-down mr-1.5"></i>${escapeHtml(plan.title || 'NO TITLE')}</a><button type="button" onclick="deleteLessonPlanItem('${escapeHtml(rec.docId)}', '${escapeHtml(rec.uid)}', '${escapeHtml(plan.id)}')" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-lg text-xs font-semibold transition" title="Delete only this lesson plan & its reflections"><i class="fa-solid fa-trash-can"></i></button></div>`).join('') : `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-500">Not Uploaded</span>`}
                     </td>
                     <td class="p-4">
                         ${reflectionCount > 0
@@ -2160,6 +2197,81 @@
                 : `Showing ${startIndex + 1} to ${endIndex} of ${total} entries`;
             document.getElementById('adminPrevBtn').disabled = adminPage <= 1;
             document.getElementById('adminNextBtn').disabled = endIndex >= total;
+        }
+
+        async function deleteLessonPlanItem(docId, uid, planId) {
+            if (!currentUser || currentUser.role !== "admin") return;
+            const rec = allSubmissionRecords.find(r => r.docId === docId);
+            if (!rec) return;
+            const plans = getTeacherLessonPlans(rec);
+            const targetPlan = plans.find(p => String(p.id) === String(planId));
+            const label = targetPlan ? (targetPlan.title || targetPlan.fileName || planId) : planId;
+            if (!confirm(`Delete only the lesson plan "${label}" along with its tagged reflections and discussion thread? Other lesson plans for this week will remain intact.`)) return;
+
+            try {
+                const remainingPlans = plans.filter(p => String(p.id) !== String(planId));
+                const updatedReflections = { ...(rec.reflections || {}) };
+                if (updatedReflections[planId]) {
+                    delete updatedReflections[planId];
+                }
+                if (String(planId).startsWith('legacy-')) {
+                    ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].forEach(d => {
+                        delete updatedReflections[d];
+                    });
+                }
+
+                const updatedReflectionFiles = { ...(rec.reflectionFiles || {}) };
+                if (updatedReflectionFiles[planId]) {
+                    delete updatedReflectionFiles[planId];
+                }
+
+                const historyRef = db.collection('submission_history').doc(docId);
+                const threadSnap = await historyRef.collection('reflection_threads').get();
+                const threadDeletes = [];
+                threadSnap.forEach(tDoc => {
+                    const tData = tDoc.data() || {};
+                    if (String(tData.planId || '') === String(planId) || tDoc.id.startsWith(encodeURIComponent(String(planId)) + '_')) {
+                        threadDeletes.push(
+                            tDoc.ref.collection('messages').get().then(msgSnap =>
+                                Promise.all(msgSnap.docs.map(m => m.ref.delete().catch(() => {})))
+                            ).then(() => tDoc.ref.delete().catch(() => {}))
+                        );
+                    }
+                });
+                await Promise.all(threadDeletes);
+
+                const latestRemaining = remainingPlans.length ? remainingPlans[remainingPlans.length - 1] : null;
+                const hasAnyReflections = Object.keys(updatedReflections).length > 0;
+                const remainingExcelUrls = Object.values(updatedReflectionFiles).map(f => f && f.fileUrl).filter(Boolean);
+                const nextExcelUrl = remainingExcelUrls.length ? remainingExcelUrls[remainingExcelUrls.length - 1] : null;
+
+                if (!remainingPlans.length && !hasAnyReflections) {
+                    await historyRef.delete().catch(() => {});
+                    const latestSub = await db.collection('submissions').doc(uid).get();
+                    if (latestSub.exists && (latestSub.data().weekKey === rec.weekKey || !latestSub.data().weekKey)) {
+                        await db.collection('submissions').doc(uid).delete().catch(() => {});
+                    }
+                } else {
+                    const updatePayload = {
+                        lessonPlans: remainingPlans,
+                        lessonPlan: latestRemaining,
+                        reflections: updatedReflections,
+                        reflectionFiles: updatedReflectionFiles,
+                        reflectionExcelUrl: nextExcelUrl
+                    };
+                    await historyRef.set(updatePayload, { merge: true });
+                    const latestSub = await db.collection('submissions').doc(uid).get();
+                    if (latestSub.exists && (latestSub.data().weekKey === rec.weekKey || !latestSub.data().weekKey)) {
+                        await db.collection('submissions').doc(uid).set(updatePayload, { merge: true });
+                    }
+                }
+
+                await loadAdminData();
+                showToast(`Deleted "${label}" and its tagged reflections successfully.`, "success");
+            } catch (error) {
+                console.error(error);
+                showToast("Unable to delete lesson plan: " + error.message, "error");
+            }
         }
 
         async function deleteSubmissionRecord(docId, uid) {
@@ -2747,6 +2859,59 @@
             }
         });
 
+        
+        function getRubricCacheKey(uid, weekKey) {
+            return `${uid}_${weekKey}`;
+        }
+
+        function isRubricCompleted(record) {
+            if (!record) return false;
+            const ratings = Array.isArray(record.ratings) ? record.ratings.filter(r => r === 'Yes' || r === 'Not Yet') : [];
+            return ratings.length > 0 || Boolean(String(record.coachingNotes || '').trim());
+        }
+
+        async function loadTeacherRubricCache(uid) {
+            if (!uid) return;
+            const weekKeys = new Set(getAllowedTeacherWeekKeys());
+            teacherHistoryRecords.forEach(r => { if (r.weekKey) weekKeys.add(r.weekKey); });
+            const calStart = new Date(teacherCalendarMonth.getFullYear(), teacherCalendarMonth.getMonth(), 1);
+            for (let i = -7; i <= 42; i += 7) {
+                const d = new Date(calStart);
+                d.setDate(calStart.getDate() + i);
+                weekKeys.add(getWeekStorageKey(d));
+            }
+            const tasks = Array.from(weekKeys).map(async weekKey => {
+                try {
+                    const res = await rubricApiRequest('loadRubric', { targetUid: uid, weekKey });
+                    teacherRubricRecords[getRubricCacheKey(uid, weekKey)] = res && res.record ? res.record : null;
+                } catch (e) {}
+            });
+            await Promise.all(tasks);
+        }
+
+        async function loadAdminRubricsForWeek(weekKey) {
+            if (!weekKey || !teachers.length) return;
+            const tasks = teachers.map(async t => {
+                try {
+                    const res = await rubricApiRequest('loadRubric', { targetUid: t.id, weekKey });
+                    allRubricRecords[getRubricCacheKey(t.id, weekKey)] = res && res.record ? res.record : null;
+                } catch (e) {}
+            });
+            await Promise.all(tasks);
+        }
+
+        async function loadAdminRubricsForTeacher(uid) {
+            if (!uid) return;
+            const weekKeys = getWeekKeysForAnalytics(uid);
+            const tasks = weekKeys.map(async weekKey => {
+                try {
+                    const res = await rubricApiRequest('loadRubric', { targetUid: uid, weekKey });
+                    allRubricRecords[getRubricCacheKey(uid, weekKey)] = res && res.record ? res.record : null;
+                } catch (e) {}
+            });
+            await Promise.all(tasks);
+        }
+
         async function rubricApiRequest(action, payload = {}) {
             const user = auth.currentUser;
             if (!user) throw new Error('Your session has expired. Please sign in again.');
@@ -2886,8 +3051,16 @@
                 const result = await rubricApiRequest('saveRubric', { record });
                 record.spreadsheetUrl = result.spreadsheetUrl || '';
                 activeRubricRecord = record;
+                teacherRubricRecords[getRubricCacheKey(uid, weekKey)] = record;
+                allRubricRecords[getRubricCacheKey(uid, weekKey)] = record;
                 showToast('Lesson Plan Rubric saved successfully.', 'success');
-                if (isAdmin) await loadAdminSelectedRubric(); else await loadTeacherRubric();
+                if (isAdmin) {
+                    await loadAdminSelectedRubric();
+                    renderAdminDashboard();
+                } else {
+                    await loadTeacherRubric();
+                    renderTeacherSubmissionCalendar();
+                }
             } catch (error) {
                 showToast('Unable to save rubric: ' + error.message, 'error');
             }
