@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client/Citizens Satisfaction Survey - Kinuartelan Integrated School</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #ffffff !important; }
+            .print-shadow-none { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col antialiased">
+
+    <!-- Top Header -->
+    <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md no-print">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center space-x-3 min-w-0">
+                <img src="https://i.postimg.cc/RCGdjB8L/school-logo-png.png" alt="School Logo" class="w-10 h-10 object-contain rounded-lg bg-white p-1 shrink-0">
+                <div class="min-w-0">
+                    <h1 class="font-bold text-sm sm:text-base leading-tight truncate">Kinuartelan Integrated School</h1>
+                    <p class="text-[11px] text-slate-400 truncate">Client/Citizens Satisfaction Survey (Annex A)</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <span id="adminSessionPill" class="hidden items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                    <i class="fa-solid fa-user-shield"></i> Admin Active
+                </span>
+                <button type="button" id="adminLockoutBtn" onclick="logoutAdminView()" class="hidden px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-300 hover:text-rose-200 text-xs font-semibold border border-slate-700 transition">
+                    <i class="fa-solid fa-lock mr-1"></i> Lock Admin
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Survey Form Card (Visible by default when visiting satisfactory.html) -->
+        <section id="surveyFormSection" class="bg-white rounded-2xl shadow-lg border border-slate-200 p-5 sm:p-8 print-shadow-none space-y-6">
+
+            <!-- DepEd / Annex A Header -->
+            <div class="space-y-3 border-b border-slate-200 pb-5">
+                <div class="flex items-center justify-between text-xs font-bold text-slate-600">
+                    <span>Annex A</span>
+                </div>
+
+                <div class="text-center space-y-1">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Department_of_Education_%28Philippines%29.svg/240px-Department_of_Education_%28Philippines%29.svg.png"
+                         onerror="this.src='https://i.postimg.cc/RCGdjB8L/school-logo-png.png'"
+                         alt="DepEd Logo" class="w-14 h-14 mx-auto object-contain mb-1">
+                    <p class="text-xs font-semibold text-slate-700">Republic of the Philippines</p>
+                    <p class="text-sm font-extrabold text-slate-900">Department of Education</p>
+                    <p class="text-[11px] font-semibold text-sky-800">Region V - Bicol · Schools Division of Albay · Kinuartelan Integrated School</p>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-300 rounded-lg px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h2 class="font-bold text-sm sm:text-base text-slate-900">Client/Citizens Satisfaction Survey Form</h2>
+                    <div class="flex items-center gap-2 text-xs">
+                        <label for="controlNoInput" class="font-bold text-slate-700">Control No.:</label>
+                        <input type="text" id="controlNoInput" readonly class="px-2.5 py-1 bg-white border border-slate-300 rounded font-mono font-bold text-slate-800 text-xs w-44">
+                    </div>
+                </div>
+
+                <div class="text-center pt-1">
+                    <p class="italic font-bold text-xs text-slate-800">Your experience matters to us!</p>
+                    <p class="italic text-xs text-slate-600">Ang iyong karanasan ay mahalaga sa amin!</p>
+                </div>
+            </div>
+
+            <form id="satisfactionSurveyForm" onsubmit="handleSurveySubmit(event)" class="space-y-6">
+
+                <!-- I. Client Information -->
+                <div class="space-y-4">
+                    <h3 class="font-bold text-sm text-slate-900 border-b border-slate-200 pb-1.5">
+                        I. Client Information <span class="italic font-normal text-slate-600">(Impormasyon ng Kliyente)</span>
+                    </h3>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="clientName" class="block text-xs font-bold text-slate-800">Name (Optional)</label>
+                            <span class="block text-[11px] italic text-slate-500 mb-1">Pangalan (Opsyonal)</span>
+                            <input type="text" id="clientName" placeholder="e.g., Juan Dela Cruz"
+                                   class="w-full px-3 py-2 border-b-2 border-slate-300 focus:border-sky-600 bg-slate-50/50 focus:bg-white outline-none text-sm transition">
+                        </div>
+
+                        <div>
+                            <label for="dateVisited" class="block text-xs font-bold text-slate-800">Date Visited <span class="text-rose-600">*</span></label>
+                            <span class="block text-[11px] italic text-slate-500 mb-1">Petsa ng Pagbisita</span>
+                            <input type="date" id="dateVisited" required
+                                   class="w-full px-3 py-2 border-b-2 border-slate-300 focus:border-sky-600 bg-slate-50/50 focus:bg-white outline-none text-sm transition">
+                        </div>
+
+                        <div>
+                            <label for="officeVisited" class="block text-xs font-bold text-slate-800">Office visited <span class="text-rose-600">*</span></label>
+                            <span class="block text-[11px] italic text-slate-500 mb-1">Opisina na binisita</span>
+                            <input type="text" id="officeVisited" required placeholder="e.g., Principal's Office / Registrar / Faculty Room"
+                                   class="w-full px-3 py-2 border-b-2 border-slate-300 focus:border-sky-600 bg-slate-50/50 focus:bg-white outline-none text-sm transition">
+                        </div>
+
+                        <div>
+                            <label for="contactDetails" class="block text-xs font-bold text-slate-800">Contact details</label>
+                            <span class="block text-[11px] italic text-slate-500 mb-1">Detalye ng kontak (Mobile / Email)</span>
+                            <input type="text" id="contactDetails" placeholder="e.g., 09XX-XXX-XXXX or email@example.com"
+                                   class="w-full px-3 py-2 border-b-2 border-slate-300 focus:border-sky-600 bg-slate-50/50 focus:bg-white outline-none text-sm transition">
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label for="serviceReceived" class="block text-xs font-bold text-slate-800">Service/s received <span class="text-rose-600">*</span></label>
+                            <span class="block text-[11px] italic text-slate-500 mb-1">Serbisyo/ng natanggap</span>
+                            <input type="text" id="serviceReceived" required placeholder="e.g., Request for Form 137 / Certification / Consultation / Enrollment"
+                                   class="w-full px-3 py-2 border-b-2 border-slate-300 focus:border-sky-600 bg-slate-50/50 focus:bg-white outline-none text-sm transition">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- II. Client Satisfaction Rating -->
+                <div class="space-y-3">
+                    <div>
+                        <h3 class="font-bold text-sm text-slate-900">II. Client Satisfaction Rating</h3>
+                        <p class="text-xs text-slate-700 mt-0.5">
+                            Kindly rate the quality of service provided by checking the appropriate box. Leave as blank if the criterion is not applicable for the service.
+                        </p>
+                        <p class="text-[11px] italic text-slate-500">
+                            (Lagyan ng tsek ang kahong naaayon sa iyong karanasan ukol sa serbisyong natanggap. Iwanang blangko ang pamantayan kung ito ay hindi angkop sa serbisyong natanggap.)
+                        </p>
+                    </div>
+
+                    <div class="overflow-x-auto border border-slate-400 rounded-lg">
+                        <table class="w-full border-collapse text-left min-w-[740px]">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-900 text-[11px] border-b border-slate-400">
+                                    <th class="p-3 font-extrabold uppercase border-r border-slate-400 w-[44%]">CRITERIA</th>
+                                    <th class="p-2 text-center border-r border-slate-400 w-[11.2%]">
+                                        <div class="w-7 h-7 mx-auto mb-1 rounded-full bg-rose-500 text-white flex items-center justify-center text-sm shadow-sm">
+                                            <i class="fa-regular fa-face-angry"></i>
+                                        </div>
+                                        <div class="font-bold leading-tight">Very Dissatisfied</div>
+                                        <div class="italic font-normal text-[10px] text-slate-600 leading-tight">Lubhang hindi nasisiyahan</div>
+                                    </th>
+                                    <th class="p-2 text-center border-r border-slate-400 w-[11.2%]">
+                                        <div class="w-7 h-7 mx-auto mb-1 rounded-full bg-orange-500 text-white flex items-center justify-center text-sm shadow-sm">
+                                            <i class="fa-regular fa-face-frown"></i>
+                                        </div>
+                                        <div class="font-bold leading-tight">Dissatisfied</div>
+                                        <div class="italic font-normal text-[10px] text-slate-600 leading-tight">Hindi nasisiyahan</div>
+                                    </th>
+                                    <th class="p-2 text-center border-r border-slate-400 w-[11.2%]">
+                                        <div class="w-7 h-7 mx-auto mb-1 rounded-full bg-amber-400 text-slate-900 flex items-center justify-center text-sm shadow-sm">
+                                            <i class="fa-regular fa-face-meh"></i>
+                                        </div>
+                                        <div class="font-bold leading-tight">Neutral</div>
+                                        <div class="italic font-normal text-[10px] text-slate-600 leading-tight">&nbsp;</div>
+                                    </th>
+                                    <th class="p-2 text-center border-r border-slate-400 w-[11.2%]">
+                                        <div class="w-7 h-7 mx-auto mb-1 rounded-full bg-lime-500 text-white flex items-center justify-center text-sm shadow-sm">
+                                            <i class="fa-regular fa-face-smile"></i>
+                                        </div>
+                                        <div class="font-bold leading-tight">Satisfied</div>
+                                        <div class="italic font-normal text-[10px] text-slate-600 leading-tight">Nasisiyahan</div>
+                                    </th>
+                                    <th class="p-2 text-center w-[11.2%]">
+                                        <div class="w-7 h-7 mx-auto mb-1 rounded-full bg-emerald-600 text-white flex items-center justify-center text-sm shadow-sm">
+                                            <i class="fa-regular fa-face-laugh-beam"></i>
+                                        </div>
+                                        <div class="font-bold leading-tight">Very Satisfied</div>
+                                        <div class="italic font-normal text-[10px] text-slate-600 leading-tight">Lubhang nasisiyahan</div>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody id="criteriaTableBody" class="divide-y divide-slate-300 text-xs">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- III. Suggestions / Compliments / Comments -->
+                <div class="space-y-2">
+                    <h3 class="font-bold text-sm text-slate-900">
+                        III. Suggestions/Compliments/Comments <span class="italic font-normal text-slate-600">(Suhestiyon/Papuri/Komento)</span>
+                    </h3>
+                    <textarea id="suggestionsInput" rows="3" placeholder="Write your suggestions, compliments, or comments here..."
+                              class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm resize-y"></textarea>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 no-print">
+                    <button type="button" onclick="resetSurveyForm()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                        <i class="fa-solid fa-rotate-left mr-1.5"></i> Clear Form
+                    </button>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button type="button" onclick="downloadSurveyPdf()" class="px-4 py-2.5 bg-slate-700 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shadow transition">
+                            <i class="fa-solid fa-file-pdf mr-1.5"></i> Download PDF
+                        </button>
+                        <button type="submit" id="submitSurveyBtn" class="px-6 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-sky-500/25 transition">
+                            <i class="fa-solid fa-paper-plane mr-1.5"></i> Submit Survey
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Submission Confirmation Box -->
+                <div id="surveySuccessBanner" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl p-4 text-xs space-y-1 no-print">
+                    <div class="font-bold text-sm flex items-center text-emerald-800">
+                        <i class="fa-solid fa-circle-check mr-2 text-emerald-600"></i> Survey Submitted & Saved to Google Drive!
+                    </div>
+                    <p id="surveySuccessDetail" class="text-emerald-800"></p>
+                </div>
+            </form>
+
+            <!-- Footer Privacy Notice -->
+            <div class="border-t border-slate-200 pt-4 text-center space-y-2">
+                <p class="italic font-bold text-xs text-slate-800">Thank you for your valuable input to help us continuously improve our services!</p>
+                <p class="italic text-xs text-slate-600">Maraming salamat sa iyong tulong para sa kaunlaran ng aming serbisyo!</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 text-left text-[10px] text-slate-600 leading-relaxed">
+                    <div>
+                        <p class="font-bold text-center text-slate-800 mb-0.5">Privacy Notice</p>
+                        <p>The personal information included in this document should only be used for the purposes of administering the survey. Any personal information included herein may not be used for other purposes aside from those stated above.</p>
+                    </div>
+                    <div>
+                        <p class="font-bold text-center text-slate-800 mb-0.5 italic">Privacy Notice</p>
+                        <p class="italic">Ang personal na impormasyon at dokumentong ito ay maaari lamang gamitin para sa layunin ng survey na ito. Hindi na maaaring gamitin pa ang mga layunin maliban sa nakasaad.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin Analytics & Records Dashboard (Shown after Ctrl+L login) -->
+        <section id="adminSurveyDashboard" class="hidden space-y-6 no-print">
+            <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <span class="px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-[11px] font-bold uppercase">
+                        Folder: Kinuartelan_Satisfactory_Survey (Yearly Excel)
+                    </span>
+                    <h2 class="text-xl sm:text-2xl font-bold mt-2">Satisfactory Survey Admin & Statistics</h2>
+                    <p class="text-xs text-slate-300 mt-0.5">View individual responses, monthly breakdowns, and custom date-range satisfaction statistics.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="loadSatisfactoryAdminData(true)" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold transition">
+                        <i class="fa-solid fa-rotate mr-1"></i> Refresh Records
+                    </button>
+                    <button type="button" onclick="switchToPublicSurveyView()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold border border-slate-700 transition">
+                        <i class="fa-solid fa-pen-to-square mr-1"></i> Open Survey Form
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Bar: Month + Custom Date Range -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 flex-1">
+                        <div>
+                            <label for="filterMonthSelect" class="block text-xs font-bold uppercase text-slate-600 mb-1">Filter by Month</label>
+                            <select id="filterMonthSelect" onchange="handleMonthFilterChange()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white outline-none focus:ring-2 focus:ring-sky-500">
+                                <option value="ALL">All Months</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="filterRangeStart" class="block text-xs font-bold uppercase text-slate-600 mb-1">Range Start Date</label>
+                            <input type="date" id="filterRangeStart" onchange="handleCustomRangeChange()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
+                        <div>
+                            <label for="filterRangeEnd" class="block text-xs font-bold uppercase text-slate-600 mb-1">Range End Date</label>
+                            <input type="date" id="filterRangeEnd" onchange="handleCustomRangeChange()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
+                        <div>
+                            <label for="filterSearchInput" class="block text-xs font-bold uppercase text-slate-600 mb-1">Search Client / Office / Service</label>
+                            <input type="text" id="filterSearchInput" oninput="applySurveyFilters()" placeholder="Type keyword..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
+                    </div>
+                    <button type="button" onclick="resetAdminFilters()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold shrink-0">
+                        Reset Filters
+                    </button>
+                </div>
+                <p id="activeFilterSummary" class="text-xs font-semibold text-sky-800 bg-sky-50 border border-sky-200 rounded-lg px-3 py-2">
+                    Showing all records
+                </p>
+            </div>
+
+            <!-- Statistics KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-bold uppercase text-slate-500">Total Surveys</p>
+                    <h3 id="statTotalSurveys" class="text-3xl font-extrabold text-slate-900 mt-1">0</h3>
+                    <p id="statTotalRatingsCount" class="text-xs text-slate-500 mt-1">0 criterion ratings</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-bold uppercase text-emerald-700">Satisfied Rate (Satisfied + Very Satisfied)</p>
+                    <h3 id="statSatisfiedRate" class="text-3xl font-extrabold text-emerald-600 mt-1">0.0%</h3>
+                    <p id="statSatisfiedCounts" class="text-xs text-slate-500 mt-1">0 of 0 ratings</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-bold uppercase text-amber-700">Neutral</p>
+                    <h3 id="statNeutralRate" class="text-3xl font-extrabold text-amber-600 mt-1">0.0%</h3>
+                    <p id="statNeutralCounts" class="text-xs text-slate-500 mt-1">0 ratings</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-bold uppercase text-rose-700">Dissatisfied (Dissatisfied + Very Dissatisfied)</p>
+                    <h3 id="statDissatisfiedRate" class="text-3xl font-extrabold text-rose-600 mt-1">0.0%</h3>
+                    <p id="statDissatisfiedCounts" class="text-xs text-slate-500 mt-1">0 ratings</p>
+                </div>
+            </div>
+
+            <!-- Breakdown: Per-Month Summary + Per-Criterion Breakdown -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                    <h3 class="font-bold text-slate-800 text-base mb-1">Per-Month Satisfaction Breakdown</h3>
+                    <p class="text-xs text-slate-500 mb-4">Click any month row to filter the records below</p>
+                    <div id="monthlyStatsContainer" class="overflow-x-auto"></div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                    <h3 class="font-bold text-slate-800 text-base mb-1">Breakdown per Criterion (1 - 8)</h3>
+                    <p class="text-xs text-slate-500 mb-4">Satisfied share across the selected month or date range</p>
+                    <div id="criteriaStatsContainer" class="space-y-3"></div>
+                </div>
+            </div>
+
+            <!-- Individual Saved Surveys Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-base">Individual Saved Surveys</h3>
+                        <p class="text-xs text-slate-500">Inspect complete details of each submitted survey</p>
+                    </div>
+                    <span id="recordsCountBadge" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">0 surveys</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 font-semibold text-xs uppercase border-b border-slate-200">
+                                <th class="p-4">Control No. & Date</th>
+                                <th class="p-4">Client Info</th>
+                                <th class="p-4">Office & Service</th>
+                                <th class="p-4">Satisfaction Summary</th>
+                                <th class="p-4 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="surveysTableBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Ctrl+L Admin Login Modal -->
+    <div id="adminLoginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 relative">
+            <button type="button" onclick="closeAdminLoginModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-11 h-11 rounded-xl bg-slate-900 text-amber-300 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-key"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-900 text-lg">Admin Access</h3>
+                    <p class="text-xs text-slate-500">Sign in to view survey records & satisfaction stats</p>
+                </div>
+            </div>
+
+            <form onsubmit="handleAdminModalLogin(event)" class="space-y-4">
+                <div>
+                    <label for="adminModalUsername" class="block text-xs font-bold uppercase text-slate-600 mb-1">Username</label>
+                    <input type="text" id="adminModalUsername" required autocomplete="off"
+                           class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+                <div>
+                    <label for="adminModalPassword" class="block text-xs font-bold uppercase text-slate-600 mb-1">Password</label>
+                    <input type="password" id="adminModalPassword" required autocomplete="off"
+                           class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shadow">
+                        Unlock Dashboard
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Individual Survey Detail Modal -->
+    <div id="surveyDetailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl p-6 relative max-h-[88vh] flex flex-col">
+            <button type="button" onclick="closeSurveyDetailModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="mb-4 pr-6">
+                <h3 id="detailModalTitle" class="font-bold text-slate-900 text-lg">Survey Details</h3>
+                <p id="detailModalSubtitle" class="text-xs text-slate-500"></p>
+            </div>
+            <div id="detailModalBody" class="overflow-y-auto space-y-4 pr-1 flex-1 text-xs"></div>
+            <div class="pt-4 mt-4 border-t border-slate-100 flex justify-end">
+                <button type="button" onclick="closeSurveyDetailModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none no-print"></div>
+
+    <script>
+        const SURVEY_CONFIG = {
+            firebase: {
+                apiKey: "AIzaSyDWXRGUViHaIBXwcLRK10HyVeJLFbO5YfQ",
+                authDomain: "school-lesson-plan-porta-c8ff2.firebaseapp.com",
+                projectId: "school-lesson-plan-porta-c8ff2",
+                storageBucket: "school-lesson-plan-porta-c8ff2.firebasestorage.app",
+                messagingSenderId: "15751107458",
+                appId: "1:15751107458:web:73f6a5a40777947d7d759b"
+            },
+            driveUploadUrl: "https://script.google.com/macros/s/AKfycbzduaCDsrps5UKLji_kR-47OAXMwkSSEZamcTDzWoNmJBZiMeMYA00kpxwwBfB2HSR0/exec",
+            driveFolderName: "Kinuartelan_Satisfactory_Survey",
+            adminCredentials: {
+                username: "admin",
+                password: "goldilocks"
+            },
+            sessionStorageKey: "kis_satisfactory_admin_unlocked_v1",
+            localCacheKey: "kis_satisfactory_surveys_cache_v1"
+        };
+
+        const SURVEY_CRITERIA = [
+            {
+                key: "responsiveness",
+                label: "1. RESPONSIVENESS (PAGTUGON)",
+                desc: "Willingness to help, assist, and provide prompt service (Handang tumugon at magbigay nang mabilis na kaayusan)"
+            },
+            {
+                key: "reliability",
+                label: "2. RELIABILITY (MAAASAHAN)",
+                desc: "Provision of what was needed and what was promised, in accordance with the policy and standards, with zero to a minimal error rate (Mahusay na pagbibigay ng serbisyo ayon sa itinakdang pamantayan)"
+            },
+            {
+                key: "access_facilities",
+                label: "3. ACCESS & FACILITIES (LOKASYON AT PASILIDAD)",
+                desc: "Convenience of location, ample amenities for a comfortable transaction, and the use of clear signages and modes of technology (Madaling mapuntahan ang lugar at maayos ang pag-iikod sa pamamagitan nang maayos na kaayusan)"
+            },
+            {
+                key: "communication",
+                label: "4. COMMUNICATION (PAKIKIPAG-USAP)",
+                desc: "Act of keeping citizens and businesses informed in a language they can easily understand, as well as listening to their feedback (Pakikipag-ugnayan sa kliyente sa paraang malinaw at nasasakupan kasama ang mga mungkahi at puna)"
+            },
+            {
+                key: "costs",
+                label: "5. COSTS (GASTOS)",
+                desc: "Satisfaction with the timeliness of the billing, billing processes, preferred methods of payment period, value for money, acceptable range of costs, and qualitative information on the cost of each service (Kontento sa serbisyong natanggap at sa malamang bayad/gastusin)"
+            },
+            {
+                key: "integrity",
+                label: "6. INTEGRITY (KATAPATAN)",
+                desc: "Capability of frontline staff to perform their duties, product and service knowledge, understanding client needs, helpfulness, and good work relationships (Kakayahan sa pagganap ng tungkulin, may kaalaman sa serbisyo, pag-unawa sa mga pangangailangan ng kliyente, matulungin, at maayos na ugnayan sa trabaho)"
+            },
+            {
+                key: "assurance",
+                label: "7. ASSURANCE (PAGTITIWALA)",
+                desc: "Assurance that there is honesty, justice, fairness, and trust in each service while dealing with the clients and businesses (Pagtiyak na serbisyong may katapatan, hustisya, patas at tiwala sa habang nakikipag-ugnayan sa kliyente)"
+            },
+            {
+                key: "outcome",
+                label: "8. OUTCOME",
+                desc: "Assurance that there is honesty, justice, fairness, and trust in each service while dealing with the clients and businesses (Pagtiyak na serbisyong may katapatan, hustisya, patas at tiwala sa habang nakikipag-ugnayan sa kliyente)"
+            }
+        ];
+
+        const RATING_OPTIONS = [
+            { value: "Very Dissatisfied", shortLabel: "Very Dissatisfied", bucket: "dissatisfied" },
+            { value: "Dissatisfied", shortLabel: "Dissatisfied", bucket: "dissatisfied" },
+            { value: "Neutral", shortLabel: "Neutral", bucket: "neutral" },
+            { value: "Satisfied", shortLabel: "Satisfied", bucket: "satisfied" },
+            { value: "Very Satisfied", shortLabel: "Very Satisfied", bucket: "satisfied" }
+        ];
+
+        let surveyApp = null;
+        let surveyDb = null;
+        try {
+            surveyApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(SURVEY_CONFIG.firebase);
+            surveyDb = firebase.firestore(surveyApp);
+        } catch (e) {
+            console.warn("Firebase init warning:", e);
+        }
+
+        let allSurveyRecords = [];
+        let filteredSurveyRecords = [];
+        let isAdminAuthenticated = false;
+
+        function escapeHtml(val) {
+            return String(val ?? "").replace(/[&<>"']/g, ch => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            }[ch]));
+        }
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toastContainer");
+            if (!container) return;
+            const toast = document.createElement("div");
+            const styles = {
+                success: "bg-emerald-800 text-white border-emerald-700",
+                error: "bg-rose-800 text-white border-rose-700",
+                info: "bg-slate-800 text-white border-slate-700"
+            };
+            const icons = {
+                success: "fa-circle-check text-emerald-400",
+                error: "fa-circle-exclamation text-rose-400",
+                info: "fa-circle-info text-sky-400"
+            };
+            toast.className = `px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold flex items-center gap-2 ${styles[type] || styles.info} transition duration-200 pointer-events-auto`;
+            const i = document.createElement("i");
+            i.className = `fa-solid ${icons[type] || icons.info} text-sm`;
+            const span = document.createElement("span");
+            span.textContent = message;
+            toast.append(i, span);
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add("opacity-0");
+                setTimeout(() => toast.remove(), 250);
+            }, 3500);
+        }
+
+        function getTodayIsoDate() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+        }
+
+        function generateControlNumber(dateStr, existingRecords = null) {
+            const cleanDate = (dateStr || getTodayIsoDate()).replace(/-/g, "");
+            const yearMonth = cleanDate.length >= 6 ? `${cleanDate.slice(0, 4)}-${cleanDate.slice(4, 6)}` : "2026-11";
+            const prefix = `KIS-${yearMonth}-`;
+            const sourceList = Array.isArray(existingRecords) ? existingRecords : (allSurveyRecords || loadLocalCachedSurveys());
+            let maxSeq = 0;
+
+            sourceList.forEach(rec => {
+                const ctrl = String((rec && rec.controlNo) || "").trim();
+                if (ctrl.startsWith(prefix)) {
+                    const tail = ctrl.slice(prefix.length);
+                    const num = parseInt(tail, 10);
+                    if (!Number.isNaN(num) && num > maxSeq) {
+                        maxSeq = num;
+                    }
+                }
+            });
+
+            const nextSeq = String(maxSeq + 1).padStart(4, "0");
+            return `${prefix}${nextSeq}`;
+        }
+
+        async function refreshControlNumberPreview(dateStr = null) {
+            const input = document.getElementById("controlNoInput");
+            if (!input) return;
+            const targetDate = dateStr || (document.getElementById("dateVisited") && document.getElementById("dateVisited").value) || getTodayIsoDate();
+
+            const localList = loadLocalCachedSurveys();
+            const merged = new Map();
+            localList.forEach(item => { if (item && item.id) merged.set(item.id, item); });
+            allSurveyRecords.forEach(item => { if (item && item.id) merged.set(item.id, item); });
+
+            if (surveyDb) {
+                try {
+                    const snap = await surveyDb.collection("satisfactory_surveys").get();
+                    snap.forEach(doc => {
+                        const d = doc.data() || {};
+                        const id = d.id || doc.id;
+                        merged.set(id, { id, ...d });
+                    });
+                } catch (err) {}
+            }
+
+            const combined = Array.from(merged.values());
+            input.value = generateControlNumber(targetDate, combined);
+        }
+
+        function renderCriteriaMatrix() {
+            const tbody = document.getElementById("criteriaTableBody");
+            if (!tbody) return;
+            tbody.innerHTML = SURVEY_CRITERIA.map((item, idx) => {
+                const radiosHtml = RATING_OPTIONS.map(opt => `
+                    <td class="p-2.5 text-center border-r last:border-r-0 border-slate-300">
+                        <label class="inline-flex items-center justify-center w-8 h-8 rounded-lg hover:bg-slate-100 cursor-pointer" title="${escapeHtml(opt.value)}">
+                            <input type="radio"
+                                   name="criterion_${idx}"
+                                   value="${escapeHtml(opt.value)}"
+                                   class="w-4 h-4 accent-sky-600 cursor-pointer"
+                                   onchange="handleCriterionRadioClick(this)">
+                        </label>
+                    </td>
+                `).join("");
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="p-3 border-r border-slate-300 align-top">
+                            <div class="font-extrabold text-slate-900 text-xs">${escapeHtml(item.label)}</div>
+                            <p class="text-[11px] text-slate-600 leading-snug mt-0.5">${escapeHtml(item.desc)}</p>
+                        </td>
+                        ${radiosHtml}
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        // Allow unchecking a radio button if clicked again so criteria can stay blank if N/A
+        let lastCheckedRadio = null;
+        function handleCriterionRadioClick(input) {
+            if (lastCheckedRadio === input) {
+                input.checked = false;
+                lastCheckedRadio = null;
+            } else {
+                lastCheckedRadio = input;
+            }
+        }
+
+        function collectCurrentFormData() {
+            const controlNo = (document.getElementById("controlNoInput").value || generateControlNumber()).trim();
+            const clientName = (document.getElementById("clientName").value || "").trim() || "Anonymous";
+            const dateVisited = document.getElementById("dateVisited").value || getTodayIsoDate();
+            const officeVisited = (document.getElementById("officeVisited").value || "").trim();
+            const contactDetails = (document.getElementById("contactDetails").value || "").trim() || "N/A";
+            const serviceReceived = (document.getElementById("serviceReceived").value || "").trim();
+            const suggestions = (document.getElementById("suggestionsInput").value || "").trim() || "None";
+
+            const ratings = {};
+            SURVEY_CRITERIA.forEach((crit, idx) => {
+                const checked = document.querySelector(`input[name="criterion_${idx}"]:checked`);
+                ratings[crit.key] = checked ? checked.value : "N/A";
+            });
+
+            const year = dateVisited.slice(0, 4) || String(new Date().getFullYear());
+            const monthKey = dateVisited.slice(0, 7) || `${year}-11`;
+            const submittedAt = new Date().toISOString();
+
+            return {
+                id: `srv_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                controlNo,
+                clientName,
+                dateVisited,
+                year,
+                monthKey,
+                officeVisited,
+                contactDetails,
+                serviceReceived,
+                ratings,
+                suggestions,
+                submittedAt
+            };
+        }
+
+        function buildYearlyExcelXml(year, records) {
+            const esc = v => String(v ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&apos;");
+
+            const headers = [
+                "Control No.",
+                "Submitted At",
+                "Date Visited",
+                "Month",
+                "Client Name",
+                "Office Visited",
+                "Contact Details",
+                "Service/s Received",
+                ...SURVEY_CRITERIA.map(c => c.label),
+                "Satisfied Ratings Count",
+                "Total Rated Criteria",
+                "Suggestions / Compliments / Comments"
+            ];
+
+            const headerRowXml = `<Row>${headers.map(h => `<Cell><Data ss:Type="String">${esc(h)}</Data></Cell>`).join("")}</Row>`;
+
+            const dataRowsXml = records.map(rec => {
+                const rMap = rec.ratings || {};
+                const critValues = SURVEY_CRITERIA.map(c => rMap[c.key] || "N/A");
+                const ratedList = critValues.filter(v => v && v !== "N/A");
+                const satisfiedCount = ratedList.filter(v => v === "Satisfied" || v === "Very Satisfied").length;
+
+                const rowCells = [
+                    rec.controlNo || "",
+                    rec.submittedAt || "",
+                    rec.dateVisited || "",
+                    rec.monthKey || "",
+                    rec.clientName || "Anonymous",
+                    rec.officeVisited || "",
+                    rec.contactDetails || "N/A",
+                    rec.serviceReceived || "",
+                    ...critValues,
+                    satisfiedCount,
+                    ratedList.length,
+                    rec.suggestions || "None"
+                ];
+
+                return `<Row>${rowCells.map(cell => {
+                    const isNum = typeof cell === "number";
+                    const typeAttr = isNum ? "Number" : "String";
+                    return `<Cell><Data ss:Type="${typeAttr}">${esc(cell)}</Data></Cell>`;
+                }).join("")}</Row>`;
+            }).join("");
+
+            return `<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+  <Worksheet ss:Name="Satisfactory_${esc(year)}">
+    <Table>
+      ${headerRowXml}
+      ${dataRowsXml}
+    </Table>
+  </Worksheet>
+</Workbook>`;
+        }
+
+        function loadLocalCachedSurveys() {
+            try {
+                const raw = localStorage.getItem(SURVEY_CONFIG.localCacheKey);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveLocalCachedSurveys(list) {
+            try {
+                localStorage.setItem(SURVEY_CONFIG.localCacheKey, JSON.stringify(list));
+            } catch (e) {}
+        }
+
+        async function uploadYearlyExcelToDrive(year, yearRecords) {
+            const xml = buildYearlyExcelXml(year, yearRecords);
+            const base64Data = btoa(unescape(encodeURIComponent(xml)));
+            const fileName = `Kinuartelan_Satisfactory_Survey_${year}.xls`;
+
+            const response = await fetch(SURVEY_CONFIG.driveUploadUrl, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({
+                    fileName,
+                    fileData: base64Data,
+                    mimeType: "application/vnd.ms-excel",
+                    submissionType: "satisfactorySurvey",
+                    folderName: SURVEY_CONFIG.driveFolderName,
+                    targetFolderName: SURVEY_CONFIG.driveFolderName,
+                    year,
+                    overwriteByName: true,
+                    totalSurveysInYear: yearRecords.length
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`Drive upload failed (${response.status})`);
+            }
+            const result = await response.json();
+            if (!result || result.success === false) {
+                throw new Error((result && result.error) || "Google Drive did not confirm Excel save.");
+            }
+            return result;
+        }
+
+        async function handleSurveySubmit(e) {
+            e.preventDefault();
+            const submitBtn = document.getElementById("submitSurveyBtn");
+            const originalHtml = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Saving...`;
+
+            try {
+                const latestForCtrl = new Map();
+                loadLocalCachedSurveys().forEach(r => { if (r && r.id) latestForCtrl.set(r.id, r); });
+                allSurveyRecords.forEach(r => { if (r && r.id) latestForCtrl.set(r.id, r); });
+                if (surveyDb) {
+                    try {
+                        const snap = await surveyDb.collection("satisfactory_surveys").get();
+                        snap.forEach(doc => {
+                            const d = doc.data() || {};
+                            latestForCtrl.set(d.id || doc.id, { id: d.id || doc.id, ...d });
+                        });
+                    } catch (err) {}
+                }
+                const chosenDateVal = document.getElementById("dateVisited").value || getTodayIsoDate();
+                document.getElementById("controlNoInput").value = generateControlNumber(chosenDateVal, Array.from(latestForCtrl.values()));
+                const entry = collectCurrentFormData();
+                if (!entry.officeVisited || !entry.serviceReceived) {
+                    showToast("Please complete Office Visited and Service/s Received.", "error");
+                    return;
+                }
+
+                // Merge into local cache & Firestore for yearly Excel generation and Admin viewing
+                const existingCache = loadLocalCachedSurveys();
+                const mergedMap = new Map();
+                [...allSurveyRecords, ...existingCache, entry].forEach(item => {
+                    if (item && item.id) mergedMap.set(item.id, item);
+                });
+                const combinedAll = Array.from(mergedMap.values()).sort((a, b) =>
+                    String(b.submittedAt || b.dateVisited || "").localeCompare(String(a.submittedAt || a.dateVisited || ""))
+                );
+
+                saveLocalCachedSurveys(combinedAll);
+                allSurveyRecords = combinedAll;
+
+                if (surveyDb) {
+                    try {
+                        await surveyDb.collection("satisfactory_surveys").doc(entry.id).set(entry);
+                    } catch (fsErr) {
+                        console.warn("Firestore save note:", fsErr);
+                    }
+                }
+
+                const yearRecords = combinedAll.filter(r => String(r.year || (r.dateVisited || "").slice(0, 4)) === String(entry.year));
+                let driveInfo = null;
+                try {
+                    driveInfo = await uploadYearlyExcelToDrive(entry.year, yearRecords);
+                } catch (driveErr) {
+                    console.warn("Drive upload note:", driveErr);
+                }
+
+                const banner = document.getElementById("surveySuccessBanner");
+                const detail = document.getElementById("surveySuccessDetail");
+                banner.classList.remove("hidden");
+                detail.innerHTML = `Control No. <strong>${escapeHtml(entry.controlNo)}</strong> (${escapeHtml(entry.dateVisited)}) recorded. ` +
+                    (driveInfo && driveInfo.fileUrl
+                        ? `Updated yearly Excel in <strong>${escapeHtml(SURVEY_CONFIG.driveFolderName)}</strong>: <a href="${escapeHtml(driveInfo.fileUrl)}" target="_blank" class="underline font-bold">Open Excel (${escapeHtml(entry.year)})</a>.`
+                        : `Sent payload for yearly Excel <strong>Kinuartelan_Satisfactory_Survey_${escapeHtml(entry.year)}.xls</strong> to folder <strong>${escapeHtml(SURVEY_CONFIG.driveFolderName)}</strong>.`);
+
+                showToast("Survey submitted and saved!", "success");
+                resetSurveyForm(true);
+                if (isAdminAuthenticated) {
+                    populateMonthFilterOptions();
+                    applySurveyFilters();
+                }
+            } catch (err) {
+                console.error(err);
+                showToast("Error submitting survey: " + err.message, "error");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalHtml;
+            }
+        }
+
+        function resetSurveyForm(keepBanner = false) {
+            document.getElementById("satisfactionSurveyForm").reset();
+            const today = getTodayIsoDate();
+            document.getElementById("dateVisited").value = today;
+            refreshControlNumberPreview(today);
+            lastCheckedRadio = null;
+            if (!keepBanner) {
+                document.getElementById("surveySuccessBanner").classList.add("hidden");
+            }
+        }
+
+        function downloadSurveyPdf() {
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                showToast("PDF library not loaded.", "error");
+                return;
+            }
+            const data = collectCurrentFormData();
+            const doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+            const pageW = doc.internal.pageSize.getWidth();
+            let y = 16;
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(9);
+            doc.text("Annex A", 12, y);
+            doc.setFontSize(12);
+            doc.text("Republic of the Philippines", pageW / 2, y + 6, { align: "center" });
+            doc.text("Department of Education", pageW / 2, y + 12, { align: "center" });
+
+            y += 20;
+            doc.setFontSize(11);
+            doc.text(`Client/Citizens Satisfaction Survey Form   |   Control No.: ${data.controlNo}`, 12, y);
+
+            y += 9;
+            doc.setFontSize(9.5);
+            doc.text("I. Client Information", 12, y);
+            y += 5;
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(8.5);
+            doc.text(`Name: ${data.clientName}    |    Date Visited: ${data.dateVisited}`, 12, y); y += 5;
+            doc.text(`Office Visited: ${data.officeVisited}    |    Contact: ${data.contactDetails}`, 12, y); y += 5;
+            doc.text(`Service/s Received: ${data.serviceReceived}`, 12, y);
+
+            y += 9;
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(9.5);
+            doc.text("II. Client Satisfaction Rating", 12, y);
+            y += 5;
+
+            doc.setFontSize(8);
+            SURVEY_CRITERIA.forEach(crit => {
+                const ratingVal = (data.ratings && data.ratings[crit.key]) || "N/A";
+                const lines = doc.splitTextToSize(`${crit.label}: ${ratingVal}`, pageW - 24);
+                if (y + lines.length * 4.2 > 275) {
+                    doc.addPage();
+                    y = 16;
+                }
+                doc.text(lines, 12, y);
+                y += lines.length * 4.2 + 1.5;
+            });
+
+            y += 4;
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(9.5);
+            doc.text("III. Suggestions / Compliments / Comments", 12, y);
+            y += 5;
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(8.5);
+            const sugLines = doc.splitTextToSize(data.suggestions || "None", pageW - 24);
+            doc.text(sugLines, 12, y);
+
+            doc.save(`${data.controlNo}_Satisfaction_Survey.pdf`);
+            showToast("PDF downloaded.", "success");
+        }
+
+        // Ctrl + L keyboard shortcut for Admin Login
+        document.addEventListener("keydown", (event) => {
+            if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && String(event.key).toLowerCase() === "l") {
+                event.preventDefault();
+                if (isAdminAuthenticated) {
+                    switchToAdminDashboardView();
+                } else {
+                    openAdminLoginModal();
+                }
+            }
+        });
+
+        function openAdminLoginModal() {
+            document.getElementById("adminModalUsername").value = "";
+            document.getElementById("adminModalPassword").value = "";
+            document.getElementById("adminLoginModal").classList.remove("hidden");
+            setTimeout(() => document.getElementById("adminModalUsername").focus(), 50);
+        }
+
+        function closeAdminLoginModal() {
+            document.getElementById("adminLoginModal").classList.add("hidden");
+        }
+
+        async function handleAdminModalLogin(e) {
+            e.preventDefault();
+            const u = (document.getElementById("adminModalUsername").value || "").trim();
+            const p = document.getElementById("adminModalPassword").value || "";
+
+            if (u === SURVEY_CONFIG.adminCredentials.username && p === SURVEY_CONFIG.adminCredentials.password) {
+                isAdminAuthenticated = true;
+                try {
+                    sessionStorage.setItem(SURVEY_CONFIG.sessionStorageKey, "1");
+                } catch (err) {}
+                closeAdminLoginModal();
+                updateAdminHeaderControls();
+                await switchToAdminDashboardView();
+                showToast("Admin unlocked.", "success");
+            } else {
+                showToast("Invalid admin username or password.", "error");
+            }
+        }
+
+        function logoutAdminView() {
+            isAdminAuthenticated = false;
+            try {
+                sessionStorage.removeItem(SURVEY_CONFIG.sessionStorageKey);
+            } catch (err) {}
+            updateAdminHeaderControls();
+            switchToPublicSurveyView();
+            showToast("Admin session locked.", "info");
+        }
+
+        function updateAdminHeaderControls() {
+            const pill = document.getElementById("adminSessionPill");
+            const lockBtn = document.getElementById("adminLockoutBtn");
+            if (isAdminAuthenticated) {
+                pill.classList.remove("hidden");
+                pill.classList.add("inline-flex");
+                lockBtn.classList.remove("hidden");
+            } else {
+                pill.classList.add("hidden");
+                pill.classList.remove("inline-flex");
+                lockBtn.classList.add("hidden");
+            }
+        }
+
+        async function switchToAdminDashboardView() {
+            if (!isAdminAuthenticated) {
+                openAdminLoginModal();
+                return;
+            }
+            document.getElementById("surveyFormSection").classList.add("hidden");
+            document.getElementById("adminSurveyDashboard").classList.remove("hidden");
+            await loadSatisfactoryAdminData(true);
+        }
+
+        function switchToPublicSurveyView() {
+            document.getElementById("adminSurveyDashboard").classList.add("hidden");
+            document.getElementById("surveyFormSection").classList.remove("hidden");
+        }
+
+        async function loadSatisfactoryAdminData(showNotice = false) {
+            const localList = loadLocalCachedSurveys();
+            const merged = new Map();
+            localList.forEach(item => { if (item && item.id) merged.set(item.id, item); });
+
+            if (surveyDb) {
+                try {
+                    const snap = await surveyDb.collection("satisfactory_surveys").get();
+                    snap.forEach(doc => {
+                        const d = doc.data() || {};
+                        const id = d.id || doc.id;
+                        merged.set(id, { id, ...d });
+                    });
+                } catch (err) {
+                    console.warn("Firestore read note:", err);
+                }
+            }
+
+            allSurveyRecords = Array.from(merged.values()).sort((a, b) =>
+                String(b.dateVisited || b.submittedAt || "").localeCompare(String(a.dateVisited || a.submittedAt || ""))
+            );
+            saveLocalCachedSurveys(allSurveyRecords);
+
+            populateMonthFilterOptions();
+            applySurveyFilters();
+            if (showNotice) {
+                showToast(`Loaded ${allSurveyRecords.length} survey record(s).`, "info");
+            }
+        }
+
+        function formatMonthLabel(monthKey) {
+            if (!monthKey || !/^\d{4}-\d{2}$/.test(monthKey)) return monthKey || "Unknown";
+            const [y, m] = monthKey.split("-").map(Number);
+            const dt = new Date(y, m - 1, 1);
+            return dt.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+        }
+
+        function populateMonthFilterOptions() {
+            const select = document.getElementById("filterMonthSelect");
+            if (!select) return;
+            const prev = select.value || "ALL";
+            const monthsSet = new Set();
+            allSurveyRecords.forEach(r => {
+                const mk = r.monthKey || (r.dateVisited || "").slice(0, 7);
+                if (mk) monthsSet.add(mk);
+            });
+            const sortedMonths = Array.from(monthsSet).sort().reverse();
+            select.innerHTML = `<option value="ALL">All Months</option>`;
+            sortedMonths.forEach(mk => {
+                select.add(new Option(formatMonthLabel(mk), mk));
+            });
+            if ([...select.options].some(o => o.value === prev)) {
+                select.value = prev;
+            } else {
+                select.value = "ALL";
+            }
+        }
+
+        function handleMonthFilterChange() {
+            const monthVal = document.getElementById("filterMonthSelect").value;
+            if (monthVal && monthVal !== "ALL") {
+                document.getElementById("filterRangeStart").value = "";
+                document.getElementById("filterRangeEnd").value = "";
+            }
+            applySurveyFilters();
+        }
+
+        function handleCustomRangeChange() {
+            const start = document.getElementById("filterRangeStart").value;
+            const end = document.getElementById("filterRangeEnd").value;
+            if (start || end) {
+                document.getElementById("filterMonthSelect").value = "ALL";
+            }
+            applySurveyFilters();
+        }
+
+        function resetAdminFilters() {
+            document.getElementById("filterMonthSelect").value = "ALL";
+            document.getElementById("filterRangeStart").value = "";
+            document.getElementById("filterRangeEnd").value = "";
+            document.getElementById("filterSearchInput").value = "";
+            applySurveyFilters();
+        }
+
+        function computeSatisfactionStats(records) {
+            let totalRatings = 0;
+            let satisfiedCount = 0;
+            let neutralCount = 0;
+            let dissatisfiedCount = 0;
+
+            const perCriterion = SURVEY_CRITERIA.map(c => ({
+                key: c.key,
+                label: c.label,
+                rated: 0,
+                satisfied: 0,
+                neutral: 0,
+                dissatisfied: 0
+            }));
+
+            records.forEach(rec => {
+                const rMap = rec.ratings || {};
+                SURVEY_CRITERIA.forEach((crit, idx) => {
+                    const val = rMap[crit.key];
+                    if (!val || val === "N/A") return;
+                    totalRatings++;
+                    perCriterion[idx].rated++;
+
+                    if (val === "Satisfied" || val === "Very Satisfied") {
+                        satisfiedCount++;
+                        perCriterion[idx].satisfied++;
+                    } else if (val === "Neutral") {
+                        neutralCount++;
+                        perCriterion[idx].neutral++;
+                    } else if (val === "Dissatisfied" || val === "Very Dissatisfied") {
+                        dissatisfiedCount++;
+                        perCriterion[idx].dissatisfied++;
+                    }
+                });
+            });
+
+            const pct = part => totalRatings > 0 ? ((part / totalRatings) * 100).toFixed(1) : "0.0";
+
+            return {
+                totalSurveys: records.length,
+                totalRatings,
+                satisfiedCount,
+                neutralCount,
+                dissatisfiedCount,
+                satisfiedPct: pct(satisfiedCount),
+                neutralPct: pct(neutralCount),
+                dissatisfiedPct: pct(dissatisfiedCount),
+                perCriterion
+            };
+        }
+
+        function applySurveyFilters() {
+            const monthVal = document.getElementById("filterMonthSelect").value;
+            const startDate = document.getElementById("filterRangeStart").value;
+            const endDate = document.getElementById("filterRangeEnd").value;
+            const q = (document.getElementById("filterSearchInput").value || "").trim().toLowerCase();
+
+            filteredSurveyRecords = allSurveyRecords.filter(rec => {
+                const dStr = rec.dateVisited || (rec.submittedAt || "").slice(0, 10) || "";
+                const mk = rec.monthKey || dStr.slice(0, 7);
+
+                if (monthVal && monthVal !== "ALL" && mk !== monthVal) return false;
+                if (startDate && dStr < startDate) return false;
+                if (endDate && dStr > endDate) return false;
+
+                if (q) {
+                    const hay = [
+                        rec.controlNo,
+                        rec.clientName,
+                        rec.officeVisited,
+                        rec.serviceReceived,
+                        rec.contactDetails,
+                        rec.suggestions
+                    ].join(" ").toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            let filterDesc = "Showing: All Months";
+            if (startDate || endDate) {
+                filterDesc = `Showing Custom Date Range: ${startDate || "Beginning"} to ${endDate || "Latest"}`;
+            } else if (monthVal && monthVal !== "ALL") {
+                filterDesc = `Showing Month: ${formatMonthLabel(monthVal)}`;
+            }
+            if (q) filterDesc += ` · Keyword "${q}"`;
+            document.getElementById("activeFilterSummary").textContent = filterDesc;
+
+            renderStatistics(filteredSurveyRecords);
+            renderMonthlyBreakdownTable(filteredSurveyRecords);
+            renderSurveysTable(filteredSurveyRecords);
+        }
+
+        function renderStatistics(records) {
+            const stats = computeSatisfactionStats(records);
+            document.getElementById("statTotalSurveys").textContent = stats.totalSurveys;
+            document.getElementById("statTotalRatingsCount").textContent = `${stats.totalRatings} criterion ratings`;
+
+            document.getElementById("statSatisfiedRate").textContent = `${stats.satisfiedPct}%`;
+            document.getElementById("statSatisfiedCounts").textContent = `${stats.satisfiedCount} of ${stats.totalRatings} ratings`;
+
+            document.getElementById("statNeutralRate").textContent = `${stats.neutralPct}%`;
+            document.getElementById("statNeutralCounts").textContent = `${stats.neutralCount} ratings`;
+
+            document.getElementById("statDissatisfiedRate").textContent = `${stats.dissatisfiedPct}%`;
+            document.getElementById("statDissatisfiedCounts").textContent = `${stats.dissatisfiedCount} ratings`;
+
+            const critContainer = document.getElementById("criteriaStatsContainer");
+            if (!critContainer) return;
+
+            if (stats.totalRatings === 0) {
+                critContainer.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">No ratings in the selected filter.</p>`;
+                return;
+            }
+
+            critContainer.innerHTML = stats.perCriterion.map(c => {
+                const cPct = c.rated > 0 ? ((c.satisfied / c.rated) * 100).toFixed(1) : "0.0";
+                return `
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-slate-800 truncate pr-2">${escapeHtml(c.label)}</span>
+                            <span class="font-bold text-emerald-700 shrink-0">${cPct}% <span class="text-slate-400 font-normal">(${c.satisfied}/${c.rated})</span></span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-emerald-500 rounded-full transition-all" style="width: ${cPct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderMonthlyBreakdownTable(records) {
+            const container = document.getElementById("monthlyStatsContainer");
+            if (!container) return;
+
+            if (!records.length) {
+                container.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">No monthly survey data available.</p>`;
+                return;
+            }
+
+            const map = new Map();
+            records.forEach(rec => {
+                const mk = rec.monthKey || (rec.dateVisited || "").slice(0, 7) || "Unknown";
+                if (!map.has(mk)) map.set(mk, []);
+                map.get(mk).push(rec);
+            });
+
+            const rows = Array.from(map.entries())
+                .sort((a, b) => b[0].localeCompare(a[0]))
+                .map(([mk, mRecs]) => {
+                    const s = computeSatisfactionStats(mRecs);
+                    return `
+                        <tr onclick="selectMonthFromTable('${escapeHtml(mk)}')" class="hover:bg-sky-50/70 cursor-pointer transition border-b border-slate-100">
+                            <td class="p-3 font-bold text-slate-800 text-xs">${escapeHtml(formatMonthLabel(mk))}</td>
+                            <td class="p-3 text-center text-xs font-bold text-slate-700">${mRecs.length}</td>
+                            <td class="p-3 text-center text-xs font-extrabold text-emerald-700">${s.satisfiedPct}% <span class="font-normal text-slate-400">(${s.satisfiedCount}/${s.totalRatings})</span></td>
+                            <td class="p-3 text-center text-xs font-semibold text-amber-700">${s.neutralPct}%</td>
+                            <td class="p-3 text-center text-xs font-semibold text-rose-700">${s.dissatisfiedPct}%</td>
+                        </tr>
+                    `;
+                }).join("");
+
+            container.innerHTML = `
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 text-[11px] uppercase text-slate-500 border-b border-slate-200">
+                            <th class="p-3">Month</th>
+                            <th class="p-3 text-center">Surveys</th>
+                            <th class="p-3 text-center">Satisfied</th>
+                            <th class="p-3 text-center">Neutral</th>
+                            <th class="p-3 text-center">Dissatisfied</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            `;
+        }
+
+        function selectMonthFromTable(monthKey) {
+            document.getElementById("filterRangeStart").value = "";
+            document.getElementById("filterRangeEnd").value = "";
+            document.getElementById("filterMonthSelect").value = monthKey;
+            applySurveyFilters();
+        }
+
+        function renderSurveysTable(records) {
+            const tbody = document.getElementById("surveysTableBody");
+            const badge = document.getElementById("recordsCountBadge");
+            if (badge) badge.textContent = `${records.length} ${records.length === 1 ? "survey" : "surveys"}`;
+            if (!tbody) return;
+
+            if (!records.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-400 text-xs">No survey records match the current filter.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = records.map(rec => {
+                const s = computeSatisfactionStats([rec]);
+                const summaryBadge = s.totalRatings > 0
+                    ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold ${Number(s.satisfiedPct) >= 50 ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${s.satisfiedPct}% Satisfied (${s.satisfiedCount}/${s.totalRatings})</span>`
+                    : `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-500">No Ratings</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="p-4 text-xs">
+                            <div class="font-bold text-slate-900 font-mono">${escapeHtml(rec.controlNo || "--")}</div>
+                            <div class="text-slate-500 mt-0.5">${escapeHtml(rec.dateVisited || "")} · <span class="font-semibold">${escapeHtml(formatMonthLabel(rec.monthKey || (rec.dateVisited || "").slice(0, 7)))}</span></div>
+                        </td>
+                        <td class="p-4 text-xs">
+                            <div class="font-bold text-slate-800">${escapeHtml(rec.clientName || "Anonymous")}</div>
+                            <div class="text-slate-500">${escapeHtml(rec.contactDetails || "N/A")}</div>
+                        </td>
+                        <td class="p-4 text-xs">
+                            <div class="font-semibold text-slate-800">${escapeHtml(rec.officeVisited || "")}</div>
+                            <div class="text-slate-600 mt-0.5">${escapeHtml(rec.serviceReceived || "")}</div>
+                        </td>
+                        <td class="p-4">${summaryBadge}</td>
+                        <td class="p-4 text-right whitespace-nowrap space-x-1.5">
+                            <button type="button" onclick="openSurveyDetailModal('${escapeHtml(rec.id)}')" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold transition">
+                                View
+                            </button>
+                            <button type="button" onclick="deleteSurveyRecord('${escapeHtml(rec.id)}')" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold transition">
+                                <i class="fa-solid fa-trash mr-1"></i>Delete
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        async function deleteSurveyRecord(id) {
+            if (!isAdminAuthenticated) {
+                openAdminLoginModal();
+                return;
+            }
+            const target = allSurveyRecords.find(r => r.id === id);
+            const label = target ? `${target.controlNo || id}` : id;
+            if (!confirm(`Delete survey record ${label}? This will also update the yearly Excel file in Google Drive.`)) {
+                return;
+            }
+
+            try {
+                const targetYear = (target && (target.year || (target.dateVisited || "").slice(0, 4))) || String(new Date().getFullYear());
+                allSurveyRecords = allSurveyRecords.filter(r => r.id !== id);
+                saveLocalCachedSurveys(allSurveyRecords);
+
+                if (surveyDb) {
+                    try {
+                        await surveyDb.collection("satisfactory_surveys").doc(id).delete();
+                    } catch (fsErr) {
+                        console.warn("Firestore delete note:", fsErr);
+                    }
+                }
+
+                const remainingForYear = allSurveyRecords.filter(r => String(r.year || (r.dateVisited || "").slice(0, 4)) === String(targetYear));
+                try {
+                    await uploadYearlyExcelToDrive(targetYear, remainingForYear);
+                } catch (driveErr) {
+                    console.warn("Drive sync note after delete:", driveErr);
+                }
+
+                populateMonthFilterOptions();
+                applySurveyFilters();
+                refreshControlNumberPreview();
+                showToast(`Deleted ${label}.`, "success");
+            } catch (err) {
+                console.error(err);
+                showToast("Failed to delete survey: " + err.message, "error");
+            }
+        }
+
+        function openSurveyDetailModal(id) {
+            const rec = allSurveyRecords.find(r => r.id === id);
+            if (!rec) return;
+
+            document.getElementById("detailModalTitle").textContent = `${rec.controlNo || "Survey"} — ${rec.clientName || "Anonymous"}`;
+            document.getElementById("detailModalSubtitle").textContent = `Date Visited: ${rec.dateVisited || ""} (${formatMonthLabel(rec.monthKey || (rec.dateVisited || "").slice(0, 7))}) · Office: ${rec.officeVisited || ""}`;
+
+            const rMap = rec.ratings || {};
+            const critRows = SURVEY_CRITERIA.map(c => {
+                const val = rMap[c.key] || "N/A";
+                const colorClass = (val === "Satisfied" || val === "Very Satisfied")
+                    ? "text-emerald-700 bg-emerald-50 border-emerald-200"
+                    : (val === "Dissatisfied" || val === "Very Dissatisfied")
+                        ? "text-rose-700 bg-rose-50 border-rose-200"
+                        : val === "Neutral"
+                            ? "text-amber-800 bg-amber-50 border-amber-200"
+                            : "text-slate-500 bg-slate-50 border-slate-200";
+                return `
+                    <div class="flex items-center justify-between gap-3 py-2 border-b border-slate-100">
+                        <span class="font-semibold text-slate-800">${escapeHtml(c.label)}</span>
+                        <span class="px-2.5 py-0.5 rounded-full border font-bold text-[11px] shrink-0 ${colorClass}">${escapeHtml(val)}</span>
+                    </div>
+                `;
+            }).join("");
+
+            document.getElementById("detailModalBody").innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                    <div><span class="text-slate-500">Client Name:</span> <strong class="text-slate-800">${escapeHtml(rec.clientName || "Anonymous")}</strong></div>
+                    <div><span class="text-slate-500">Contact Details:</span> <strong class="text-slate-800">${escapeHtml(rec.contactDetails || "N/A")}</strong></div>
+                    <div><span class="text-slate-500">Office Visited:</span> <strong class="text-slate-800">${escapeHtml(rec.officeVisited || "")}</strong></div>
+                    <div><span class="text-slate-500">Date Visited:</span> <strong class="text-slate-800">${escapeHtml(rec.dateVisited || "")}</strong></div>
+                    <div class="sm:col-span-2"><span class="text-slate-500">Service/s Received:</span> <strong class="text-slate-800">${escapeHtml(rec.serviceReceived || "")}</strong></div>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-xl p-3.5">
+                    <div class="font-bold text-slate-900 mb-2">II. Satisfaction Ratings</div>
+                    ${critRows}
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-xl p-3.5">
+                    <div class="font-bold text-slate-900 mb-1">III. Suggestions / Compliments / Comments</div>
+                    <p class="text-slate-700 whitespace-pre-wrap">${escapeHtml(rec.suggestions || "None")}</p>
+                </div>
+            `;
+
+            document.getElementById("surveyDetailModal").classList.remove("hidden");
+        }
+
+        function closeSurveyDetailModal() {
+            document.getElementById("surveyDetailModal").classList.add("hidden");
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderCriteriaMatrix();
+            const today = getTodayIsoDate();
+            document.getElementById("dateVisited").value = today;
+            refreshControlNumberPreview(today);
+            document.getElementById("dateVisited").addEventListener("change", (ev) => {
+                const chosen = ev.target.value || getTodayIsoDate();
+                refreshControlNumberPreview(chosen);
+            });
+
+            try {
+                if (sessionStorage.getItem(SURVEY_CONFIG.sessionStorageKey) === "1") {
+                    isAdminAuthenticated = true;
+                    updateAdminHeaderControls();
+                    switchToAdminDashboardView();
+                }
+            } catch (e) {}
+        });
+    </script>
+</body>
+</html>
