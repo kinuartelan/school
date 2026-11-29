@@ -3,38 +3,56 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kinuartelan School — Lesson Plan & Reflection Portal</title>
+    <title>Kinuartelan Integrated School LP Portal</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0284c7',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased">
 
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 bg-sky-600 rounded-xl flex items-center justify-center text-white font-bold shadow">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6" aria-label="Kinuartelan Logo">
-                        <path d="M12 3L1 8.5l4 2v5.5c0 2.76 3.13 5 7 5s7-2.24 7-5v-5.5l2-1V15h2V8.5L12 3zm6.5 13c0 1.49-2.57 3-5.5 3s-5.5-1.51-5.5-3v-4.5l5.5 2.75 5.5-2.75V16zm-6.5-4.38L4.39 8.5 12 5.24 19.61 8.5 12 11.62z"/>
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="font-bold text-slate-800 text-base sm:text-lg leading-tight">Kinuartelan • Lesson Plan & Reflection Portal</h1>
-                    <p class="text-[11px] text-slate-500 font-medium hidden sm:block">Academic Submission & Administrative SLA Tracker</p>
-                </div>
-            </div>
+          <div class="flex items-center space-x-3">
+    <img src="https://i.postimg.cc/RCGdjB8L/school-logo-png.png" alt="School Logo" class="w-10 h-10 object-contain rounded-lg bg-white p-1">
+    <div>
+        <h1 class="font-bold text-lg leading-tight">Kinuartelan Integrated School LP Portal</h1>
+        <p class="text-xs text-slate-400">School Weekly Submission Tracker</p>
+    </div>
+</div>
 
             <div class="flex items-center space-x-4">
-                <div id="userInfo" class="hidden sm:flex items-center space-x-2 text-right">
-                    <div>
-                        <p id="userNameDisplay" class="text-xs font-bold text-slate-800"></p>
-                        <span id="userRoleBadge" class="inline-block px-2 py-0.5 text-[10px] font-semibold rounded-full bg-sky-100 text-sky-700">User</span>
-                    </div>
+                <div id="authUserInfo" class="hidden sm:flex items-center space-x-2 text-sm bg-slate-800 px-3 py-1.5 rounded-full border border-slate-700">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                    <span id="userNameDisplay" class="font-medium text-slate-200">Loading...</span>
+                    <span id="userRoleBadge" class="text-xs px-2 py-0.5 rounded-full bg-sky-900 text-sky-300 font-semibold uppercase">User</span>
                 </div>
-                <button id="logoutBtn" onclick="handleLogout()" class="hidden px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-xs font-semibold transition">
+                <button id="logoutBtn" onclick="handleLogout()" class="hidden text-slate-400 hover:text-rose-400 text-sm font-medium transition">
                     <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
                 </button>
             </div>
@@ -43,133 +61,179 @@
 
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
-        <div id="loginSection" class="max-w-md mx-auto mt-8 bg-white rounded-2xl border border-slate-200 shadow-lg p-6 sm:p-8">
-            <div class="text-center mb-6">
-                <div class="w-14 h-14 bg-sky-100 text-sky-600 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-3">
-                    <i class="fa-solid fa-lock"></i>
+        <section id="loginSection" class="max-w-md mx-auto my-12">
+            <div class="bg-white p-8 rounded-2xl shadow-xl border border-slate-200">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-sky-100 text-sky-600 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl">
+                        <i class="fa-solid fa-school"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-900">Portal Login</h2>
+                    <p class="text-sm text-slate-500 mt-1">Sign in with your assigned school credentials</p>
                 </div>
-                <h2 class="text-xl font-bold text-slate-800">Kinuartelan Portal Sign In</h2>
-                <p class="text-xs text-slate-500 mt-1">Sign in using your Employee Code or Admin account</p>
-            </div>
 
-            <form onsubmit="handleLogin(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Employee Code / Username</label>
-                    <input type="text" id="loginUsername" required placeholder="e.g. t001 or admin" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
-                    <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                </div>
-                <button type="submit" class="w-full py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-semibold rounded-xl text-sm shadow transition">
-                    Sign In
-                </button>
-            </form>
-        </div>
+                <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Employee Code or Admin</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400"><i class="fa-solid fa-user"></i></span>
+                            <input type="text" id="loginUsername" required class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm" placeholder="Enter Employee Code or Admin">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Password</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400"><i class="fa-solid fa-lock"></i></span>
+                            <input type="password" id="loginPassword" required class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm" placeholder="••••••••">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-semibold shadow-lg shadow-sky-500/30 transition duration-150">
+                        Sign In to Portal
+                    </button>
+                </form>
+            </div>
+        </section>
 
         <div id="portalContent" class="hidden space-y-6">
 
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div>
-                    <div class="flex items-center space-x-2 text-xs font-semibold text-sky-700 uppercase">
-                        <i class="fa-regular fa-calendar-check"></i>
-                        <span id="currentWeekNum">WEEK</span>
-                    </div>
-                    <p id="currentDateStr" class="text-sm font-bold text-slate-800 mt-0.5"></p>
+            <div class="bg-gradient-to-r from-slate-900 via-sky-950 to-slate-900 rounded-2xl text-white p-6 shadow-xl relative overflow-hidden">
+                <div class="absolute right-0 top-0 bottom-0 opacity-10 flex items-center justify-center pr-10 pointer-events-none">
+                    <i class="fa-solid fa-calendar-check text-8xl"></i>
                 </div>
-
-                <div id="timerContainer" class="hidden flex flex-wrap gap-3">
-                    <div class="px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs">
-                        <span class="text-amber-700 font-semibold block">Lesson Plan Window</span>
-                        <span id="lpTimerText" class="font-mono font-bold text-amber-900">--</span>
+                <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="px-2.5 py-1 bg-sky-500/20 text-sky-300 border border-sky-500/30 rounded-full text-xs font-semibold tracking-wide uppercase">
+                            Current Cycle: <span id="currentWeekNum">--</span>
+                        </span>
+                        <h2 class="text-2xl font-bold mt-2" id="currentDateStr">Loading Date...</h2>
+                        <p class="text-slate-400 text-xs mt-1">Weekly Lesson Plan & Daily Reflection Portal</p>
                     </div>
-                    <div class="px-3.5 py-2 rounded-xl bg-purple-50 border border-purple-200 text-xs">
-                        <span class="text-purple-700 font-semibold block">Reflection Window</span>
-                        <span id="refTimerText" class="font-mono font-bold text-purple-900">--</span>
+                    <div id="timerContainer" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/10">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-xs font-medium text-slate-300"><i class="fa-solid fa-file-lines mr-1 text-sky-400"></i> Lesson Plan Window</span>
+                            </div>
+                            <div id="lpTimerText" class="text-xl font-bold text-white tracking-wider">--h --m --s</div>
+                            <p class="text-[11px] text-slate-400 mt-1" id="lpTimerSub">Submission countdown</p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/10">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-xs font-medium text-slate-300"><i class="fa-solid fa-brain mr-1 text-purple-400"></i> Reflection Window</span>
+                            </div>
+                            <div id="refTimerText" class="text-xl font-bold text-white tracking-wider">--h --m --s</div>
+                            <p class="text-[11px] text-slate-400 mt-1" id="refTimerSub">Submission countdown</p>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <div id="teacherDashboard" class="space-y-6 hidden">
-                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
-                    <div class="flex flex-wrap gap-2">
+
+                <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-4 bg-white p-4 rounded-xl border border-slate-200">
+                    <div class="flex space-x-2">
                         <button onclick="switchTeacherTab('upload')" id="teacherTabBtnUpload" class="px-4 py-2 font-semibold text-sm rounded-xl bg-sky-600 text-white shadow">
-                            <i class="fa-solid fa-cloud-arrow-up mr-2"></i> Upload & Reflections
+                            <i class="fa-solid fa-cloud-arrow-up mr-2"></i> UPLOADS
                         </button>
                         <button onclick="switchTeacherTab('history')" id="teacherTabBtnHistory" class="px-4 py-2 font-semibold text-sm rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200">
-                            <i class="fa-solid fa-clock-rotate-left mr-2"></i> Submission History
+                            <i class="fa-solid fa-clock-rotate-left mr-2"></i> History
                         </button>
                         <button onclick="switchTeacherTab('calendar')" id="teacherTabBtnCalendar" class="px-4 py-2 font-semibold text-sm rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200">
-                            <i class="fa-solid fa-calendar-days mr-2"></i> Calendar & Rubrics
+                            <i class="fa-solid fa-calendar-days mr-2"></i> Submission Calendar
                         </button>
                         <button onclick="switchTeacherTab('rubrics')" id="teacherTabBtnRubrics" class="px-4 py-2 font-semibold text-sm rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200">
-                            <i class="fa-solid fa-clipboard-check mr-2"></i> Lesson Plan Rubric
+                            <i class="fa-solid fa-clipboard-check mr-2"></i> Lesson Plan Rubrics
                         </button>
                     </div>
-                    <button onclick="openPasswordModal()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold">
-                        <i class="fa-solid fa-key mr-1"></i> Change Password
-                    </button>
+                    <div>
+                        <button onclick="openPasswordModal()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold flex items-center transition">
+                            <i class="fa-solid fa-key mr-2 text-slate-500"></i> Change Password
+                        </button>
+                    </div>
                 </div>
 
-                <div id="teacherTabUpload" class="space-y-6">
-                    <div id="teacherWeekSelectorWrap" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-                        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-                            <div>
-                                <label for="teacherWeekSelector" class="block text-xs font-bold text-slate-700 uppercase">Selected Teaching Week</label>
-                                <p id="teacherWeekSelectorNote" class="text-xs text-slate-500 mt-1"></p>
+                <div id="teacherWeekSelectorWrap" class="bg-white p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <label for="teacherWeekSelector" class="block text-xs font-bold uppercase text-slate-600 mb-1">Teaching Week</label>
+                        <p id="teacherWeekSelectorNote" class="text-xs text-slate-500">Select a week for lesson plan, rubric, and reflection submissions.</p>
+                    </div>
+                    <select id="teacherWeekSelector" onchange="changeTeacherWeek(this.value)" class="w-full sm:w-80 px-3 py-2 border border-slate-300 rounded-lg text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-sky-500 outline-none"></select>
+                </div>
+
+                <div id="teacherTabUpload" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                        <div class="p-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center font-bold">
+                                    1
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-slate-800">Weekly Lesson Plan</h3>
+                                    <p class="text-xs text-slate-500">PDF, DOC, DOCX files</p>
+                                </div>
                             </div>
-                            <select id="teacherWeekSelector" onchange="changeTeacherWeek(this.value)" class="w-full md:w-96 px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white font-medium"></select>
+                            <span id="lpTeacherStatusPill" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">
+                                NOT SUBMITTED
+                            </span>
+                        </div>
+
+                        <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                            <div id="lpUploadContainer">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Subject Name (Lesson Plan Title)</label>
+                                <input type="text" id="lpTitleInput" maxlength="120" placeholder="Example: English 5" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none mb-3">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Select Lesson Plan File</label>
+                                <input type="file" id="lpFileInput" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none mb-3">
+                                <p class="text-xs text-slate-400 mb-3" id="lpSelectedFile">No file selected. Maximum file size: 10 MB.</p>
+                                <button id="submitLpBtn" onclick="submitLessonPlan()" class="w-full py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg font-semibold text-sm shadow transition">Submit Lesson Plan</button>
+                            </div>
+                            <div class="mt-4 border-t border-slate-100 pt-4">
+                                <div class="font-bold text-sm text-slate-700 mb-2">Uploaded Lesson Plans for This Week</div>
+                                <div id="teacherLessonPlanList" class="space-y-2"><p class="text-xs text-slate-400">No lesson plans uploaded yet.</p></div>
+                            </div>
+
+                            <div id="lpReceiptCard" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs space-y-2">
+                                <div class="flex justify-between items-center text-slate-600">
+                                    <span>Submitted File:</span>
+                                    <a id="lpReceiptLink" href="#" target="_blank" class="text-sky-600 font-semibold underline truncate max-w-[200px]">View File</a>
+                                </div>
+                                <div class="flex justify-between text-slate-500">
+                                    <span>Uploaded On:</span>
+                                    <span id="lpReceiptTime" class="font-medium text-slate-700">--</span>
+                                </div>
+                                <div class="pt-2 border-t border-slate-200 flex items-center justify-between">
+                                    <span class="text-slate-500">Principal/Admin Status:</span>
+                                    <span id="lpAdminAudit" class="font-semibold text-amber-600 flex items-center">
+                                        <i class="fa-solid fa-clock mr-1"></i> Pending Review
+                                    </span>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
-                            <div class="flex items-center justify-between">
-                                <div>
-                                    <h3 class="font-bold text-slate-800 text-base">1. Weekly Lesson Plans</h3>
-                                    <p class="text-xs text-slate-500">Upload PDF, DOC, or DOCX files (Max 10 MB each)</p>
-                                </div>
-                                <span id="lpTeacherStatusPill" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">NO UPLOADS</span>
-                            </div>
-
-                            <div id="lpUploadContainer" class="space-y-3 border-t border-slate-100 pt-4">
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Lesson Plan Title / Subject Name</label>
-                                    <input type="text" id="lpTitleInput" placeholder="e.g. English 5, Mathematics 7, Science 6" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    <div id="reflectionCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col opacity-60">
+                        <div class="p-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center font-bold">
+                                    2
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Select Lesson Plan File</label>
-                                    <input type="file" id="lpFileInput" accept=".pdf,.doc,.docx" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100">
-                                    <p id="lpSelectedFile" class="text-[11px] text-slate-400 mt-1">No file selected. Maximum file size: 10 MB.</p>
+                                    <h3 class="font-bold text-slate-800">Weekly Reflection</h3>
+                                    <p class="text-xs text-slate-500">Write reflection per day of the week (Locked once saved)</p>
                                 </div>
-                                <button id="submitLpBtn" onclick="submitLessonPlan()" class="w-full py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-semibold rounded-xl text-sm shadow transition">
-                                    <i class="fa-solid fa-upload mr-1.5"></i> Upload Lesson Plan
-                                </button>
                             </div>
-
-                            <div class="border-t border-slate-100 pt-4 space-y-2">
-                                <h4 class="text-xs font-bold text-slate-600 uppercase">Uploaded Lesson Plans for Selected Week</h4>
-                                <div id="teacherLessonPlanList" class="space-y-2"></div>
-                            </div>
+                            <span id="refTeacherStatusPill" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">
+                                LOCKED
+                            </span>
                         </div>
 
-                        <div id="reflectionCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
-                            <div class="flex items-center justify-between">
+                        <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                            <div id="refUploadContainer" class="pointer-events-none space-y-3">
                                 <div>
-                                    <h3 class="font-bold text-slate-800 text-base">2. Daily Teaching Reflections</h3>
-                                    <p class="text-xs text-slate-500">Select the lesson plan and day to record your reflection</p>
-                                </div>
-                                <span id="refTeacherStatusPill" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500">LOCKED</span>
-                            </div>
-
-                            <div id="refUploadContainer" class="space-y-3 border-t border-slate-100 pt-4">
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Target Lesson Plan</label>
-                                    <select id="refLessonPlanSelect" onchange="onReflectionLessonPlanChange()" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm bg-white"></select>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Reflection for Lesson Plan</label>
+                                    <select id="refLessonPlanSelect" disabled onchange="onReflectionLessonPlanChange()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-slate-100"></select>
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Day of Week</label>
-                                    <select id="refDaySelect" onchange="onReflectionDayChange()" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm bg-white">
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Select Day of the Week</label>
+                                    <select id="refDaySelect" disabled onchange="onReflectionDayChange()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none bg-slate-100">
                                         <option value="Monday">Monday</option>
                                         <option value="Tuesday">Tuesday</option>
                                         <option value="Wednesday">Wednesday</option>
@@ -178,76 +242,81 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Reflection Entry</label>
-                                    <textarea id="refTextInput" rows="5" placeholder="Write your daily instructional reflection..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 outline-none resize-y"></textarea>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Reflection Content</label>
+                                    <textarea id="refTextInput" disabled rows="5" placeholder="Write your daily lesson reflection here..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none bg-slate-100 resize-none"></textarea>
                                 </div>
-                                <button id="submitRefBtn" onclick="submitReflectionText()" class="w-full py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl text-sm shadow transition">
+                                <button id="submitRefBtn" disabled onclick="submitReflectionText()" class="w-full py-2.5 bg-purple-600 text-white rounded-lg font-semibold text-sm shadow opacity-50 cursor-not-allowed transition">
                                     LOCK and SAVE the reflection
                                 </button>
-                                <div id="refSavedSummary" class="hidden pt-2">
-                                    <p class="text-xs font-semibold text-slate-600 mb-1.5">Saved Days for this Lesson Plan:</p>
-                                    <div id="refDaysBadges" class="flex flex-wrap gap-1.5"></div>
+                            </div>
+
+                            <div id="refSavedSummary" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs space-y-2">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-semibold text-slate-700">Recorded Reflections This Week:</span>
+                                    <a id="refExcelLink" href="#" target="_blank" class="hidden text-purple-600 font-semibold underline">Open Excel File</a>
                                 </div>
-                                <a id="refExcelLink" href="#" target="_blank" class="hidden text-xs text-emerald-700 underline">Open Reflection Excel</a>
+                                <div id="refDaysBadges" class="flex flex-wrap gap-1.5 pt-1"></div>
                             </div>
                         </div>
                     </div>
+
                 </div>
 
                 <div id="teacherTabHistory" class="hidden space-y-4">
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div>
-                                <h3 class="font-bold text-slate-800">My Weekly Submission History</h3>
-                                <p class="text-xs text-slate-500">Review past lesson plans, reflections, and Principal/Admin feedback</p>
+                                <h3 class="font-bold text-slate-800">My Submission History</h3>
+                                <p class="text-xs text-slate-500">Filter your past lesson plans and written reflections by date</p>
                             </div>
-                            <div class="flex items-center gap-2">
-                                <input type="date" id="teacherHistoryDateFilter" onchange="applyTeacherHistoryFilter()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs">
-                                <button onclick="clearTeacherHistoryFilter()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">Reset</button>
+                            <div class="flex items-center space-x-2">
+                                <input type="date" id="teacherHistoryDateFilter" onchange="applyTeacherHistoryFilter()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-sky-500 outline-none">
+                                <button onclick="clearTeacherHistoryFilter()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg font-medium">
+                                    Clear
+                                </button>
                             </div>
                         </div>
+
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse text-sm">
                                 <thead>
                                     <tr class="bg-slate-50 text-slate-500 font-semibold text-xs uppercase border-b border-slate-200">
                                         <th class="p-4">Date & Week</th>
-                                        <th class="p-4">Lesson Plans</th>
+                                        <th class="p-4">Lesson Plan</th>
                                         <th class="p-4">Reflections</th>
-                                        <th class="p-4">Discussion</th>
+                                        <th class="p-4">Actions</th>
                                     </tr>
                                 </thead>
-                                <tbody id="teacherHistoryTableBody" class="divide-y divide-slate-100"></tbody>
+                                <tbody id="teacherHistoryTableBody" class="divide-y divide-slate-100">
+                                </tbody>
                             </table>
                         </div>
+
                         <div class="p-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
                             <span id="teacherHistoryPageInfo">Showing 0 to 0 of 0 entries</span>
                             <div class="flex space-x-2">
-                                <button id="teacherPrevBtn" onclick="changeTeacherHistoryPage(-1)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg font-semibold disabled:opacity-40">Back</button>
-                                <button id="teacherNextBtn" onclick="changeTeacherHistoryPage(1)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg font-semibold disabled:opacity-40">Next</button>
+                                <button id="teacherPrevBtn" onclick="changeTeacherHistoryPage(-1)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg font-semibold disabled:opacity-40 disabled:cursor-not-allowed">Back</button>
+                                <button id="teacherNextBtn" onclick="changeTeacherHistoryPage(1)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg font-semibold disabled:opacity-40 disabled:cursor-not-allowed">Next</button>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div id="teacherTabCalendar" class="hidden space-y-4">
+                <div id="teacherTabCalendar" class="hidden space-y-5">
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                            <div>
-                                <h3 class="font-bold text-slate-800">Weekly Submission & Rubric Calendar</h3>
-                                <p class="text-xs text-slate-500">Track lesson plans, daily reflections, and required weekly Lesson Plan Rubrics</p>
-                            </div>
-                            <div class="flex items-center space-x-2">
-                                <button onclick="changeTeacherCalendarMonth(-1)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold"><i class="fa-solid fa-chevron-left"></i></button>
-                                <span id="teacherCalendarMonthLabel" class="font-bold text-sm text-slate-800 min-w-36 text-center"></span>
-                                <button onclick="changeTeacherCalendarMonth(1)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold"><i class="fa-solid fa-chevron-right"></i></button>
+                            <div><h3 class="font-bold text-slate-800">Lesson Plan & Reflection Calendar</h3><p class="text-xs text-slate-500">Select any date to open its teaching week in UPLOADS.</p></div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="changeTeacherCalendarMonth(-1)" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"><i class="fa-solid fa-chevron-left"></i></button>
+                                <span id="teacherCalendarMonthLabel" class="min-w-36 text-center text-sm font-bold text-slate-700"></span>
+                                <button type="button" onclick="changeTeacherCalendarMonth(1)" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"><i class="fa-solid fa-chevron-right"></i></button>
                             </div>
                         </div>
-                        <div class="flex flex-wrap gap-3 text-[11px] mb-4">
-                            <span class="px-2.5 py-1 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold">✓ Reflection / Complete</span>
-                            <span class="px-2.5 py-1 rounded bg-sky-50 border border-sky-200 text-sky-700 font-semibold">LP Uploaded</span>
-                            <span class="px-2.5 py-1 rounded bg-rose-50 border border-rose-200 text-rose-700 font-semibold">No LP</span>
-                            <span class="px-2.5 py-1 rounded bg-indigo-100 text-indigo-700 font-bold">Rubric ✓ (Accomplished)</span>
-                            <span class="px-2.5 py-1 rounded bg-amber-100 text-amber-800 font-bold">Rubric Pending (Click to Accomplish)</span>
+                        <div class="flex flex-wrap gap-3 text-xs mb-4">
+                            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500"></span> No lesson plan</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500"></span> Reflection submitted</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-100 border border-sky-300"></span> Lesson plan uploaded / reflection pending</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="font-bold text-emerald-700">✓</span> All five reflections completed for the week</span>
                         </div>
                         <div id="teacherSubmissionCalendar" class="grid grid-cols-7 gap-1.5"></div>
                     </div>
@@ -255,14 +324,56 @@
 
                 <div id="teacherTabRubrics" class="hidden space-y-5">
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-                            <div>
-                                <h3 class="font-bold text-slate-800 text-lg">ANNEX A – LESSON PLANNING RUBRIC</h3>
-                                <p id="teacherRubricWeekLabel" class="text-xs font-semibold text-sky-700"></p>
-                            </div>
-                            <span class="text-xs text-slate-500">Accomplish this self-assessment for your selected week</span>
+                        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+                            <div><h3 class="font-bold text-slate-800 text-lg">ANNEX A – LESSON PLANNING RUBRIC</h3><p class="text-xs text-slate-500">Complete and update your rubric for the selected Monday-to-Sunday teaching week.</p></div>
+                            <div class="text-xs font-semibold text-slate-600"><span id="teacherRubricWeekLabel"></span></div>
                         </div>
-                        <div id="teacherRubricForm"></div>
+                        <div id="teacherRubricForm"><div class="overflow-x-auto"><table class="w-full border-collapse border border-slate-400"><thead><tr class="bg-slate-100 text-xs font-bold text-slate-800"><th class="p-3 text-left border border-slate-400">I can say that in my lesson plan...</th><th class="p-3 border border-slate-400">Yes</th><th class="p-3 border border-slate-400">Not Yet</th><th class="p-3 border border-slate-400">Why? / What will make it better?</th></tr></thead><tbody><tr class="border-b border-slate-300">
+<td class="p-3 text-sm font-medium text-slate-800">1. Intentions are clearly stated, with appropriate learning competencies articulated.</td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating0" value="Yes" aria-label="Yes for item 1" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating0" value="Not Yet" aria-label="Not Yet for item 1" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-2"><textarea data-rubric-remark="0" rows="3" class="w-full min-w-40 p-2 border border-slate-300 rounded text-xs resize-y" placeholder="Why? / What will make it better?"></textarea></td>
+</tr><tr class="border-b border-slate-300">
+<td class="p-3 text-sm font-medium text-slate-800">2. Intentions are evident across all sections. Thus, there is coherence.</td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating1" value="Yes" aria-label="Yes for item 2" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating1" value="Not Yet" aria-label="Not Yet for item 2" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-2"><textarea data-rubric-remark="1" rows="3" class="w-full min-w-40 p-2 border border-slate-300 rounded text-xs resize-y" placeholder="Why? / What will make it better?"></textarea></td>
+</tr><tr class="border-b border-slate-300">
+<td class="p-3 text-sm font-medium text-slate-800">3. Learning experience is clear – another teacher can implement this lesson without additional explanation.</td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating2" value="Yes" aria-label="Yes for item 3" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating2" value="Not Yet" aria-label="Not Yet for item 3" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-2"><textarea data-rubric-remark="2" rows="3" class="w-full min-w-40 p-2 border border-slate-300 rounded text-xs resize-y" placeholder="Why? / What will make it better?"></textarea></td>
+</tr><tr class="border-b border-slate-300">
+<td class="p-3 text-sm font-medium text-slate-800">4. Learning experience is well-designed, with intentionally embedded Learning Design Principles.</td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating3" value="Yes" aria-label="Yes for item 4" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating3" value="Not Yet" aria-label="Not Yet for item 4" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-2"><textarea data-rubric-remark="3" rows="3" class="w-full min-w-40 p-2 border border-slate-300 rounded text-xs resize-y" placeholder="Why? / What will make it better?"></textarea></td>
+</tr><tr class="border-b border-slate-300">
+<td class="p-3 text-sm font-medium text-slate-800">5. Learning experience maximizes available opportunities for integration and contextualization.</td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating4" value="Yes" aria-label="Yes for item 5" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating4" value="Not Yet" aria-label="Not Yet for item 5" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-2"><textarea data-rubric-remark="4" rows="3" class="w-full min-w-40 p-2 border border-slate-300 rounded text-xs resize-y" placeholder="Why? / What will make it better?"></textarea></td>
+</tr><tr class="border-b border-slate-300">
+<td class="p-3 text-sm font-medium text-slate-800">6. Learning experience is inclusive, provides opportunities to support learners with disabilities, barriers, and unique contexts.</td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating5" value="Yes" aria-label="Yes for item 6" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating5" value="Not Yet" aria-label="Not Yet for item 6" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-2"><textarea data-rubric-remark="5" rows="3" class="w-full min-w-40 p-2 border border-slate-300 rounded text-xs resize-y" placeholder="Why? / What will make it better?"></textarea></td>
+</tr><tr class="border-b border-slate-300">
+<td class="p-3 text-sm font-medium text-slate-800">7. Assessment strategies are integrated throughout the session to see learners progress or if they need support.</td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating6" value="Yes" aria-label="Yes for item 7" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating6" value="Not Yet" aria-label="Not Yet for item 7" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-2"><textarea data-rubric-remark="6" rows="3" class="w-full min-w-40 p-2 border border-slate-300 rounded text-xs resize-y" placeholder="Why? / What will make it better?"></textarea></td>
+</tr><tr class="border-b border-slate-300">
+<td class="p-3 text-sm font-medium text-slate-800">8. Assessment strategies generate evidence if learning is successful.</td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating7" value="Yes" aria-label="Yes for item 8" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating7" value="Not Yet" aria-label="Not Yet for item 8" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-2"><textarea data-rubric-remark="7" rows="3" class="w-full min-w-40 p-2 border border-slate-300 rounded text-xs resize-y" placeholder="Why? / What will make it better?"></textarea></td>
+</tr><tr class="border-b border-slate-300">
+<td class="p-3 text-sm font-medium text-slate-800">9. Ways forward and described interventions are actionable, providing ways to extend or adjust learning based on reflections.</td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating8" value="Yes" aria-label="Yes for item 9" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating8" value="Not Yet" aria-label="Not Yet for item 9" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-2"><textarea data-rubric-remark="8" rows="3" class="w-full min-w-40 p-2 border border-slate-300 rounded text-xs resize-y" placeholder="Why? / What will make it better?"></textarea></td>
+</tr></tbody></table></div><div class="mt-4"><label class="block text-sm font-bold text-slate-800 mb-2">Notes for my instructional coaching session:</label><textarea id="rubricCoachingNotes" rows="5" class="w-full border border-slate-300 rounded-lg p-3 text-sm resize-y" placeholder="Enter instructional coaching notes..."></textarea></div></div>
                         <div class="flex flex-wrap gap-2 mt-4">
                             <button id="saveTeacherRubricBtn" onclick="saveLessonRubric(false)" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-sm font-semibold">Save Rubric</button>
                             <button onclick="downloadLessonRubricPdf(false)" class="px-5 py-2.5 bg-slate-700 hover:bg-slate-800 text-white rounded-lg text-sm font-semibold"><i class="fa-solid fa-file-pdf mr-2"></i>Download PDF</button>
@@ -300,45 +411,77 @@
                             <div><label class="block text-xs font-semibold text-slate-600 mb-1">Week Starting Monday</label><input type="date" id="adminRubricWeek" onchange="loadAdminSelectedRubric()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"></div>
                             <div class="flex items-end"><button onclick="loadAdminSelectedRubric()" class="w-full px-4 py-2 bg-slate-700 hover:bg-slate-800 text-white rounded-lg text-sm font-semibold">Load Rubric</button></div>
                         </div>
-                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-                            <div>
-                                <h3 class="font-bold text-slate-800 text-lg">ANNEX A – LESSON PLANNING RUBRIC</h3>
-                                <p id="adminRubricPersonLabel" class="text-xs text-slate-500">Select a teacher and week.</p>
-                            </div>
-                            <span id="adminRubricStatus" class="text-xs font-semibold text-slate-500"></span>
-                        </div>
-                        <div id="adminRubricForm"></div>
-                        <div class="flex flex-wrap gap-2 mt-4">
-                            <button id="saveAdminRubricBtn" onclick="saveLessonRubric(true)" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-sm font-semibold">Save Rubric</button>
-                            <button onclick="downloadLessonRubricPdf(true)" class="px-5 py-2.5 bg-slate-700 hover:bg-slate-800 text-white rounded-lg text-sm font-semibold"><i class="fa-solid fa-file-pdf mr-2"></i>Download PDF</button>
-                        </div>
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4"><div><h3 class="font-bold text-slate-800 text-lg">ANNEX A – LESSON PLANNING RUBRIC</h3><p id="adminRubricPersonLabel" class="text-xs text-slate-500">Select a teacher and week.</p></div><span id="adminRubricStatus" class="text-xs font-semibold text-slate-500"></span></div>
+                        <div id="adminRubricForm"><div class="overflow-x-auto"><table class="w-full border-collapse border border-slate-400"><thead><tr class="bg-slate-100 text-xs font-bold text-slate-800"><th class="p-3 text-left border border-slate-400">I can say that in my lesson plan...</th><th class="p-3 border border-slate-400">Yes</th><th class="p-3 border border-slate-400">Not Yet</th><th class="p-3 border border-slate-400">Why? / What will make it better?</th></tr></thead><tbody><tr class="border-b border-slate-300">
+<td class="p-3 text-sm font-medium text-slate-800">1. Intentions are clearly stated, with appropriate learning competencies articulated.</td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating0" value="Yes" aria-label="Yes for item 1" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating0" value="Not Yet" aria-label="Not Yet for item 1" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-2"><textarea data-rubric-remark="0" rows="3" class="w-full min-w-40 p-2 border border-slate-300 rounded text-xs resize-y" placeholder="Why? / What will make it better?"></textarea></td>
+</tr><tr class="border-b border-slate-300">
+<td class="p-3 text-sm font-medium text-slate-800">2. Intentions are evident across all sections. Thus, there is coherence.</td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating1" value="Yes" aria-label="Yes for item 2" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating1" value="Not Yet" aria-label="Not Yet for item 2" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-2"><textarea data-rubric-remark="1" rows="3" class="w-full min-w-40 p-2 border border-slate-300 rounded text-xs resize-y" placeholder="Why? / What will make it better?"></textarea></td>
+</tr><tr class="border-b border-slate-300">
+<td class="p-3 text-sm font-medium text-slate-800">3. Learning experience is clear – another teacher can implement this lesson without additional explanation.</td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating2" value="Yes" aria-label="Yes for item 3" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating2" value="Not Yet" aria-label="Not Yet for item 3" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-2"><textarea data-rubric-remark="2" rows="3" class="w-full min-w-40 p-2 border border-slate-300 rounded text-xs resize-y" placeholder="Why? / What will make it better?"></textarea></td>
+</tr><tr class="border-b border-slate-300">
+<td class="p-3 text-sm font-medium text-slate-800">4. Learning experience is well-designed, with intentionally embedded Learning Design Principles.</td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating3" value="Yes" aria-label="Yes for item 4" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating3" value="Not Yet" aria-label="Not Yet for item 4" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-2"><textarea data-rubric-remark="3" rows="3" class="w-full min-w-40 p-2 border border-slate-300 rounded text-xs resize-y" placeholder="Why? / What will make it better?"></textarea></td>
+</tr><tr class="border-b border-slate-300">
+<td class="p-3 text-sm font-medium text-slate-800">5. Learning experience maximizes available opportunities for integration and contextualization.</td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating4" value="Yes" aria-label="Yes for item 5" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating4" value="Not Yet" aria-label="Not Yet for item 5" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-2"><textarea data-rubric-remark="4" rows="3" class="w-full min-w-40 p-2 border border-slate-300 rounded text-xs resize-y" placeholder="Why? / What will make it better?"></textarea></td>
+</tr><tr class="border-b border-slate-300">
+<td class="p-3 text-sm font-medium text-slate-800">6. Learning experience is inclusive, provides opportunities to support learners with disabilities, barriers, and unique contexts.</td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating5" value="Yes" aria-label="Yes for item 6" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating5" value="Not Yet" aria-label="Not Yet for item 6" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-2"><textarea data-rubric-remark="5" rows="3" class="w-full min-w-40 p-2 border border-slate-300 rounded text-xs resize-y" placeholder="Why? / What will make it better?"></textarea></td>
+</tr><tr class="border-b border-slate-300">
+<td class="p-3 text-sm font-medium text-slate-800">7. Assessment strategies are integrated throughout the session to see learners progress or if they need support.</td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating6" value="Yes" aria-label="Yes for item 7" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating6" value="Not Yet" aria-label="Not Yet for item 7" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-2"><textarea data-rubric-remark="6" rows="3" class="w-full min-w-40 p-2 border border-slate-300 rounded text-xs resize-y" placeholder="Why? / What will make it better?"></textarea></td>
+</tr><tr class="border-b border-slate-300">
+<td class="p-3 text-sm font-medium text-slate-800">8. Assessment strategies generate evidence if learning is successful.</td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating7" value="Yes" aria-label="Yes for item 8" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating7" value="Not Yet" aria-label="Not Yet for item 8" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-2"><textarea data-rubric-remark="7" rows="3" class="w-full min-w-40 p-2 border border-slate-300 rounded text-xs resize-y" placeholder="Why? / What will make it better?"></textarea></td>
+</tr><tr class="border-b border-slate-300">
+<td class="p-3 text-sm font-medium text-slate-800">9. Ways forward and described interventions are actionable, providing ways to extend or adjust learning based on reflections.</td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating8" value="Yes" aria-label="Yes for item 9" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-3 text-center"><input type="radio" name="rubricRating8" value="Not Yet" aria-label="Not Yet for item 9" class="h-4 w-4 accent-sky-600"></td>
+<td class="p-2"><textarea data-rubric-remark="8" rows="3" class="w-full min-w-40 p-2 border border-slate-300 rounded text-xs resize-y" placeholder="Why? / What will make it better?"></textarea></td>
+</tr></tbody></table></div><div class="mt-4"><label class="block text-sm font-bold text-slate-800 mb-2">Notes for my instructional coaching session:</label><textarea id="rubricCoachingNotes" rows="5" class="w-full border border-slate-300 rounded-lg p-3 text-sm resize-y" placeholder="Enter instructional coaching notes..."></textarea></div></div>
+                        <div class="flex flex-wrap gap-2 mt-4"><button id="saveAdminRubricBtn" onclick="saveLessonRubric(true)" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-sm font-semibold">Save Rubric</button><button onclick="downloadLessonRubricPdf(true)" class="px-5 py-2.5 bg-slate-700 hover:bg-slate-800 text-white rounded-lg text-sm font-semibold"><i class="fa-solid fa-file-pdf mr-2"></i>Download PDF</button></div>
                         <p class="text-xs text-slate-500 mt-3">Historical weeks are view-only. Current-week records can be updated until the next Monday.</p>
                     </div>
                 </div>
 
                 <div id="adminTabDashboard" class="space-y-6">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
                             <div class="w-12 h-12 bg-sky-100 text-sky-600 rounded-xl flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-users"></i></div>
                             <div><p class="text-xs text-slate-500 font-semibold uppercase">Total Enrolled Teachers</p><h3 id="statTotalTeachers" class="text-2xl font-bold text-slate-800">0</h3></div>
                         </div>
                         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
                             <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-file-circle-check"></i></div>
-                            <div><p class="text-xs text-slate-500 font-semibold uppercase">Lesson Plan Uploads</p><h3 id="statSuccessfulLp" class="text-2xl font-bold text-emerald-600">0 / 0</h3></div>
+                            <div><p class="text-xs text-slate-500 font-semibold uppercase">Successful Lesson Plan Uploads</p><h3 id="statSuccessfulLp" class="text-2xl font-bold text-emerald-600">0 / 0</h3></div>
                         </div>
                         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
                             <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-book-open-reader"></i></div>
-                            <div><p class="text-xs text-slate-500 font-semibold uppercase">Reflections Submitted</p><h3 id="statSuccessfulRef" class="text-2xl font-bold text-purple-600">0 / 0</h3></div>
-                        </div>
-                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
-                            <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-clipboard-check"></i></div>
-                            <div><p class="text-xs text-slate-500 font-semibold uppercase">Rubrics Accomplished</p><h3 id="statSuccessfulRubric" class="text-2xl font-bold text-indigo-600">0 / 0</h3></div>
+                            <div><p class="text-xs text-slate-500 font-semibold uppercase">Successful Reflections Submitted</p><h3 id="statSuccessfulRef" class="text-2xl font-bold text-purple-600">0 / 0</h3></div>
                         </div>
                     </div>
 
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
                         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-5">
-                            <div><h3 class="font-bold text-slate-800">School-wide Submission Overview</h3><p class="text-xs text-slate-500">Lesson plans, reflections, and rubrics accomplished for the selected teaching week</p></div>
+                            <div><h3 class="font-bold text-slate-800">School-wide Submission Overview</h3><p class="text-xs text-slate-500">Teachers who submitted a lesson plan for the selected teaching week</p></div>
                             <select id="adminAnalyticsWeek" onchange="changeAdminAnalyticsWeek(this.value)" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"></select>
                         </div>
                         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
@@ -347,24 +490,15 @@
                                 <div id="adminSubmissionPie" class="min-h-[230px] flex items-center justify-center"></div>
                             </div>
                             <div class="border border-slate-100 rounded-xl p-4">
-                                <h4 class="text-sm font-bold text-slate-700 mb-3">Submission & Rubric Summary</h4>
+                                <h4 class="text-sm font-bold text-slate-700 mb-3">Submission Summary</h4>
                                 <div id="adminSubmissionSummary" class="space-y-3"></div>
                             </div>
-                        </div>
-                        <div class="mt-6 border border-slate-100 rounded-xl p-4">
-                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
-                                <div>
-                                    <h4 class="text-sm font-bold text-slate-700">Weekly Teacher Rubric Compliance</h4>
-                                    <p class="text-xs text-slate-500">Status of each teacher's Lesson Planning Rubric for the selected week (click to inspect)</p>
-                                </div>
-                            </div>
-                            <div id="adminWeeklyRubricList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
                         </div>
                     </div>
 
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
                         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-5">
-                            <div><h3 class="font-bold text-slate-800">Individual Teacher Analytics</h3><p class="text-xs text-slate-500">Lesson plans, reflections per lesson plan, rubrics accomplished, and weekly upload status</p></div>
+                            <div><h3 class="font-bold text-slate-800">Individual Teacher Analytics</h3><p class="text-xs text-slate-500">Lesson plans, reflections per lesson plan, and weeks with or without uploads</p></div>
                             <select id="adminAnalyticsTeacher" onchange="renderAdminTeacherAnalytics()" class="w-full md:w-80 px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"><option value="">Select a teacher</option></select>
                         </div>
                         <div id="adminTeacherAnalytics" class="space-y-5">
@@ -378,7 +512,7 @@
                         <div class="p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                             <div>
                                 <h3 class="font-bold text-slate-800">Teacher Submission Directory</h3>
-                                <p class="text-xs text-slate-500">Filter submissions by teacher name and date, or selectively delete individual lesson plans</p>
+                                <p class="text-xs text-slate-500">Filter submissions by teacher name and date</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <select id="adminTeacherFilter" onchange="applyAdminFilters()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-sky-500 outline-none bg-white">
@@ -403,7 +537,8 @@
                                         <th class="p-4">Inspection</th>
                                     </tr>
                                 </thead>
-                                <tbody id="masterTableBody" class="divide-y divide-slate-100"></tbody>
+                                <tbody id="masterTableBody" class="divide-y divide-slate-100">
+                                </tbody>
                             </table>
                         </div>
 
@@ -426,15 +561,15 @@
                             <form id="enrollTeacherForm" onsubmit="handleEnrollTeacher(event)" class="space-y-3">
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
-                                    <input type="text" id="enrollName" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                                    <input type="text" id="enrollName" required placeholder="Maria Santos" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-600 mb-1">Grade Level / Subject</label>
-                                    <input type="text" id="enrollSubject" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                                    <input type="text" id="enrollSubject" required placeholder="Grade 5 Science" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-600 mb-1">Employee Code</label>
-                                    <input type="text" id="enrollUsername" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                                    <input type="text" id="enrollUsername" required placeholder="msantos" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-600 mb-1">Default Password</label>
@@ -461,7 +596,8 @@
                                             <th class="p-4 text-right">Actions</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="teacherRosterBody" class="divide-y divide-slate-100"></tbody>
+                                    <tbody id="teacherRosterBody" class="divide-y divide-slate-100">
+                                    </tbody>
                                 </table>
                             </div>
                         </div>
@@ -511,7 +647,8 @@
                                         <th class="p-4">Admin SLA Score</th>
                                     </tr>
                                 </thead>
-                                <tbody id="adminSlaTableBody" class="divide-y divide-slate-100"></tbody>
+                                <tbody id="adminSlaTableBody" class="divide-y divide-slate-100">
+                                </tbody>
                             </table>
                         </div>
                     </div>
@@ -523,6 +660,7 @@
 
     </main>
 
+    <!-- Edit Teacher Modal -->
     <div id="editTeacherModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
         <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 relative">
             <button onclick="closeEditTeacherModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
@@ -560,7 +698,8 @@
                 <h3 id="modalRefTitle" class="font-bold text-slate-800 text-lg">Weekly Reflections</h3>
                 <p id="modalRefSubtitle" class="text-xs text-slate-500"></p>
             </div>
-            <div id="modalRefBody" class="overflow-y-auto space-y-4 pr-1 flex-1 text-sm"></div>
+            <div id="modalRefBody" class="overflow-y-auto space-y-4 pr-1 flex-1 text-sm">
+            </div>
             <div class="flex justify-between items-center pt-4 mt-4 border-t border-slate-100">
                 <a id="modalRefExcelBtn" href="#" target="_blank" class="hidden px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg">
                     <i class="fa-solid fa-file-excel mr-1"></i> Open Drive Excel File
@@ -633,8 +772,6 @@
         let activeRubricUid = null;
         let activeRubricWeek = null;
         let activeRubricIsAdmin = false;
-        let teacherRubricStatusByWeek = {};
-        let adminRubricStatusByWeek = {};
 
         let currentUser = null;
         let currentUserRole = null;
@@ -736,7 +873,7 @@
             const current = getWeekStorageKey();
             if (teacherHistoricalView) note.textContent = `Historical view only: ${getWeekDisplayLabel(selected)}. Uploading and editing are disabled for past weeks.`;
             else if (selected < current) note.textContent = `You are submitting for a previous teaching week (${getWeekDisplayLabel(selected)}). This will be recorded as a late submission.`;
-            else if (selected > current) note.textContent = `You are submitting for a future teaching week (${getWeekDisplayLabel(selected)}). After uploading, this week stays active so you can write reflections right away.`;
+            else if (selected > current) note.textContent = `You are submitting one week ahead (${getWeekDisplayLabel(selected)}). This will be recorded as an advance submission.`;
             else note.textContent = `Current teaching week: ${getWeekDisplayLabel(selected)}. Regular submission deadlines apply.`;
         }
 
@@ -933,54 +1070,11 @@
             }
         }
 
-        function isRubricAccomplished(record) {
-            if (!record) return false;
-            if (record.accomplished === true) return true;
-            const ratings = Array.isArray(record.ratings) ? record.ratings : [];
-            const answered = ratings.filter(v => v === 'Yes' || v === 'Not Yet').length;
-            return answered > 0 || Boolean(record.updatedAt);
-        }
-
-        async function syncTeacherRubricStatuses(uid) {
-            if (!uid) return;
-            try {
-                const snap = await db.collection('lesson_rubrics').where('uid', '==', uid).get();
-                const map = {};
-                snap.forEach(doc => {
-                    const data = doc.data();
-                    if (data && data.weekKey && isRubricAccomplished(data)) {
-                        map[data.weekKey] = data;
-                    }
-                });
-                teacherRubricStatusByWeek = map;
-            } catch (error) {
-                console.error(error);
-            }
-        }
-
-        async function syncAdminRubricStatuses() {
-            try {
-                const snap = await db.collection('lesson_rubrics').get();
-                const map = {};
-                snap.forEach(doc => {
-                    const data = doc.data();
-                    if (data && data.uid && data.weekKey && isRubricAccomplished(data)) {
-                        if (!map[data.weekKey]) map[data.weekKey] = {};
-                        map[data.weekKey][data.uid] = data;
-                    }
-                });
-                adminRubricStatusByWeek = map;
-            } catch (error) {
-                console.error(error);
-            }
-        }
-
-        async function loadTeacherData(uid, preferredWeekKey = null) {
+        async function loadTeacherData(uid) {
             const currentWeekKey = getWeekStorageKey();
             const [legacySnap, historySnap] = await Promise.all([
                 db.collection('submissions').doc(uid).get(),
-                db.collection('submission_history').where('uid', '==', uid).get(),
-                syncTeacherRubricStatuses(uid)
+                db.collection('submission_history').where('uid', '==', uid).get()
             ]);
 
             const recordsMap = {};
@@ -1013,21 +1107,13 @@
             }
 
             teacherHistoryRecords = Object.values(recordsMap).sort((a, b) => (b.weekKey || "").localeCompare(a.weekKey || ""));
-            if (preferredWeekKey) {
-                selectedTeacherWeekKey = preferredWeekKey;
-                teacherHistoricalView = !isTeacherWeekAllowed(preferredWeekKey);
-            } else if (!selectedTeacherWeekKey || (!isTeacherWeekAllowed(selectedTeacherWeekKey) && !teacherHistoricalView)) {
-                selectedTeacherWeekKey = currentWeekKey;
-                teacherHistoricalView = false;
-            }
+            if (!selectedTeacherWeekKey || !isTeacherWeekAllowed(selectedTeacherWeekKey)) selectedTeacherWeekKey = currentWeekKey;
             populateTeacherWeekSelector();
             filteredTeacherHistory = [...teacherHistoryRecords];
             teacherHistoryPage = 1;
 
             renderTeacherDashboard();
             renderTeacherHistoryTable();
-            const calTab = document.getElementById('teacherTabCalendar');
-            if (calTab && !calTab.classList.contains('hidden')) renderTeacherSubmissionCalendar();
         }
 
         function getCurrentTeacherWeekRecord() {
@@ -1148,15 +1234,6 @@
             if (wrap) wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
-        function openTeacherCalendarRubric(event, dateText) {
-            if (event) event.stopPropagation();
-            const selectedDate = new Date(`${dateText}T12:00:00`);
-            if (isNaN(selectedDate.getTime())) return;
-            const weekKey = getWeekStorageKey(selectedDate);
-            changeTeacherWeek(weekKey, true);
-            switchTeacherTab('rubrics');
-        }
-
         function renderTeacherSubmissionCalendar() {
             if (!currentUser || currentUser.role !== 'teacher') return;
             const container = document.getElementById('teacherSubmissionCalendar');
@@ -1179,7 +1256,6 @@
             const start = new Date(year, month, 1 - offset, 12);
             const today = new Date();
             today.setHours(23, 59, 59, 999);
-            const currentWeekKey = getWeekStorageKey();
 
             for (let index = 0; index < 42; index++) {
                 const date = new Date(start);
@@ -1189,7 +1265,6 @@
                 const weekKey = getWeekStorageKey(date);
                 const record = teacherHistoryRecords.find(r => r.uid === currentUser.uid && r.weekKey === weekKey);
                 const plans = record ? getRecordPlansForWeek(record, weekKey) : [];
-                const rubricDone = Boolean(teacherRubricStatusByWeek[weekKey]);
                 const dayName = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][date.getDay()];
                 let reflectionExists = false;
                 if (record && plans.length && ['Monday','Tuesday','Wednesday','Thursday','Friday'].includes(dayName)) {
@@ -1214,8 +1289,6 @@
                 })).length : 0;
                 const weekComplete = plans.length > 0 && completedDays === 5;
                 const isWeekday = date.getDay() >= 1 && date.getDay() <= 5;
-                const isMonday = date.getDay() === 1;
-                const showRubricTag = isMonday && (weekKey <= currentWeekKey || rubricDone);
                 let stateClass = 'bg-slate-50 border-slate-100 text-slate-400';
                 let status = '';
                 if (date <= today && isWeekday) {
@@ -1235,18 +1308,12 @@
                     stateClass = 'bg-slate-50 border-slate-100 text-slate-300';
                 }
 
-                const rubricBadge = showRubricTag
-                    ? `<span onclick="openTeacherCalendarRubric(event, '${dateText}')" class="mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold ${rubricDone ? 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200' : 'bg-amber-100 text-amber-800 hover:bg-amber-200'}">${rubricDone ? 'Rubric ✓' : 'Rubric Pending'}</span>`
-                    : '';
-
-                const button = document.createElement('div');
-                button.role = 'button';
-                button.tabIndex = 0;
-                button.className = `min-h-[84px] p-1.5 border rounded-lg flex flex-col items-center justify-center gap-0.5 cursor-pointer transition ${stateClass} ${inMonth ? '' : 'opacity-40'}`;
-                button.title = `${dateText} · ${getWeekDisplayLabel(weekKey)} · ${status || 'Future / weekend'} · Rubric: ${rubricDone ? 'Accomplished' : 'Pending'}. Click to open teaching week.`;
-                button.innerHTML = `<span class="text-sm font-bold">${date.getDate()}</span><span class="text-[9px] leading-tight text-center">${status}</span>${rubricBadge}`;
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = `min-h-[76px] p-1.5 border rounded-lg flex flex-col items-center justify-center gap-1 transition ${stateClass} ${inMonth ? '' : 'opacity-40'}`;
+                button.title = `${dateText} · ${getWeekDisplayLabel(weekKey)} · ${status || 'Future / weekend'}. Click to open this teaching week.`;
+                button.innerHTML = `<span class="text-sm font-bold">${date.getDate()}</span><span class="text-[9px] leading-tight text-center">${status}</span>`;
                 button.onclick = () => openTeacherCalendarWeek(dateText);
-                button.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') openTeacherCalendarWeek(dateText); };
                 container.appendChild(button);
             }
         }
@@ -1299,7 +1366,7 @@
             planSelect.classList.remove('bg-slate-100');
             const prior = selectedReflectionPlanId;
             planSelect.innerHTML = plans.map(plan => `<option value="${escapeHtml(plan.id)}">${escapeHtml(plan.title || 'NO TITLE')}</option>`).join('');
-            selectedReflectionPlanId = plans.some(plan => plan.id === prior) ? prior : plans[plans.length - 1].id;
+            selectedReflectionPlanId = plans.some(plan => plan.id === prior) ? prior : plans[0].id;
             planSelect.value = selectedReflectionPlanId;
             refDaySelect.disabled = false;
             refDaySelect.classList.remove('bg-slate-100');
@@ -1386,7 +1453,7 @@
             const selectedFile = inputEl.files && inputEl.files[0];
             if (!validateSelectedFile(selectedFile)) return;
             const weekKey = getTeacherWeekKey();
-            const currentRecord = teacherHistoryRecords.find(r => r.weekKey === weekKey) || {};
+            const currentRecord = getCurrentTeacherWeekRecord() || {};
             const existingPlans = getTeacherLessonPlans(currentRecord);
             if (existingPlans.some(plan => String(plan.title || '').trim().toLocaleLowerCase() === title.toLocaleLowerCase())) {
                 showToast('A lesson plan with this title already exists for the selected week. Use a different title.', 'error');
@@ -1438,9 +1505,8 @@
                 inputEl.value = '';
                 titleInput.value = '';
                 document.getElementById('lpSelectedFile').innerText = 'No file selected. Maximum file size: 10 MB.';
-                selectedReflectionPlanId = planId;
-                await loadTeacherData(currentUser.uid, weekKey);
-                showToast(`Lesson plan for ${title} uploaded for ${getWeekDisplayLabel(weekKey)}. Ready for reflection!`, 'success');
+                await loadTeacherData(currentUser.uid);
+                showToast(`Lesson plan for ${title} uploaded successfully!`, 'success');
             } catch (error) {
                 console.error(error);
                 showToast('File upload failed: ' + error.message, 'error');
@@ -1508,8 +1574,8 @@
                     db.collection('submission_history').doc(historyDocId).set(updatePayload, { merge: true }),
                     db.collection('submissions').doc(currentUser.uid).set(updatePayload, { merge: true })
                 ]);
+                await loadTeacherData(currentUser.uid);
                 selectedReflectionPlanId = planId;
-                await loadTeacherData(currentUser.uid, weekKey);
                 showToast(`${selectedDay} reflection for ${selectedPlan.title} saved and locked!`, 'success');
             } catch (error) {
                 console.error(error);
@@ -1583,8 +1649,7 @@
             const [teacherSnap, legacySnap, historySnap] = await Promise.all([
                 db.collection('users').where('role', '==', 'teacher').get(),
                 db.collection('submissions').get(),
-                db.collection('submission_history').get(),
-                syncAdminRubricStatuses()
+                db.collection('submission_history').get()
             ]);
 
             teachers = teacherSnap.docs.map(doc => ({
@@ -1870,19 +1935,9 @@
             return result.slice(-24);
         }
 
-        function openAdminTeacherRubric(uid, weekKey) {
-            switchAdminTab('rubrics');
-            const userSelect = document.getElementById('adminRubricUser');
-            const weekInput = document.getElementById('adminRubricWeek');
-            if (userSelect && [...userSelect.options].some(o => o.value === uid)) userSelect.value = uid;
-            if (weekInput) weekInput.value = weekKey;
-            loadAdminSelectedRubric();
-        }
-
         function renderAdminDashboard() {
             const weekKey = selectedAdminWeekKey || getWeekStorageKey();
             const weekRecords = allSubmissionRecords.filter(r => r.weekKey === weekKey);
-            const weekRubrics = adminRubricStatusByWeek[weekKey] || {};
             const submittedTeacherIds = new Set();
             let lpCount = 0;
             let lpWithReflection = 0;
@@ -1902,13 +1957,9 @@
             const enrolled = teachers.length;
             const submitted = Math.min(enrolled, submittedTeacherIds.size);
             const notSubmitted = Math.max(0, enrolled - submitted);
-            const rubricsDoneCount = teachers.filter(t => Boolean(weekRubrics[t.id])).length;
-
             document.getElementById('statTotalTeachers').innerText = enrolled;
             document.getElementById('statSuccessfulLp').innerText = `${lpCount} / ${Math.max(enrolled, lpCount)}`;
             document.getElementById('statSuccessfulRef').innerText = `${lpWithReflection} / ${lpCount}`;
-            const rubricStatEl = document.getElementById('statSuccessfulRubric');
-            if (rubricStatEl) rubricStatEl.innerText = `${rubricsDoneCount} / ${enrolled}`;
 
             const weekSelect = document.getElementById('adminAnalyticsWeek');
             if (weekSelect) weekSelect.value = weekKey;
@@ -1941,31 +1992,9 @@
             if (summary) {
                 summary.innerHTML = `
                     <div class="flex justify-between items-center p-3 rounded-lg bg-slate-50"><span class="text-sm text-slate-600">Lesson plans uploaded</span><strong class="text-lg text-sky-700">${lpCount}</strong></div>
-                    <div class="flex justify-between items-center p-3 rounded-lg bg-slate-50"><span class="text-sm text-slate-600">Teachers who submitted LP</span><strong class="text-lg text-emerald-700">${submitted} / ${enrolled}</strong></div>
+                    <div class="flex justify-between items-center p-3 rounded-lg bg-slate-50"><span class="text-sm text-slate-600">Teachers who submitted</span><strong class="text-lg text-emerald-700">${submitted} / ${enrolled}</strong></div>
                     <div class="flex justify-between items-center p-3 rounded-lg bg-slate-50"><span class="text-sm text-slate-600">Lesson plans with reflection</span><strong class="text-lg text-purple-700">${lpWithReflection} / ${lpCount}</strong></div>
-                    <div class="flex justify-between items-center p-3 rounded-lg bg-slate-50"><span class="text-sm text-slate-600">Teachers with rubric accomplished</span><strong class="text-lg text-indigo-700">${rubricsDoneCount} / ${enrolled}</strong></div>`;
-            }
-
-            const rubricListEl = document.getElementById('adminWeeklyRubricList');
-            if (rubricListEl) {
-                if (!teachers.length) {
-                    rubricListEl.innerHTML = '<p class="text-xs text-slate-400">No enrolled teachers found.</p>';
-                } else {
-                    rubricListEl.innerHTML = teachers.map(t => {
-                        const rRecord = weekRubrics[t.id];
-                        const done = Boolean(rRecord);
-                        return `
-                            <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${done ? 'bg-indigo-50/50 border-indigo-200' : 'bg-slate-50 border-slate-200'}">
-                                <div class="min-w-0">
-                                    <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(t.name)}</div>
-                                    <div class="text-[11px] text-slate-500 truncate">${escapeHtml(t.subject)}</div>
-                                </div>
-                                <button type="button" onclick="openAdminTeacherRubric('${escapeHtml(t.id)}', '${escapeHtml(weekKey)}')" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${done ? 'bg-indigo-600 hover:bg-indigo-700 text-white' : 'bg-amber-100 hover:bg-amber-200 text-amber-800'}">
-                                    ${done ? 'Accomplished ✓' : 'Pending'}
-                                </button>
-                            </div>`;
-                    }).join('');
-                }
+                    <div class="flex justify-between items-center p-3 rounded-lg bg-slate-50"><span class="text-sm text-slate-600">Reflection entries</span><strong class="text-lg text-purple-700">${reflectionCount}</strong></div>`;
             }
 
             populateAdminAnalyticsTeacher();
@@ -1988,8 +2017,7 @@
                 const record = records.find(r => r.weekKey === key);
                 const plans = record ? getRecordPlansForWeek(record, key) : [];
                 const refs = plans.reduce((sum, plan) => sum + getReflectionEntriesForPlan(record, plan, key).length, 0);
-                const rubricDone = Boolean(adminRubricStatusByWeek[key] && adminRubricStatusByWeek[key][uid]);
-                return { key, label: getWeekDisplayLabel(key), plans: plans.length, reflections: refs, averageReflections: plans.length ? refs / plans.length : 0, rubricDone };
+                return { key, label: getWeekDisplayLabel(key), plans: plans.length, reflections: refs, averageReflections: plans.length ? refs / plans.length : 0 };
             });
             const maxValue = Math.max(1, ...data.map(d => Math.max(d.plans, d.reflections)));
             const width = Math.max(650, data.length * 58);
@@ -2017,21 +2045,16 @@
                     ${monthWeeks.map(d => `
                         <div class="flex flex-wrap items-center justify-between gap-2 py-2 border-b border-slate-100 text-xs">
                             <span class="text-slate-600">${escapeHtml(d.label)}</span>
-                            <div class="flex flex-wrap items-center gap-3">
-                                <span class="font-semibold ${d.plans ? 'text-emerald-700' : 'text-rose-600'}">${d.plans ? `${d.plans} LP upload${d.plans === 1 ? '' : 's'}` : 'NO LP UPLOAD'}</span>
-                                <span class="text-purple-700">${d.reflections} reflection${d.reflections === 1 ? '' : 's'} · ${d.averageReflections.toFixed(1)} / LP</span>
-                                <button type="button" onclick="openAdminTeacherRubric('${escapeHtml(uid)}', '${escapeHtml(d.key)}')" class="px-2 py-0.5 rounded font-semibold ${d.rubricDone ? 'bg-indigo-100 text-indigo-700' : 'bg-amber-100 text-amber-800'}">${d.rubricDone ? 'Rubric ✓' : 'No Rubric'}</button>
-                            </div>
+                            <span class="font-semibold ${d.plans ? 'text-emerald-700' : 'text-rose-600'}">${d.plans ? `${d.plans} LP upload${d.plans === 1 ? '' : 's'}` : 'NO LP UPLOAD'}</span>
+                            <span class="text-purple-700">${d.reflections} reflection${d.reflections === 1 ? '' : 's'} · ${d.averageReflections.toFixed(1)} / LP</span>
                         </div>`).join('')}
                 </div>`).join('');
             const totalPlans = data.reduce((sum, d) => sum + d.plans, 0);
             const totalRefs = data.reduce((sum, d) => sum + d.reflections, 0);
-            const totalRubrics = data.filter(d => d.rubricDone).length;
             container.innerHTML = `
-                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div class="p-3 rounded-xl bg-sky-50"><p class="text-xs text-sky-700">Total lesson plans</p><p class="text-2xl font-bold text-sky-800">${totalPlans}</p></div>
                     <div class="p-3 rounded-xl bg-purple-50"><p class="text-xs text-purple-700">Total reflections</p><p class="text-2xl font-bold text-purple-800">${totalRefs}</p></div>
-                    <div class="p-3 rounded-xl bg-indigo-50"><p class="text-xs text-indigo-700">Rubrics accomplished</p><p class="text-2xl font-bold text-indigo-800">${totalRubrics} / ${data.length}</p></div>
                     <div class="p-3 rounded-xl bg-rose-50"><p class="text-xs text-rose-700">Weeks without upload</p><p class="text-2xl font-bold text-rose-800">${data.filter(d => !d.plans).length}</p></div>
                 </div>
                 <div class="border border-slate-100 rounded-xl p-4">
@@ -2039,8 +2062,8 @@
                     <div class="overflow-x-auto"><svg viewBox="0 0 ${width} ${chartHeight}" style="min-width:${width}px;width:100%;height:auto" role="img" aria-label="Weekly lesson plan and reflection counts">${Array.from({length:maxValue+1},(_,n)=>{const y=chartHeight-38-(n/maxValue*barArea);return `<line x1="0" y1="${y}" x2="${width}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3 4"/><text x="3" y="${y-3}" font-size="9" fill="#94a3b8">${n}</text>`}).join('')}${bars}</svg></div>
                 </div>
                 <div class="border border-slate-100 rounded-xl p-4">
-                    <h4 class="font-bold text-sm text-slate-700 mb-2">Monthly / Weekly Upload & Rubric Record</h4>
-                    <p class="text-xs text-slate-500 mb-2">${escapeHtml(teacher ? teacher.name : '')} · Click Rubric badge to inspect</p>
+                    <h4 class="font-bold text-sm text-slate-700 mb-2">Monthly / Weekly Upload Record</h4>
+                    <p class="text-xs text-slate-500 mb-2">${escapeHtml(teacher ? teacher.name : '')} · Blue = upload recorded; red = no lesson plan uploaded</p>
                     <div class="max-h-80 overflow-y-auto">${weeksHtml || '<p class="text-xs text-slate-400">No weekly records available.</p>'}</div>
                 </div>`;
         }
@@ -2080,18 +2103,6 @@
                 const displayDate = lp && lp.timestamp ? new Date(lp.timestamp).toLocaleDateString() : getWeekDisplayLabel(rec.weekKey);
                 const isReviewed = rec.adminReviewed || (lp && lp.adminReviewed);
 
-                const lessonPlansHtml = plans.length
-                    ? plans.map(plan => `
-                        <div class="mb-1.5 flex items-center gap-1.5">
-                            <a href="${escapeHtml(plan.fileUrl || '#')}" target="_blank" class="inline-flex items-center px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 font-semibold text-xs border border-sky-200">
-                                <i class="fa-solid fa-file-arrow-down mr-1.5"></i>${escapeHtml(plan.title || 'NO TITLE')}
-                            </a>
-                            <button type="button" onclick="deleteLessonPlanItem('${escapeHtml(rec.docId)}', '${escapeHtml(rec.uid)}', '${escapeHtml(plan.id)}', '${escapeHtml(plan.title || 'NO TITLE')}')" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-lg text-xs font-semibold transition" title="Delete ${escapeHtml(plan.title || 'Lesson Plan')} and its tagged reflections">
-                                <i class="fa-solid fa-trash-can"></i>
-                            </button>
-                        </div>`).join('')
-                    : `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-500">Not Uploaded</span>`;
-
                 const tr = document.createElement('tr');
                 tr.className = "hover:bg-slate-50 transition";
                 tr.innerHTML = `
@@ -2104,7 +2115,9 @@
                         <div class="font-medium text-slate-800">${escapeHtml(displayDate)}</div>
                         <div class="text-slate-400">${escapeHtml(getWeekDisplayLabel(rec.weekKey))}</div>
                     </td>
-                    <td class="p-4">${lessonPlansHtml}</td>
+                    <td class="p-4">
+                        ${plans.length ? plans.map(plan => `<div class="mb-1"><a href="${escapeHtml(plan.fileUrl || '#')}" target="_blank" class="inline-flex items-center px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 font-semibold text-xs border border-sky-200"><i class="fa-solid fa-file-arrow-down mr-1.5"></i>${escapeHtml(plan.title || 'NO TITLE')}</a></div>`).join('') : `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-500">Not Uploaded</span>`}
+                    </td>
                     <td class="p-4">
                         ${reflectionCount > 0
                             ? `<div class="flex flex-wrap items-center gap-1.5">
@@ -2121,7 +2134,7 @@
                             : `<span class="text-xs text-slate-400 italic">None recorded</span>`
                         }
                     </td>
-                    <td class="p-4">
+                    <td class="p-4 flex items-center space-x-2">
                         ${lp
                             ? (!isReviewed
                                 ? `<button onclick="acknowledgeRecord('${escapeHtml(rec.docId)}')" class="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 rounded-lg text-xs font-semibold">Acknowledge</button>`
@@ -2129,6 +2142,9 @@
                               )
                             : `<span class="text-xs text-slate-400">--</span>`
                         }
+                        ${rec.isPlaceholder ? '' : `<button onclick="deleteSubmissionRecord('${escapeHtml(rec.docId)}', '${escapeHtml(rec.uid)}')" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-xs font-semibold transition" title="Delete Submission Record">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>`}
                     </td>
                 `;
                 tableBody.appendChild(tr);
@@ -2146,88 +2162,19 @@
             document.getElementById('adminNextBtn').disabled = endIndex >= total;
         }
 
-        async function deleteLessonPlanItem(docId, uid, planId, planTitle) {
+        async function deleteSubmissionRecord(docId, uid) {
             if (!currentUser || currentUser.role !== "admin") return;
-            const label = planTitle || "this lesson plan";
-            if (!confirm(`Delete "${label}" and its tagged reflections? Other uploaded lesson plans for this week will remain.`)) return;
+            if (!confirm("Are you sure you want to delete this submission record from the portal?")) return;
 
             try {
-                const historyRef = db.collection('submission_history').doc(docId);
-                const legacyRef = db.collection('submissions').doc(uid);
-                const [historySnap, legacySnap] = await Promise.all([
-                    historyRef.get(),
-                    legacyRef.get()
+                await Promise.all([
+                    db.collection('submission_history').doc(docId).delete().catch(() => {}),
+                    db.collection('submissions').doc(uid).delete().catch(() => {})
                 ]);
-
-                const localRec = allSubmissionRecords.find(r => r.docId === docId) || {};
-                const baseData = historySnap.exists ? historySnap.data() : localRec;
-                const currentPlans = getTeacherLessonPlans(baseData);
-                const remainingPlans = currentPlans.filter(p => String(p.id) !== String(planId));
-
-                const updatedReflections = { ...(baseData.reflections || {}) };
-                delete updatedReflections[planId];
-                if (String(planId).startsWith('legacy-')) {
-                    ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].forEach(day => {
-                        delete updatedReflections[day];
-                    });
-                }
-
-                const updatedReflectionFiles = { ...(baseData.reflectionFiles || {}) };
-                delete updatedReflectionFiles[planId];
-
-                const remainingReflectionUrls = Object.values(updatedReflectionFiles)
-                    .map(f => f && f.fileUrl)
-                    .filter(Boolean);
-                const updatedReflectionExcelUrl = remainingReflectionUrls.length
-                    ? remainingReflectionUrls[remainingReflectionUrls.length - 1]
-                    : null;
-
-                const latestRemainingPlan = remainingPlans.length ? remainingPlans[remainingPlans.length - 1] : null;
-                const hasAnyReflections = Object.keys(updatedReflections).length > 0;
-
-                const threadPrefix = encodeURIComponent(String(planId || 'legacy')) + '_';
-                const threadsSnap = await historyRef.collection('reflection_threads').get().catch(() => null);
-                if (threadsSnap && !threadsSnap.empty) {
-                    const deleteOps = [];
-                    for (const threadDoc of threadsSnap.docs) {
-                        if (threadDoc.id.startsWith(threadPrefix)) {
-                            const msgsSnap = await threadDoc.ref.collection('messages').get().catch(() => null);
-                            if (msgsSnap) {
-                                msgsSnap.forEach(m => deleteOps.push(m.ref.delete().catch(() => {})));
-                            }
-                            deleteOps.push(threadDoc.ref.delete().catch(() => {}));
-                        }
-                    }
-                    if (deleteOps.length) await Promise.all(deleteOps);
-                }
-
-                if (!remainingPlans.length && !hasAnyReflections) {
-                    await historyRef.delete().catch(() => {});
-                    if (legacySnap.exists && legacySnap.data().weekKey === baseData.weekKey) {
-                        await legacyRef.delete().catch(() => {});
-                    }
-                } else {
-                    const updatedPayload = {
-                        lessonPlans: remainingPlans,
-                        lessonPlan: latestRemainingPlan,
-                        reflections: updatedReflections,
-                        reflectionFiles: updatedReflectionFiles,
-                        reflectionExcelUrl: updatedReflectionExcelUrl,
-                        adminReviewed: latestRemainingPlan ? Boolean(latestRemainingPlan.adminReviewed) : false,
-                        adminReviewTime: latestRemainingPlan ? (latestRemainingPlan.adminReviewTime || null) : null,
-                        adminSlaStatus: latestRemainingPlan ? (latestRemainingPlan.adminSlaStatus || null) : null
-                    };
-
-                    await historyRef.set(updatedPayload, { merge: true });
-                    if (legacySnap.exists && legacySnap.data().weekKey === baseData.weekKey) {
-                        await legacyRef.set(updatedPayload, { merge: true });
-                    }
-                }
-
                 await loadAdminData();
-                showToast(`Deleted "${label}" and its tagged reflections.`, "success");
+                showToast("Submission record deleted successfully.", "success");
             } catch (error) {
-                showToast("Unable to delete lesson plan: " + error.message, "error");
+                showToast("Unable to delete submission: " + error.message, "error");
             }
         }
 
@@ -2468,7 +2415,7 @@
                 const legacyCommentHtml = existingComment ? `<div class="mt-3 p-3 rounded-lg border border-sky-100 bg-sky-50"><div class="flex items-center justify-between mb-1"><span class="text-[11px] font-bold uppercase text-sky-800">Previous Principal / Admin Feedback</span><span class="text-[10px] text-slate-400">${escapeHtml(commentTime)}</span></div><p class="text-xs text-slate-700 whitespace-pre-wrap">${escapeHtml(existingComment)}</p></div>` : '';
                 const block = document.createElement('div');
                 block.className = 'bg-white border border-slate-200 rounded-xl p-4 space-y-2 shadow-sm';
-                block.innerHTML = `<div class="font-bold text-purple-800 text-xs uppercase">${escapeHtml(planTitle || 'NO TITLE')} · ${escapeHtml(safeDay)}</div><div class="text-[11px] text-slate-400">${item.timestamp ? new Date(item.timestamp).toLocaleString() : ''}</div><p class="text-slate-700 whitespace-pre-wrap text-sm leading-relaxed">${escapeHtml(item.text)}</p>${legacyCommentHtml}<div class="mt-4 pt-3 border-t border-slate-200"><div class="flex items-center justify-between mb-2"><div class="font-bold text-slate-800 text-xs"><i class="fa-solid fa-comments text-blue-600 mr-1"></i> Reflection Discussion</div><span id="threadStatus_${threadId}" class="text-[10px] text-slate-400">Loading conversation...</span></div><div id="threadMessages_${threadId}" class="max-h-72 overflow-y-auto pr-1 mb-3"><p class="text-xs text-slate-400 text-center py-3">Loading replies...</p></div><div class="flex items-end gap-2"><textarea id="threadInput_${threadId}" rows="2" maxlength="5000" class="flex-1 resize-y border border-slate-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none"></textarea><button id="threadSend_${threadId}" type="button" onclick="sendReflectionThreadMessage('${escapeHtml(record.docId)}','${escapeHtml(safePlanId)}','${escapeHtml(safeDay)}')" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold">Reply</button></div></div>`;
+                block.innerHTML = `<div class="font-bold text-purple-800 text-xs uppercase">${escapeHtml(planTitle || 'NO TITLE')} · ${escapeHtml(safeDay)}</div><div class="text-[11px] text-slate-400">${item.timestamp ? new Date(item.timestamp).toLocaleString() : ''}</div><p class="text-slate-700 whitespace-pre-wrap text-sm leading-relaxed">${escapeHtml(item.text)}</p>${legacyCommentHtml}<div class="mt-4 pt-3 border-t border-slate-200"><div class="flex items-center justify-between mb-2"><div class="font-bold text-slate-800 text-xs"><i class="fa-solid fa-comments text-blue-600 mr-1"></i> Reflection Discussion</div><span id="threadStatus_${threadId}" class="text-[10px] text-slate-400">Loading conversation...</span></div><div id="threadMessages_${threadId}" class="max-h-72 overflow-y-auto pr-1 mb-3"><p class="text-xs text-slate-400 text-center py-3">Loading replies...</p></div><div class="flex items-end gap-2"><textarea id="threadInput_${threadId}" rows="2" maxlength="5000" class="flex-1 resize-y border border-slate-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Write your reply to this reflection..."></textarea><button id="threadSend_${threadId}" type="button" onclick="sendReflectionThreadMessage('${escapeHtml(record.docId)}','${escapeHtml(safePlanId)}','${escapeHtml(safeDay)}')" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold">Reply</button></div></div>`;
                 bodyEl.appendChild(block);
                 loadReflectionThread(record.docId, safePlanId, safeDay);
             };
@@ -2553,7 +2500,6 @@
                 rec.lessonPlan.adminSlaStatus = slaStatus;
 
                 renderAdminDashboard();
-                renderAdminUploads();
                 renderAdminSlaTable();
 
                 if (slaStatus === 'LATE REVIEW') {
@@ -2797,7 +2743,7 @@
                     document.getElementById('lpSelectedFile').innerText = lpInput.files[0]
                         ? `${lpInput.files[0].name} (${(lpInput.files[0].size / 1024 / 1024).toFixed(2)} MB)`
                         : "No file selected. Maximum file size: 10 MB.";
-                });
+                    });
             }
         });
 
@@ -2825,8 +2771,8 @@
             const remarks = record && Array.isArray(record.remarks) ? record.remarks : [];
             const notes = record && record.coachingNotes ? record.coachingNotes : '';
             const safe = value => escapeHtml(String(value || ''));
-            let rows = LESSON_RUBRIC_ITEMS.map((item, index) => `<tr class="border-b border-slate-300"><td class="p-3 text-sm font-medium text-slate-800">${index + 1}. ${safe(item)}</td><td class="p-3 text-center"><input type="radio" name="rubricRating${index}" value="Yes" ${ratings[index] === 'Yes' ? 'checked' : ''} ${editable ? '' : 'disabled'}></td><td class="p-3 text-center"><input type="radio" name="rubricRating${index}" value="Not Yet" ${ratings[index] === 'Not Yet' ? 'checked' : ''} ${editable ? '' : 'disabled'}></td><td class="p-2"><textarea data-rubric-remark="${index}" rows="2" ${editable ? '' : 'disabled'} class="w-full min-w-40 p-2 border border-slate-300 rounded text-xs resize-y">${safe(remarks[index])}</textarea></td></tr>`).join('');
-            return `<div class="overflow-x-auto"><table class="w-full border-collapse border border-slate-400"><thead><tr class="bg-slate-100 text-xs font-bold text-slate-800"><th class="p-3 text-left border border-slate-400">I can say that in my lesson plan...</th><th class="p-3 border border-slate-400">Yes</th><th class="p-3 border border-slate-400">Not Yet</th><th class="p-3 border border-slate-400">Why? / What will make it better?</th></tr></thead><tbody>${rows}</tbody></table></div><div class="mt-4"><label class="block text-sm font-bold text-slate-800 mb-2">Notes for my instructional coaching session:</label><textarea id="rubricCoachingNotes" rows="5" ${editable ? '' : 'disabled'} class="w-full border border-slate-300 rounded-lg p-3 text-sm resize-y">${safe(notes)}</textarea></div>`;
+            let rows = LESSON_RUBRIC_ITEMS.map((item, index) => `<tr class="border-b border-slate-300"><td class="p-3 text-sm font-medium text-slate-800">${index + 1}. ${safe(item)}</td><td class="p-3 text-center"><input type="radio" name="rubricRating${index}" value="Yes" ${ratings[index] === 'Yes' ? 'checked' : ''} ${editable ? '' : 'disabled'}></td><td class="p-3 text-center"><input type="radio" name="rubricRating${index}" value="Not Yet" ${ratings[index] === 'Not Yet' ? 'checked' : ''} ${editable ? '' : 'disabled'}></td><td class="p-2"><textarea data-rubric-remark="${index}" rows="2" ${editable ? '' : 'disabled'} class="w-full min-w-40 p-2 border border-slate-300 rounded text-xs resize-y" placeholder="Why? / What will make it better?">${safe(remarks[index])}</textarea></td></tr>`).join('');
+            return `<div class="overflow-x-auto"><table class="w-full border-collapse border border-slate-400"><thead><tr class="bg-slate-100 text-xs font-bold text-slate-800"><th class="p-3 text-left border border-slate-400">I can say that in my lesson plan...</th><th class="p-3 border border-slate-400">Yes</th><th class="p-3 border border-slate-400">Not Yet</th><th class="p-3 border border-slate-400">Why? / What will make it better?</th></tr></thead><tbody>${rows}</tbody></table></div><div class="mt-4"><label class="block text-sm font-bold text-slate-800 mb-2">Notes for my instructional coaching session:</label><textarea id="rubricCoachingNotes" rows="5" ${editable ? '' : 'disabled'} class="w-full border border-slate-300 rounded-lg p-3 text-sm resize-y" placeholder="Enter instructional coaching notes...">${safe(notes)}</textarea></div>`;
         }
 
         function getRubricPayloadFromForm(containerId) {
@@ -2860,20 +2806,7 @@
             try {
                 const weekKey = getTeacherWeekKey();
                 const result = await rubricApiRequest('loadRubric', { targetUid: currentUser.uid, weekKey });
-                const record = result.record || null;
-                if (record && isRubricAccomplished(record)) {
-                    teacherRubricStatusByWeek[weekKey] = record;
-                    await db.collection('lesson_rubrics').doc(`${currentUser.uid}_${weekKey}`).set({
-                        uid: currentUser.uid,
-                        teacherName: currentUser.name,
-                        subject: currentUser.subject || '',
-                        username: currentUser.username || '',
-                        weekKey,
-                        accomplished: true,
-                        updatedAt: record.updatedAt || new Date().toISOString()
-                    }, { merge: true }).catch(() => {});
-                }
-                renderTeacherRubric(record);
+                renderTeacherRubric(result.record || null);
             } catch (error) {
                 showToast('Unable to load your lesson plan rubric: ' + error.message, 'error');
             }
@@ -2889,7 +2822,7 @@
             if (currentUser) userSelect.add(new Option(`${currentUser.name} (Principal / Admin)`, currentUser.uid));
             if (priorUser && [...userSelect.options].some(o => o.value === priorUser)) userSelect.value = priorUser;
             else if (currentUser) userSelect.value = currentUser.uid;
-            if (!weekInput.value) weekInput.value = selectedAdminWeekKey || getWeekStorageKey();
+            if (!weekInput.value) weekInput.value = getWeekStorageKey();
             loadAdminSelectedRubric();
         }
 
@@ -2905,19 +2838,6 @@
                 const result = await rubricApiRequest('loadRubric', { targetUid: uid, weekKey });
                 const record = result.record || null;
                 const person = teachers.find(t => t.id === uid) || (currentUser && currentUser.uid === uid ? currentUser : null);
-                if (record && isRubricAccomplished(record)) {
-                    if (!adminRubricStatusByWeek[weekKey]) adminRubricStatusByWeek[weekKey] = {};
-                    adminRubricStatusByWeek[weekKey][uid] = record;
-                    await db.collection('lesson_rubrics').doc(`${uid}_${weekKey}`).set({
-                        uid,
-                        teacherName: person ? person.name : 'Unknown User',
-                        subject: person ? person.subject || '' : '',
-                        username: person ? person.username || '' : '',
-                        weekKey,
-                        accomplished: true,
-                        updatedAt: record.updatedAt || new Date().toISOString()
-                    }, { merge: true }).catch(() => {});
-                }
                 document.getElementById('adminRubricPersonLabel').innerText = `${person ? person.name : 'Selected user'} • ${getWeekDisplayLabel(weekKey)}`;
                 const editable = rubricWeekIsCurrent(weekKey) && uid === currentUser.uid;
                 document.getElementById('adminRubricForm').innerHTML = rubricFormMarkup(record, editable);
@@ -2950,7 +2870,6 @@
             try {
                 const person = teachers.find(t => t.id === uid) || (currentUser && currentUser.uid === uid ? currentUser : null);
                 const payload = getRubricPayloadFromForm(containerId);
-                const nowIso = new Date().toISOString();
                 const record = {
                     uid,
                     teacherName: person ? person.name : 'Unknown User',
@@ -2960,38 +2879,13 @@
                     ratings: payload.ratings,
                     remarks: payload.remarks,
                     coachingNotes: payload.coachingNotes,
-                    updatedAt: nowIso,
+                    updatedAt: new Date().toISOString(),
                     updatedBy: currentUser.uid,
                     updatedByName: currentUser.name
                 };
                 const result = await rubricApiRequest('saveRubric', { record });
                 record.spreadsheetUrl = result.spreadsheetUrl || '';
                 activeRubricRecord = record;
-                const accomplished = isRubricAccomplished(record);
-                await db.collection('lesson_rubrics').doc(`${uid}_${weekKey}`).set({
-                    uid,
-                    teacherName: record.teacherName,
-                    subject: record.subject,
-                    username: record.username,
-                    weekKey,
-                    ratings: record.ratings,
-                    remarks: record.remarks,
-                    coachingNotes: record.coachingNotes,
-                    accomplished,
-                    updatedAt: nowIso,
-                    updatedBy: currentUser.uid,
-                    updatedByName: currentUser.name
-                }, { merge: true }).catch(() => {});
-
-                if (!isAdmin) {
-                    if (accomplished) teacherRubricStatusByWeek[weekKey] = record;
-                    else delete teacherRubricStatusByWeek[weekKey];
-                } else {
-                    if (!adminRubricStatusByWeek[weekKey]) adminRubricStatusByWeek[weekKey] = {};
-                    if (accomplished) adminRubricStatusByWeek[weekKey][uid] = record;
-                    else delete adminRubricStatusByWeek[weekKey][uid];
-                }
-
                 showToast('Lesson Plan Rubric saved successfully.', 'success');
                 if (isAdmin) await loadAdminSelectedRubric(); else await loadTeacherRubric();
             } catch (error) {
@@ -3077,6 +2971,7 @@
             const noteLineHeight = 4;
             const headingHeight = 8;
             const notePadding = 5;
+            const maxContentHeight = pageHeight - margin * 2;
             if (y + headingHeight + notePadding + noteLines.length * noteLineHeight > pageHeight - margin) {
                 pdf.addPage();
                 y = 15;
@@ -3137,8 +3032,6 @@
                 teachers = [];
                 allSubmissionRecords = [];
                 teacherHistoryRecords = [];
-                teacherRubricStatusByWeek = {};
-                adminRubricStatusByWeek = {};
                 document.getElementById('portalContent').classList.add('hidden');
                 document.getElementById('loginSection').classList.remove('hidden');
                 document.getElementById('logoutBtn').classList.add('hidden');
