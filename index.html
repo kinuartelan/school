@@ -809,25 +809,12 @@
             return Math.ceil((firstThursday - date) / (7 * 24 * 3600 * 1000)) + 1;
         }
 
-        function getEffectiveWeekAnchorDate(d = new Date()) {
+        function getMondayOfWeek(d = new Date()) {
             const ref = d instanceof Date ? new Date(d.getTime()) : new Date(d);
             if (isNaN(ref.getTime())) return new Date(NaN);
             const monday = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate(), 12, 0, 0, 0);
             const diffToMon = (monday.getDay() === 0 ? -6 : 1 - monday.getDay());
             monday.setDate(monday.getDate() + diffToMon);
-
-            const sunday = new Date(monday);
-            sunday.setDate(monday.getDate() + 6);
-
-            // If a week crosses into a new month, anchor the new cycle at the 1st of that new month
-            // so the previous month ends cleanly (e.g., Nov 30 = Week 5 of November)
-            // and the new month starts on the 1st (e.g., Dec 1 = Week 1 of December).
-            if (monday.getFullYear() !== sunday.getFullYear() || monday.getMonth() !== sunday.getMonth()) {
-                const firstOfNewMonth = new Date(sunday.getFullYear(), sunday.getMonth(), 1, 12, 0, 0, 0);
-                if (ref >= firstOfNewMonth) {
-                    return firstOfNewMonth;
-                }
-            }
             return monday;
         }
 
@@ -836,9 +823,9 @@
         }
 
         function getWeekStorageKey(d = new Date()) {
-            const anchor = getEffectiveWeekAnchorDate(d);
-            if (isNaN(anchor.getTime())) return "";
-            return formatDateKey(anchor);
+            const monday = getMondayOfWeek(d);
+            if (isNaN(monday.getTime())) return "";
+            return formatDateKey(monday);
         }
 
         function getTeacherWeekKey() {
@@ -862,23 +849,17 @@
         function getNextWeekKeyFrom(weekKey) {
             const currentAnchor = getWeekDateFromKey(weekKey);
             if (isNaN(currentAnchor.getTime())) return getWeekStorageKey();
-            const nextProbe = new Date(currentAnchor);
-            nextProbe.setDate(currentAnchor.getDate() + 7);
-            const nextAnchor = getEffectiveWeekAnchorDate(nextProbe);
-            if (nextAnchor <= currentAnchor) {
-                const fallback = new Date(currentAnchor);
-                fallback.setDate(currentAnchor.getDate() + 7);
-                return formatDateKey(fallback);
-            }
-            return formatDateKey(nextAnchor);
+            const nextDate = new Date(currentAnchor);
+            nextDate.setDate(currentAnchor.getDate() + 7);
+            return formatDateKey(nextDate);
         }
 
         function getPreviousWeekKeyFrom(weekKey) {
             const currentAnchor = getWeekDateFromKey(weekKey);
             if (isNaN(currentAnchor.getTime())) return getWeekStorageKey();
-            const prevProbe = new Date(currentAnchor);
-            prevProbe.setDate(currentAnchor.getDate() - 1);
-            return getWeekStorageKey(prevProbe);
+            const prevDate = new Date(currentAnchor);
+            prevDate.setDate(currentAnchor.getDate() - 7);
+            return formatDateKey(prevDate);
         }
 
         function getAllowedTeacherWeekKeys() {
@@ -1717,6 +1698,64 @@
             document.getElementById('teacherNextBtn').disabled = endIndex >= total;
         }
 
+        function ensureRecordForWeek(recordsMap, uid, weekKey, tInfo) {
+            const docId = `${uid}_${weekKey}`;
+            if (!recordsMap[docId]) {
+                recordsMap[docId] = {
+                    docId,
+                    uid,
+                    teacherName: tInfo.name || "Unknown Teacher",
+                    subject: tInfo.subject || "",
+                    username: tInfo.username || "",
+                    weekKey,
+                    lessonPlan: null,
+                    lessonPlans: [],
+                    reflections: {},
+                    reflectionExcelUrl: null,
+                    adminReviewed: false,
+                    adminReviewTime: null,
+                    adminSlaStatus: null
+                };
+            }
+            return recordsMap[docId];
+        }
+
+        function attachPlanToWeekRecord(recordsMap, uid, plan, tInfo, fallbackWeekKey) {
+            const planDate = getTimestampDate(plan && plan.timestamp);
+            const targetWeekKey = planDate ? getWeekStorageKey(planDate) : fallbackWeekKey;
+            if (!targetWeekKey) return;
+            const targetRec = ensureRecordForWeek(recordsMap, uid, targetWeekKey, tInfo);
+            if (!Array.isArray(targetRec.lessonPlans)) targetRec.lessonPlans = [];
+            const exists = targetRec.lessonPlans.some(p =>
+                (plan.id && p.id === plan.id) ||
+                (plan.fileUrl && p.fileUrl === plan.fileUrl && p.timestamp === plan.timestamp)
+            );
+            if (!exists) targetRec.lessonPlans.push(plan);
+            targetRec.lessonPlan = targetRec.lessonPlans[targetRec.lessonPlans.length - 1];
+            if (plan.adminReviewed) {
+                targetRec.adminReviewed = true;
+                targetRec.adminReviewTime = plan.adminReviewTime || targetRec.adminReviewTime || null;
+                targetRec.adminSlaStatus = plan.adminSlaStatus || targetRec.adminSlaStatus || null;
+            }
+        }
+
+        function attachReflectionToWeekRecord(recordsMap, uid, planId, day, entry, tInfo, fallbackWeekKey) {
+            if (!entry || !entry.text) return;
+            const entryDate = getTimestampDate(entry.timestamp);
+            const targetWeekKey = entryDate ? getWeekStorageKey(entryDate) : fallbackWeekKey;
+            if (!targetWeekKey) return;
+            const targetRec = ensureRecordForWeek(recordsMap, uid, targetWeekKey, tInfo);
+            if (!targetRec.reflections || typeof targetRec.reflections !== 'object') targetRec.reflections = {};
+            if (planId && !String(planId).startsWith('legacy-')) {
+                if (!targetRec.reflections[planId] || typeof targetRec.reflections[planId] !== 'object') {
+                    targetRec.reflections[planId] = {};
+                }
+                targetRec.reflections[planId][day] = entry;
+            } else {
+                targetRec.reflections[day] = entry;
+            }
+        }
+
         async function loadAdminData() {
             const [teacherSnap, legacySnap, historySnap] = await Promise.all([
                 db.collection('users').where('role', '==', 'teacher').get(),
@@ -1737,43 +1776,52 @@
             teachers.forEach(t => { teacherMap[t.id] = t; });
 
             const recordsMap = {};
-
-            historySnap.forEach(doc => {
-                const data = doc.data();
-                const tInfo = teacherMap[data.uid] || {};
-                recordsMap[doc.id] = {
-                    docId: doc.id,
-                    ...data,
-                    teacherName: data.teacherName || tInfo.name || "Unknown Teacher",
-                    subject: data.subject || tInfo.subject || "",
-                    username: data.username || tInfo.username || ""
-                };
-            });
-
             const currentWeekKey = getWeekStorageKey();
 
+            const rawSources = [];
+            historySnap.forEach(doc => {
+                const data = doc.data();
+                rawSources.push({ uid: data.uid, data, fallbackWeekKey: data.weekKey || currentWeekKey });
+            });
             legacySnap.forEach(doc => {
                 const data = doc.data();
                 const uid = doc.id;
-                const tInfo = teacherMap[uid] || {};
-                const weekKey = data.weekKey || (data.lessonPlan ? getWeekStorageKey(new Date(data.lessonPlan.timestamp)) : currentWeekKey);
-                const docId = `${uid}_${weekKey}`;
-                if (!recordsMap[docId] && (data.lessonPlan || (data.reflections && Object.keys(data.reflections).length > 0))) {
-                    recordsMap[docId] = {
-                        docId,
-                        uid,
-                        teacherName: data.teacherName || tInfo.name || "Unknown Teacher",
-                        subject: data.subject || tInfo.subject || "",
-                        username: data.username || tInfo.username || "",
-                        weekKey,
-                        lessonPlan: data.lessonPlan || null,
-                        lessonPlans: Array.isArray(data.lessonPlans) ? data.lessonPlans : (data.lessonPlan ? [data.lessonPlan] : []),
-                        reflections: data.reflections || {},
-                        reflectionExcelUrl: data.reflectionExcelUrl || null,
-                        adminReviewed: data.adminReviewed || (data.lessonPlan && data.lessonPlan.adminReviewed) || false,
-                        adminReviewTime: data.adminReviewTime || (data.lessonPlan && data.lessonPlan.adminReviewTime) || null,
-                        adminSlaStatus: data.adminSlaStatus || (data.lessonPlan && data.lessonPlan.adminSlaStatus) || null
-                    };
+                const wk = data.weekKey || (data.lessonPlan ? getWeekStorageKey(new Date(data.lessonPlan.timestamp)) : currentWeekKey);
+                rawSources.push({ uid, data, fallbackWeekKey: wk });
+            });
+
+            rawSources.forEach(({ uid, data, fallbackWeekKey }) => {
+                if (!uid || !data) return;
+                const tInfo = teacherMap[uid] || {
+                    name: data.teacherName || "Unknown Teacher",
+                    subject: data.subject || "",
+                    username: data.username || ""
+                };
+
+                const plans = Array.isArray(data.lessonPlans) && data.lessonPlans.length
+                    ? data.lessonPlans
+                    : (data.lessonPlan ? [data.lessonPlan] : []);
+
+                plans.forEach(plan => {
+                    if (plan) attachPlanToWeekRecord(recordsMap, uid, plan, tInfo, fallbackWeekKey);
+                });
+
+                const refs = data.reflections && typeof data.reflections === 'object' ? data.reflections : {};
+                Object.entries(refs).forEach(([keyOrPlanId, value]) => {
+                    if (['Monday','Tuesday','Wednesday','Thursday','Friday'].includes(keyOrPlanId)) {
+                        attachReflectionToWeekRecord(recordsMap, uid, 'legacy', keyOrPlanId, value, tInfo, fallbackWeekKey);
+                    } else if (value && typeof value === 'object') {
+                        Object.entries(value).forEach(([day, entry]) => {
+                            if (['Monday','Tuesday','Wednesday','Thursday','Friday'].includes(day)) {
+                                attachReflectionToWeekRecord(recordsMap, uid, keyOrPlanId, day, entry, tInfo, fallbackWeekKey);
+                            }
+                        });
+                    }
+                });
+
+                if (data.reflectionExcelUrl && fallbackWeekKey) {
+                    const wkRec = ensureRecordForWeek(recordsMap, uid, fallbackWeekKey, tInfo);
+                    if (!wkRec.reflectionExcelUrl) wkRec.reflectionExcelUrl = data.reflectionExcelUrl;
                 }
             });
 
