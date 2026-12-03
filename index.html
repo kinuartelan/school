@@ -325,7 +325,7 @@
                 <div id="teacherTabRubrics" class="hidden space-y-5">
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
                         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
-                            <div><h3 class="font-bold text-slate-800 text-lg">ANNEX A – LESSON PLANNING RUBRIC</h3><p class="text-xs text-slate-500">Complete and update your rubric for the selected Monday-to-Sunday teaching week.</p></div>
+                            <div><h3 class="font-bold text-slate-800 text-lg">ANNEX A – LESSON PLANNING RUBRIC</h3><p class="text-xs text-slate-500">Complete and update your rubric for the selected teaching week.</p></div>
                             <div class="text-xs font-semibold text-slate-600"><span id="teacherRubricWeekLabel"></span></div>
                         </div>
                         <div id="teacherRubricForm"><div class="overflow-x-auto"><table class="w-full border-collapse border border-slate-400"><thead><tr class="bg-slate-100 text-xs font-bold text-slate-800"><th class="p-3 text-left border border-slate-400">I can say that in my lesson plan...</th><th class="p-3 border border-slate-400">Yes</th><th class="p-3 border border-slate-400">Not Yet</th><th class="p-3 border border-slate-400">Why? / What will make it better?</th></tr></thead><tbody><tr class="border-b border-slate-300">
@@ -408,7 +408,7 @@
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
                             <div><label class="block text-xs font-semibold text-slate-600 mb-1">Teacher / Principal</label><select id="adminRubricUser" onchange="loadAdminSelectedRubric()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"></select></div>
-                            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Week Starting Monday</label><input type="date" id="adminRubricWeek" onchange="loadAdminSelectedRubric()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"></div>
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Week Starting Date</label><input type="date" id="adminRubricWeek" onchange="loadAdminSelectedRubric()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"></div>
                             <div class="flex items-end"><button onclick="loadAdminSelectedRubric()" class="w-full px-4 py-2 bg-slate-700 hover:bg-slate-800 text-white rounded-lg text-sm font-semibold">Load Rubric</button></div>
                         </div>
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4"><div><h3 class="font-bold text-slate-800 text-lg">ANNEX A – LESSON PLANNING RUBRIC</h3><p id="adminRubricPersonLabel" class="text-xs text-slate-500">Select a teacher and week.</p></div><span id="adminRubricStatus" class="text-xs font-semibold text-slate-500"></span></div>
@@ -459,7 +459,7 @@
 <td class="p-2"><textarea data-rubric-remark="8" rows="3" class="w-full min-w-40 p-2 border border-slate-300 rounded text-xs resize-y" placeholder="Why? / What will make it better?"></textarea></td>
 </tr></tbody></table></div><div class="mt-4"><label class="block text-sm font-bold text-slate-800 mb-2">Notes for my instructional coaching session:</label><textarea id="rubricCoachingNotes" rows="5" class="w-full border border-slate-300 rounded-lg p-3 text-sm resize-y" placeholder="Enter instructional coaching notes..."></textarea></div></div>
                         <div class="flex flex-wrap gap-2 mt-4"><button id="saveAdminRubricBtn" onclick="saveLessonRubric(true)" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-sm font-semibold">Save Rubric</button><button onclick="downloadLessonRubricPdf(true)" class="px-5 py-2.5 bg-slate-700 hover:bg-slate-800 text-white rounded-lg text-sm font-semibold"><i class="fa-solid fa-file-pdf mr-2"></i>Download PDF</button></div>
-                        <p class="text-xs text-slate-500 mt-3">Historical weeks are view-only. Current-week records can be updated until the next Monday.</p>
+                        <p class="text-xs text-slate-500 mt-3">Historical weeks are view-only. Current-week records can be updated until the next cycle.</p>
                     </div>
                 </div>
 
@@ -809,12 +809,36 @@
             return Math.ceil((firstThursday - date) / (7 * 24 * 3600 * 1000)) + 1;
         }
 
+        function getEffectiveWeekAnchorDate(d = new Date()) {
+            const ref = d instanceof Date ? new Date(d.getTime()) : new Date(d);
+            if (isNaN(ref.getTime())) return new Date(NaN);
+            const monday = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate(), 12, 0, 0, 0);
+            const diffToMon = (monday.getDay() === 0 ? -6 : 1 - monday.getDay());
+            monday.setDate(monday.getDate() + diffToMon);
+
+            const sunday = new Date(monday);
+            sunday.setDate(monday.getDate() + 6);
+
+            // If a week crosses into a new month, anchor the new cycle at the 1st of that new month
+            // so the previous month ends cleanly (e.g., Nov 30 = Week 5 of November)
+            // and the new month starts on the 1st (e.g., Dec 1 = Week 1 of December).
+            if (monday.getFullYear() !== sunday.getFullYear() || monday.getMonth() !== sunday.getMonth()) {
+                const firstOfNewMonth = new Date(sunday.getFullYear(), sunday.getMonth(), 1, 12, 0, 0, 0);
+                if (ref >= firstOfNewMonth) {
+                    return firstOfNewMonth;
+                }
+            }
+            return monday;
+        }
+
+        function formatDateKey(dateObj) {
+            return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
+        }
+
         function getWeekStorageKey(d = new Date()) {
-            const monday = new Date(d);
-            const diffToMon = (d.getDay() === 0 ? -6 : 1 - d.getDay());
-            monday.setDate(d.getDate() + diffToMon);
-            monday.setHours(0, 0, 0, 0);
-            return `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
+            const anchor = getEffectiveWeekAnchorDate(d);
+            if (isNaN(anchor.getTime())) return "";
+            return formatDateKey(anchor);
         }
 
         function getTeacherWeekKey() {
@@ -827,23 +851,46 @@
         }
 
         function getWeekDisplayLabel(weekKey) {
-            const monday = getWeekDateFromKey(weekKey);
-            if (isNaN(monday.getTime())) return String(weekKey || '');
-            const day = monday.getDate();
+            const anchor = getWeekDateFromKey(weekKey);
+            if (isNaN(anchor.getTime())) return String(weekKey || '');
+            const day = anchor.getDate();
             const weekNumber = Math.ceil(day / 7);
-            const month = monday.toLocaleDateString('en-US', { month: 'long' }).toUpperCase();
-            return `${month} (Week ${weekNumber}) ${monday.getFullYear()}`;
+            const month = anchor.toLocaleDateString('en-US', { month: 'long' }).toUpperCase();
+            return `${month} (Week ${weekNumber}) ${anchor.getFullYear()}`;
+        }
+
+        function getNextWeekKeyFrom(weekKey) {
+            const currentAnchor = getWeekDateFromKey(weekKey);
+            if (isNaN(currentAnchor.getTime())) return getWeekStorageKey();
+            const nextProbe = new Date(currentAnchor);
+            nextProbe.setDate(currentAnchor.getDate() + 7);
+            const nextAnchor = getEffectiveWeekAnchorDate(nextProbe);
+            if (nextAnchor <= currentAnchor) {
+                const fallback = new Date(currentAnchor);
+                fallback.setDate(currentAnchor.getDate() + 7);
+                return formatDateKey(fallback);
+            }
+            return formatDateKey(nextAnchor);
+        }
+
+        function getPreviousWeekKeyFrom(weekKey) {
+            const currentAnchor = getWeekDateFromKey(weekKey);
+            if (isNaN(currentAnchor.getTime())) return getWeekStorageKey();
+            const prevProbe = new Date(currentAnchor);
+            prevProbe.setDate(currentAnchor.getDate() - 1);
+            return getWeekStorageKey(prevProbe);
         }
 
         function getAllowedTeacherWeekKeys() {
-            const currentMonday = getWeekDateFromKey(getWeekStorageKey());
-            const keys = [];
-            for (let offset = -4; offset <= 1; offset++) {
-                const date = new Date(currentMonday);
-                date.setDate(date.getDate() + offset * 7);
-                keys.push(getWeekStorageKey(date));
+            const currentKey = getWeekStorageKey();
+            const prevKeys = [];
+            let cursor = currentKey;
+            for (let i = 0; i < 4; i++) {
+                cursor = getPreviousWeekKeyFrom(cursor);
+                prevKeys.unshift(cursor);
             }
-            return keys;
+            const nextKey = getNextWeekKeyFrom(currentKey);
+            return [...prevKeys, currentKey, nextKey];
         }
 
         function isTeacherWeekAllowed(weekKey) {
@@ -860,8 +907,9 @@
             if (teacherHistoricalView && selectedTeacherWeekKey && !allowed.includes(selectedTeacherWeekKey)) {
                 select.add(new Option(`${getWeekDisplayLabel(selectedTeacherWeekKey)} — Historical View Only`, selectedTeacherWeekKey));
             }
+            const currentIndex = allowed.indexOf(currentKey);
             allowed.forEach((weekKey, index) => {
-                const offset = index - 4;
+                const offset = index - currentIndex;
                 let label = getWeekDisplayLabel(weekKey);
                 if (offset === 0) label += ' — Current Week';
                 else if (offset < 0) label += ` — ${Math.abs(offset)} week${Math.abs(offset) === 1 ? '' : 's'} ago`;
@@ -901,8 +949,8 @@
             const currentKey = getWeekStorageKey(submittedAt);
             if (weekKey < currentKey) return 'LATE SUBMISSION';
             if (weekKey > currentKey) return 'ADVANCE SUBMISSION';
-            const monday = getWeekDateFromKey(weekKey);
-            const lessonDeadline = new Date(monday);
+            const anchor = getWeekDateFromKey(weekKey);
+            const lessonDeadline = new Date(anchor);
             lessonDeadline.setHours(9, 0, 0, 0);
             return submittedAt <= lessonDeadline ? 'ON TIME' : 'LATE SUBMISSION';
         }
@@ -916,20 +964,18 @@
 
         function getWeeklyTimestamps() {
             const now = new Date();
-            const currentDay = now.getDay();
-            const monday = new Date(now);
-            const diffToMon = (currentDay === 0 ? -6 : 1 - currentDay);
-            monday.setDate(now.getDate() + diffToMon);
-            monday.setHours(0, 0, 0, 0);
+            const currentWeekKey = getWeekStorageKey(now);
+            const cycleStart = getWeekDateFromKey(currentWeekKey);
+            cycleStart.setHours(0, 0, 0, 0);
 
-            const lpOnTimeEnd = new Date(monday);
+            const lpOnTimeEnd = new Date(cycleStart);
             lpOnTimeEnd.setHours(9, 0, 0, 0);
 
-            const refOnTimeEnd = new Date(monday);
-            refOnTimeEnd.setDate(monday.getDate() + 1);
+            const refOnTimeEnd = new Date(cycleStart);
+            refOnTimeEnd.setDate(cycleStart.getDate() + 1);
             refOnTimeEnd.setHours(9, 5, 0, 0);
 
-            return { now, monday, lpOnTimeEnd, refOnTimeEnd };
+            return { now, monday: cycleStart, lpOnTimeEnd, refOnTimeEnd };
         }
 
         async function checkTimerVisibility() {
@@ -1334,8 +1380,8 @@
                 button.title = `${dateText} · ${getWeekDisplayLabel(weekKey)} · ${status || 'Future / weekend'}. Click to open this teaching week.`;
                 const rubricRec = teacherRubricRecords[getRubricCacheKey(currentUser.uid, weekKey)];
                 const rubricDone = isRubricCompleted(rubricRec);
-                const isMonday = date.getDay() === 1;
-                const rubricBadgeHtml = isMonday && date <= today
+                const isCycleStart = formatDateKey(date) === weekKey;
+                const rubricBadgeHtml = isCycleStart && date <= today
                     ? `<span onclick="event.stopPropagation(); openTeacherCalendarRubric('${dateText}')" class="mt-0.5 px-1.5 py-0.5 rounded text-[8px] font-bold ${rubricDone ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-slate-200/80 text-slate-600 hover:bg-amber-100 hover:text-amber-800'}" title="Click to open Lesson Plan Rubric for ${getWeekDisplayLabel(weekKey)}">${rubricDone ? 'Rubric ✓' : 'Rubric'}</span>`
                     : '';
                 button.innerHTML = `<span class="text-sm font-bold">${date.getDate()}</span><span class="text-[9px] leading-tight text-center">${status}</span>${rubricBadgeHtml}`;
@@ -1801,8 +1847,9 @@
         function getWeekBounds(weekKey) {
             const start = getWeekDateFromKey(weekKey);
             start.setHours(0, 0, 0, 0);
-            const end = new Date(start);
-            end.setDate(end.getDate() + 7);
+            const nextKey = getNextWeekKeyFrom(weekKey);
+            const end = getWeekDateFromKey(nextKey);
+            end.setHours(0, 0, 0, 0);
             return { start, end };
         }
 
@@ -1817,12 +1864,17 @@
             if (!select) return;
             const currentKey = getWeekStorageKey();
             if (!selectedAdminWeekKey) selectedAdminWeekKey = currentKey;
-            const currentMonday = getWeekDateFromKey(currentKey);
             const weeks = [];
-            for (let offset = -16; offset <= 2; offset++) {
-                const monday = new Date(currentMonday);
-                monday.setDate(monday.getDate() + offset * 7);
-                weeks.push(getWeekStorageKey(monday));
+            let cursor = currentKey;
+            for (let i = 0; i < 16; i++) {
+                cursor = getPreviousWeekKeyFrom(cursor);
+                weeks.unshift(cursor);
+            }
+            weeks.push(currentKey);
+            let nextCursor = currentKey;
+            for (let i = 0; i < 2; i++) {
+                nextCursor = getNextWeekKeyFrom(nextCursor);
+                weeks.push(nextCursor);
             }
             select.innerHTML = '';
             weeks.reverse().forEach(key => {
@@ -1951,15 +2003,16 @@
             const keys = relevant.map(r => r.weekKey).filter(Boolean).sort();
             const current = getWeekStorageKey();
             if (!keys.length) return [current];
-            const first = getWeekDateFromKey(keys[0]);
-            const last = getWeekDateFromKey(keys[keys.length - 1]);
-            const currentDate = getWeekDateFromKey(current);
-            const end = currentDate > last ? currentDate : last;
+            const firstKey = keys[0];
+            const lastKey = keys[keys.length - 1];
+            const endKey = current > lastKey ? current : lastKey;
             const result = [];
-            const cursor = new Date(first);
-            while (cursor <= end) {
-                result.push(getWeekStorageKey(cursor));
-                cursor.setDate(cursor.getDate() + 7);
+            let cursor = firstKey;
+            let safety = 0;
+            while (cursor <= endKey && safety < 120) {
+                result.push(cursor);
+                cursor = getNextWeekKeyFrom(cursor);
+                safety++;
             }
             return result.slice(-24);
         }
@@ -2993,12 +3046,14 @@
 
         async function loadAdminSelectedRubric() {
             const uid = document.getElementById('adminRubricUser').value;
-            const weekKey = document.getElementById('adminRubricWeek').value;
-            if (!uid || !weekKey) return;
-            if (getWeekStorageKey(new Date(`${weekKey}T12:00:00`)) !== weekKey) {
-                showToast('Please select the Monday starting date of the week.', 'error');
-                return;
+            const rawDate = document.getElementById('adminRubricWeek').value;
+            if (!uid || !rawDate) return;
+            const normalizedWeekKey = getWeekStorageKey(new Date(`${rawDate}T12:00:00`));
+            if (!normalizedWeekKey) return;
+            if (normalizedWeekKey !== rawDate) {
+                document.getElementById('adminRubricWeek').value = normalizedWeekKey;
             }
+            const weekKey = normalizedWeekKey;
             try {
                 const result = await rubricApiRequest('loadRubric', { targetUid: uid, weekKey });
                 const record = result.record || null;
