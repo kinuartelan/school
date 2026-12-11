@@ -848,7 +848,20 @@
             const anchor = getWeekDateFromKey(weekKey);
             if (isNaN(anchor.getTime())) return String(weekKey || '');
             const day = anchor.getDate();
-            const weekNumber = Math.ceil(day / 7);
+            const firstDay = new Date(anchor.getFullYear(), anchor.getMonth(), 1, 12, 0, 0, 0);
+            const firstDayWeekday = firstDay.getDay();
+            const daysUntilFirstMonday = firstDayWeekday === 1 ? 0 : (firstDayWeekday === 0 ? 1 : 8 - firstDayWeekday);
+            const firstMondayDay = 1 + daysUntilFirstMonday;
+
+            // The first partial teaching week starts on the 1st of the month.
+            // The next teaching week starts on the first Monday, then every 7 days.
+            // If the month itself starts on Monday, that is already Week 1.
+            const weekNumber = firstMondayDay === 1
+                ? 1 + Math.floor((day - 1) / 7)
+                : (day < firstMondayDay
+                    ? 1
+                    : 2 + Math.floor((day - firstMondayDay) / 7));
+
             const month = anchor.toLocaleDateString('en-US', { month: 'long' }).toUpperCase();
             return `${month} (Week ${weekNumber}) ${anchor.getFullYear()}`;
         }
@@ -1951,7 +1964,14 @@
             const select = document.getElementById('adminDateFilter');
             if (!select) return;
             const currentKey = getWeekStorageKey();
-            if (!selectedAdminWeekKey) selectedAdminWeekKey = currentKey;
+            // Always initialize the UPLOADS filter to the current teaching week
+            // when the selector is first populated; do not default to an older Week 1.
+            if (!select.dataset.initialized) {
+                selectedAdminWeekKey = currentKey;
+                select.dataset.initialized = 'true';
+            } else if (!selectedAdminWeekKey) {
+                selectedAdminWeekKey = currentKey;
+            }
             const weeks = [];
             let cursor = currentKey;
             for (let i = 0; i < 16; i++) {
