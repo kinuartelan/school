@@ -18,8 +18,6 @@
             }
         }
     </script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col antialiased">
@@ -123,14 +121,14 @@
             <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <span class="px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-[11px] font-bold uppercase">
-                        Google Drive Sync: kis_inventory.xlsx
+                        Google Drive Storage: kis_inventory.xlsx
                     </span>
                     <h2 class="text-xl sm:text-2xl font-bold mt-2">Admin Inventory Management</h2>
-                    <p class="text-xs text-slate-300 mt-0.5">Add, search, edit, and delete teacher-issued inventory records.</p>
+                    <p class="text-xs text-slate-300 mt-0.5">Add, search, edit, and delete teacher-issued inventory records stored in Google Drive.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button" onclick="loadInventoryRecords(true)" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold transition">
-                        <i class="fa-solid fa-rotate mr-1"></i> Refresh
+                        <i class="fa-solid fa-rotate mr-1"></i> Refresh from Drive
                     </button>
                     <button type="button" onclick="downloadLocalXlsxBackup()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition">
                         <i class="fa-solid fa-file-excel mr-1"></i> Download kis_inventory.xlsx
@@ -169,6 +167,22 @@
                         <p class="text-xs text-slate-500 font-semibold uppercase">Accountable Personnel</p>
                         <h3 id="statUniqueTeachers" class="text-2xl font-bold text-purple-600">0</h3>
                     </div>
+                </div>
+            </div>
+
+            <!-- Quantity & Percentage per Category Pie Chart -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-base">Quantity &amp; Percentage by Category</h3>
+                        <p class="text-xs text-slate-500">Distribution of total issued item quantities across categories</p>
+                    </div>
+                    <span id="categoryChartTotalBadge" class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">
+                        0 total qty
+                    </span>
+                </div>
+                <div id="categoryPieChartContainer" class="min-h-[220px] flex items-center justify-center">
+                    <p class="text-xs text-slate-400">No inventory data yet.</p>
                 </div>
             </div>
 
@@ -446,29 +460,22 @@
 
     <script>
         const INVENTORY_CONFIG = {
-            firebase: {
-                apiKey: "AIzaSyDWXRGUViHaIBXwcLRK10HyVeJLFbO5YfQ",
-                authDomain: "school-lesson-plan-porta-c8ff2.firebaseapp.com",
-                projectId: "school-lesson-plan-porta-c8ff2",
-                storageBucket: "school-lesson-plan-porta-c8ff2.firebasestorage.app",
-                messagingSenderId: "15751107458",
-                appId: "1:15751107458:web:73f6a5a40777947d7d759b"
-            },
-            driveUploadUrl: "https://script.google.com/macros/s/AKfycbzduaCDsrps5UKLji_kR-47OAXMwkSSEZamcTDzWoNmJBZiMeMYA00kpxwwBfB2HSR0/exec",
+            driveUploadUrl: "https://script.google.com/macros/s/AKfycbwZdPtSasjJjcJk0HA0xPPEaJUS7eT3xlJPeNW6EEETnXsqCpsuR_s3bvof9VU4GH4/exec",
             excelFileName: "kis_inventory.xlsx",
             adminPassword: "goldilocks",
-            sessionKey: "kis_inventory_admin_unlocked_v1",
-            localCacheKey: "kis_inventory_records_cache_v2"
+            sessionKey: "kis_inventory_admin_unlocked_v1"
         };
 
-        let invApp = null;
-        let invDb = null;
-        try {
-            invApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(INVENTORY_CONFIG.firebase);
-            invDb = firebase.firestore(invApp);
-        } catch (err) {
-            console.warn("Firebase init warning:", err);
-        }
+        const CATEGORY_COLORS = [
+            "#0284c7", // sky-600
+            "#10b981", // emerald-500
+            "#8b5cf6", // violet-500
+            "#f59e0b", // amber-500
+            "#ef4444", // red-500
+            "#06b6d4", // cyan-500
+            "#ec4899", // pink-500
+            "#6366f1"  // indigo-500
+        ];
 
         let inventoryRecords = [];
         let isAdminUnlocked = false;
@@ -518,22 +525,6 @@
         function setDefaultIssueDate() {
             const dateInput = document.getElementById("inputDateIssued");
             if (dateInput) dateInput.value = getTodayIsoDate();
-        }
-
-        function loadLocalInventoryCache() {
-            try {
-                const raw = localStorage.getItem(INVENTORY_CONFIG.localCacheKey);
-                const parsed = raw ? JSON.parse(raw) : [];
-                return Array.isArray(parsed) ? parsed : [];
-            } catch (e) {
-                return [];
-            }
-        }
-
-        function saveLocalInventoryCache(list) {
-            try {
-                localStorage.setItem(INVENTORY_CONFIG.localCacheKey, JSON.stringify(list));
-            } catch (e) {}
         }
 
         function populateAutoSuggestions() {
@@ -593,39 +584,101 @@
             return null;
         }
 
-        async function loadInventoryRecords(showNotice = false) {
-            const localList = loadLocalInventoryCache();
-            const merged = new Map();
-            localList.forEach(item => {
-                if (item && item.id) merged.set(item.id, item);
+        function polarToCartesian(cx, cy, r, angleDeg) {
+            const rad = ((angleDeg - 90) * Math.PI) / 180;
+            return {
+                x: cx + r * Math.cos(rad),
+                y: cy + r * Math.sin(rad)
+            };
+        }
+
+        function describePieSlice(cx, cy, r, startAngle, endAngle) {
+            const start = polarToCartesian(cx, cy, r, endAngle);
+            const end = polarToCartesian(cx, cy, r, startAngle);
+            const largeArc = endAngle - startAngle > 180 ? 1 : 0;
+            return [
+                "M", cx, cy,
+                "L", start.x, start.y,
+                "A", r, r, 0, largeArc, 0, end.x, end.y,
+                "Z"
+            ].join(" ");
+        }
+
+        function renderCategoryPieChart() {
+            const container = document.getElementById("categoryPieChartContainer");
+            const badge = document.getElementById("categoryChartTotalBadge");
+            if (!container) return;
+
+            const totalsMap = new Map();
+            let grandTotalQty = 0;
+
+            inventoryRecords.forEach(rec => {
+                const cat = String(rec.category || "").trim() || "Uncategorized";
+                const qty = Math.max(0, Number(rec.quantity) || 0);
+                if (qty <= 0) return;
+                totalsMap.set(cat, (totalsMap.get(cat) || 0) + qty);
+                grandTotalQty += qty;
             });
 
-            if (invDb) {
-                try {
-                    const snap = await invDb.collection("kis_inventory").get();
-                    snap.forEach(doc => {
-                        const data = doc.data() || {};
-                        const id = data.id || doc.id;
-                        merged.set(id, { id, ...data });
-                    });
-                } catch (err) {
-                    console.warn("Firestore read warning:", err);
+            if (badge) {
+                badge.textContent = `${grandTotalQty} total qty`;
+            }
+
+            if (grandTotalQty === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 py-8">Add inventory items with a quantity greater than 0 to see the category breakdown.</p>`;
+                return;
+            }
+
+            const categories = Array.from(totalsMap.entries()).sort((a, b) => b[1] - a[1]);
+            let currentAngle = 0;
+
+            const slicesSvg = categories.map(([cat, qty], idx) => {
+                const color = CATEGORY_COLORS[idx % CATEGORY_COLORS.length];
+                const pct = (qty / grandTotalQty) * 100;
+                const pctText = pct.toFixed(1);
+
+                if (categories.length === 1) {
+                    return `<circle cx="110" cy="110" r="85" fill="${color}"><title>${escapeHtml(cat)}: ${qty} (${pctText}%)</title></circle>`;
                 }
-            }
 
-            inventoryRecords = Array.from(merged.values()).sort((a, b) =>
-                String(b.dateIssued || b.updatedAt || "").localeCompare(String(a.dateIssued || a.updatedAt || ""))
-            );
-            saveLocalInventoryCache(inventoryRecords);
+                const sliceAngle = (qty / grandTotalQty) * 360;
+                const startAngle = currentAngle;
+                const endAngle = currentAngle + sliceAngle;
+                currentAngle = endAngle;
 
-            populateAutoSuggestions();
-            updateAdminStats();
-            renderAdminInventoryTable();
-            handlePublicSearch();
+                const pathD = describePieSlice(110, 110, 85, startAngle, endAngle);
+                return `<path d="${pathD}" fill="${color}" stroke="#ffffff" stroke-width="2"><title>${escapeHtml(cat)}: ${qty} (${pctText}%)</title></path>`;
+            }).join("");
 
-            if (showNotice) {
-                showToast(`Loaded ${inventoryRecords.length} inventory record(s).`, "info");
-            }
+            const legendHtml = categories.map(([cat, qty], idx) => {
+                const color = CATEGORY_COLORS[idx % CATEGORY_COLORS.length];
+                const pctText = ((qty / grandTotalQty) * 100).toFixed(1);
+                return `
+                    <div class="flex items-center justify-between gap-4 p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-3.5 h-3.5 rounded-sm shrink-0" style="background-color: ${color};"></span>
+                            <span class="font-bold text-slate-800 truncate">${escapeHtml(cat)}</span>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="font-extrabold text-sky-700">${qty}</span>
+                            <span class="text-slate-500 font-semibold ml-1.5">(${pctText}%)</span>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            container.innerHTML = `
+                <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                    <div class="flex items-center justify-center">
+                        <svg viewBox="0 0 220 220" class="w-56 h-56" role="img" aria-label="Pie chart of item quantities per category">
+                            ${slicesSvg}
+                        </svg>
+                    </div>
+                    <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                        ${legendHtml}
+                    </div>
+                </div>
+            `;
         }
 
         function mapRecordForExcel(rec) {
@@ -679,9 +732,73 @@
             return XLSX.write(workbook, { bookType: "xlsx", type: "base64" });
         }
 
+        function parseXlsxBase64ToRecords(base64Data) {
+            const wb = XLSX.read(base64Data, { type: "base64" });
+            const firstSheetName = wb.SheetNames[0];
+            if (!firstSheetName) return [];
+            const sheet = wb.Sheets[firstSheetName];
+            const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+            return rows.map((row, idx) => ({
+                id: String(row["Inventory Number"] || "").trim() || `drive_row_${idx + 1}`,
+                accountable: String(row["Accountable"] || "").trim(),
+                itemName: String(row["Item Name"] || "").trim(),
+                description: String(row["Description"] || "").trim(),
+                category: String(row["Category"] || "").trim(),
+                brand: String(row["Brand"] || "").trim(),
+                model: String(row["Model"] || "").trim(),
+                serial: String(row["Serial"] || "").trim(),
+                inventoryNumber: String(row["Inventory Number"] || "").trim(),
+                unit: String(row["Unit"] || "").trim(),
+                quantity: Number(row["Quantity"]) || 0,
+                dateIssued: String(row["Date Issued"] || "").trim()
+            })).filter(r => r.accountable || r.itemName || r.inventoryNumber);
+        }
+
+        async function loadInventoryRecords(showNotice = false) {
+            const statusLabel = document.getElementById("driveSyncStatusLabel");
+            if (statusLabel) statusLabel.textContent = "Loading kis_inventory.xlsx from Google Drive...";
+
+            try {
+                const url = `${INVENTORY_CONFIG.driveUploadUrl}?action=getInventory&fileName=${encodeURIComponent(INVENTORY_CONFIG.excelFileName)}&_t=${Date.now()}`;
+                const response = await fetch(url, { method: "GET" });
+                if (!response.ok) {
+                    throw new Error(`Failed to fetch from Google Drive (${response.status})`);
+                }
+                const data = await response.json();
+                if (!data || data.success === false) {
+                    throw new Error((data && data.error) || "Google Drive returned an error while reading inventory.");
+                }
+
+                if (Array.isArray(data.records)) {
+                    inventoryRecords = data.records;
+                } else if (data.fileData) {
+                    inventoryRecords = parseXlsxBase64ToRecords(data.fileData);
+                } else {
+                    inventoryRecords = [];
+                }
+
+                if (statusLabel) statusLabel.textContent = "Loaded from Google Drive";
+                if (showNotice) {
+                    showToast(`Loaded ${inventoryRecords.length} record(s) from kis_inventory.xlsx.`, "info");
+                }
+            } catch (err) {
+                console.warn("Drive load warning:", err);
+                if (statusLabel) statusLabel.textContent = "Drive read unavailable";
+                if (showNotice) {
+                    showToast("Could not load from Google Drive: " + err.message, "error");
+                }
+            }
+
+            populateAutoSuggestions();
+            updateAdminStats();
+            renderCategoryPieChart();
+            renderAdminInventoryTable();
+            handlePublicSearch();
+        }
+
         async function syncExcelToGoogleDrive(records) {
             const statusLabel = document.getElementById("driveSyncStatusLabel");
-            if (statusLabel) statusLabel.textContent = "Syncing kis_inventory.xlsx to Google Drive...";
+            if (statusLabel) statusLabel.textContent = "Saving kis_inventory.xlsx to Google Drive...";
 
             const base64Data = buildInventoryWorkbookBase64(records);
 
@@ -689,6 +806,7 @@
                 method: "POST",
                 headers: { "Content-Type": "text/plain;charset=utf-8" },
                 body: JSON.stringify({
+                    action: "saveInventoryExcel",
                     fileName: INVENTORY_CONFIG.excelFileName,
                     fileData: base64Data,
                     mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -699,7 +817,7 @@
             });
 
             if (!response.ok) {
-                throw new Error(`Drive upload failed (${response.status})`);
+                throw new Error(`Google Drive save failed (${response.status})`);
             }
 
             const result = await response.json();
@@ -708,7 +826,7 @@
             }
 
             if (statusLabel) {
-                statusLabel.textContent = `Synced to Drive at ${new Date().toLocaleTimeString()}`;
+                statusLabel.textContent = `Saved to Drive at ${new Date().toLocaleTimeString()}`;
             }
             return result;
         }
@@ -897,8 +1015,9 @@
             btn.disabled = true;
             btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Saving...`;
 
+            const previousRecords = inventoryRecords.slice();
+
             try {
-                const nowIso = new Date().toISOString();
                 const newItem = {
                     id: `inv_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
                     accountable,
@@ -911,36 +1030,23 @@
                     inventoryNumber,
                     unit,
                     quantity,
-                    dateIssued,
-                    createdAt: nowIso,
-                    updatedAt: nowIso
+                    dateIssued
                 };
 
                 inventoryRecords = [newItem, ...inventoryRecords];
-                saveLocalInventoryCache(inventoryRecords);
-
-                if (invDb) {
-                    await invDb.collection("kis_inventory").doc(newItem.id).set(newItem);
-                }
-
-                try {
-                    await syncExcelToGoogleDrive(inventoryRecords);
-                    showToast("Saved & updated kis_inventory.xlsx in Google Drive!", "success");
-                } catch (driveErr) {
-                    console.warn("Drive sync note:", driveErr);
-                    const statusLabel = document.getElementById("driveSyncStatusLabel");
-                    if (statusLabel) statusLabel.textContent = "Saved locally; Drive sync pending";
-                    showToast("Record saved! (Drive sync warning: " + driveErr.message + ")", "info");
-                }
+                await syncExcelToGoogleDrive(inventoryRecords);
 
                 document.getElementById("addInventoryForm").reset();
                 setDefaultIssueDate();
                 populateAutoSuggestions();
                 updateAdminStats();
+                renderCategoryPieChart();
                 renderAdminInventoryTable();
+                showToast("Saved to kis_inventory.xlsx in Google Drive!", "success");
             } catch (err) {
                 console.error(err);
-                showToast("Failed to save item: " + err.message, "error");
+                inventoryRecords = previousRecords;
+                showToast("Failed to save to Google Drive: " + err.message, "error");
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = originalHtml;
@@ -1008,36 +1114,29 @@
             btn.disabled = true;
             btn.textContent = "Updating...";
 
+            const previousRecords = inventoryRecords.slice();
+
             try {
-                const updatedAt = new Date().toISOString();
                 const updatedFields = {
                     accountable, itemName, description, category, brand, model,
-                    serial, inventoryNumber, unit, quantity, dateIssued, updatedAt
+                    serial, inventoryNumber, unit, quantity, dateIssued
                 };
 
                 inventoryRecords = inventoryRecords.map(rec =>
                     rec.id === id ? { ...rec, ...updatedFields } : rec
                 );
-                saveLocalInventoryCache(inventoryRecords);
 
-                if (invDb) {
-                    await invDb.collection("kis_inventory").doc(id).set({ id, ...updatedFields }, { merge: true });
-                }
-
-                try {
-                    await syncExcelToGoogleDrive(inventoryRecords);
-                    showToast("Updated & synced kis_inventory.xlsx to Google Drive!", "success");
-                } catch (driveErr) {
-                    console.warn("Drive sync note:", driveErr);
-                    showToast("Record updated! (Drive sync warning: " + driveErr.message + ")", "info");
-                }
+                await syncExcelToGoogleDrive(inventoryRecords);
 
                 closeEditInventoryModal();
                 populateAutoSuggestions();
                 updateAdminStats();
+                renderCategoryPieChart();
                 renderAdminInventoryTable();
+                showToast("Updated kis_inventory.xlsx in Google Drive!", "success");
             } catch (err) {
                 console.error(err);
+                inventoryRecords = previousRecords;
                 showToast("Update failed: " + err.message, "error");
             } finally {
                 btn.disabled = false;
@@ -1055,27 +1154,20 @@
             const label = target ? `${target.itemName} (${target.accountable})` : id;
             if (!confirm(`Delete "${label}" from kis_inventory.xlsx?`)) return;
 
+            const previousRecords = inventoryRecords.slice();
+
             try {
                 inventoryRecords = inventoryRecords.filter(r => r.id !== id);
-                saveLocalInventoryCache(inventoryRecords);
-
-                if (invDb) {
-                    await invDb.collection("kis_inventory").doc(id).delete();
-                }
-
-                try {
-                    await syncExcelToGoogleDrive(inventoryRecords);
-                    showToast("Deleted & updated kis_inventory.xlsx in Google Drive.", "success");
-                } catch (driveErr) {
-                    console.warn("Drive sync note:", driveErr);
-                    showToast("Deleted locally. (Drive sync warning: " + driveErr.message + ")", "info");
-                }
+                await syncExcelToGoogleDrive(inventoryRecords);
 
                 populateAutoSuggestions();
                 updateAdminStats();
+                renderCategoryPieChart();
                 renderAdminInventoryTable();
+                showToast("Deleted and updated kis_inventory.xlsx in Google Drive.", "success");
             } catch (err) {
                 console.error(err);
+                inventoryRecords = previousRecords;
                 showToast("Delete failed: " + err.message, "error");
             }
         }
