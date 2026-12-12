@@ -113,6 +113,8 @@
                                 <th class="p-3.5">Inventory No.</th>
                                 <th class="p-3.5">Unit</th>
                                 <th class="p-3.5">Qty</th>
+                                <th class="p-3.5">Amount</th>
+                                <th class="p-3.5">PO/ITR No.</th>
                                 <th class="p-3.5">Date Issued</th>
                             </tr>
                         </thead>
@@ -259,6 +261,18 @@
                     </div>
 
                     <div>
+                        <label for="inputAmount" class="block text-xs font-bold uppercase text-slate-600 mb-1">Amount</label>
+                        <input type="number" id="inputAmount" min="0" step="0.01" placeholder="e.g., 15000.00"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label for="inputPoItrNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">PO/ITR Number</label>
+                        <input type="text" id="inputPoItrNumber" list="dlPoItrNumber" placeholder="e.g., PO-2026-014 / ITR-2026-009"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+
+                    <div>
                         <label for="inputDateIssued" class="block text-xs font-bold uppercase text-slate-600 mb-1">Date Issued <span class="text-rose-600">*</span></label>
                         <input type="date" id="inputDateIssued" required
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
@@ -283,12 +297,17 @@
 
             <!-- Admin Inventory Records Table + Search -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                     <div>
                         <h3 class="font-bold text-slate-800 text-base">Inventory Records (kis_inventory.xlsx)</h3>
-                        <p class="text-xs text-slate-500">Search by accountable teacher, item, category, brand, model, serial, or inventory number</p>
+                        <p class="text-xs text-slate-500">Filter by category or search by accountable teacher, item, brand, model, serial, PO/ITR, or inventory number</p>
                     </div>
-                    <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+                        <select id="adminCategoryFilter" onchange="renderAdminInventoryTable()"
+                                aria-label="Filter by category"
+                                class="px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+                            <option value="">All Categories</option>
+                        </select>
                         <div class="relative flex-1 sm:w-72">
                             <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
                                 <i class="fa-solid fa-magnifying-glass text-xs"></i>
@@ -317,6 +336,8 @@
                                 <th class="p-3.5">Inventory No.</th>
                                 <th class="p-3.5">Unit</th>
                                 <th class="p-3.5">Qty</th>
+                                <th class="p-3.5">Amount</th>
+                                <th class="p-3.5">PO/ITR No.</th>
                                 <th class="p-3.5">Date Issued</th>
                                 <th class="p-3.5 text-right">Actions</th>
                             </tr>
@@ -339,6 +360,7 @@
     <datalist id="dlSerial"></datalist>
     <datalist id="dlInventoryNumber"></datalist>
     <datalist id="dlUnit"></datalist>
+    <datalist id="dlPoItrNumber"></datalist>
 
     <!-- Ctrl + L Admin Login Modal -->
     <div id="adminLoginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
@@ -440,6 +462,18 @@
                 </div>
 
                 <div>
+                    <label for="editAmount" class="block text-xs font-bold uppercase text-slate-600 mb-1">Amount</label>
+                    <input type="number" id="editAmount" min="0" step="0.01"
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+
+                <div>
+                    <label for="editPoItrNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">PO/ITR Number</label>
+                    <input type="text" id="editPoItrNumber" list="dlPoItrNumber"
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+
+                <div>
                     <label for="editDateIssued" class="block text-xs font-bold uppercase text-slate-600 mb-1">Date Issued <span class="text-rose-600">*</span></label>
                     <input type="date" id="editDateIssued" required
                            class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
@@ -468,7 +502,7 @@
 
     <script>
         const INVENTORY_CONFIG = {
-            appsScriptUrl: "https://script.google.com/macros/s/AKfycbzQTo_HuTC9thePWNXd1tdm0pIeQKKJYtr6IchVmPNaGlF4YbIFmZbQpDrDyx0byw3T/exec",
+            appsScriptUrl: "https://script.google.com/macros/s/AKfycbzQTo_HuTC9thePWNXd1tdm0pIeQKKJYtr6lchVmPNaGIF4YbIFmZbQpDrDyx0byw3T/exec",
             excelFileName: "kis_inventory.xlsx",
             adminPassword: "goldilocks",
             sessionKey: "kis_inventory_admin_unlocked_v1"
@@ -550,6 +584,27 @@
             return str;
         }
 
+        function compareInventoryNumbersDesc(a, b) {
+            const invA = String((a && a.inventoryNumber) || "").trim();
+            const invB = String((b && b.inventoryNumber) || "").trim();
+            if (!invA && !invB) return 0;
+            if (!invA) return 1; // empty goes below
+            if (!invB) return -1;
+            const cmp = invB.localeCompare(invA, undefined, { numeric: true, sensitivity: "base" });
+            return cmp !== 0 ? cmp : String((b && b.id) || "").localeCompare(String((a && a.id) || ""));
+        }
+
+        function sortRecordsLowestInventoryBelow(records) {
+            return [...(records || [])].sort(compareInventoryNumbersDesc);
+        }
+
+        function formatAmountDisplay(amount) {
+            if (amount === null || amount === undefined || amount === "") return "-";
+            const num = Number(amount);
+            if (isNaN(num)) return String(amount);
+            return num.toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
         function parseWorkbookBase64ToRecords(base64Data) {
             if (!base64Data) return [];
             const workbook = XLSX.read(base64Data, { type: "base64", cellDates: true });
@@ -558,8 +613,12 @@
             const worksheet = workbook.Sheets[sheetName];
             const rows = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
 
-            return rows.map((row, idx) => {
+            const parsed = rows.map((row, idx) => {
                 const invNo = String(row["Inventory Number"] || "").trim();
+                const rawAmount = row["Amount"];
+                const amountVal = rawAmount === "" || rawAmount === null || rawAmount === undefined
+                    ? ""
+                    : (isNaN(Number(rawAmount)) ? String(rawAmount).trim() : Number(rawAmount));
                 return {
                     id: invNo || `inv_row_${idx + 1}_${Date.now()}`,
                     accountable: String(row["Accountable"] || "").trim(),
@@ -572,12 +631,37 @@
                     inventoryNumber: invNo,
                     unit: String(row["Unit"] || "").trim(),
                     quantity: Number(row["Quantity"]) || 0,
+                    amount: amountVal,
+                    poItrNumber: String(row["PO/ITR Number"] || row["PO/ITR No."] || "").trim(),
                     dateIssued: normalizeExcelDate(row["Date Issued"])
                 };
             }).filter(r => r.accountable || r.itemName || r.inventoryNumber);
+
+            return sortRecordsLowestInventoryBelow(parsed);
+        }
+
+        function populateCategoryDropdown() {
+            const select = document.getElementById("adminCategoryFilter");
+            if (!select) return;
+            const prevValue = select.value;
+            const seen = new Map();
+            inventoryRecords.forEach(rec => {
+                const cat = String((rec && rec.category) || "").trim();
+                if (!cat) return;
+                const key = cat.toLowerCase();
+                if (!seen.has(key)) seen.set(key, cat);
+            });
+            const sortedCats = Array.from(seen.values()).sort((a, b) => a.localeCompare(b));
+            select.innerHTML = `<option value="">All Categories</option>` + sortedCats.map(c =>
+                `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`
+            ).join("");
+            if (prevValue && Array.from(select.options).some(opt => opt.value === prevValue)) {
+                select.value = prevValue;
+            }
         }
 
         function populateAutoSuggestions() {
+            populateCategoryDropdown();
             const fieldToList = {
                 accountable: "dlAccountable",
                 itemName: "dlItemName",
@@ -587,7 +671,8 @@
                 model: "dlModel",
                 serial: "dlSerial",
                 inventoryNumber: "dlInventoryNumber",
-                unit: "dlUnit"
+                unit: "dlUnit",
+                poItrNumber: "dlPoItrNumber"
             };
 
             Object.entries(fieldToList).forEach(([field, listId]) => {
@@ -772,6 +857,9 @@
         }
 
         function mapRecordForExcel(rec) {
+            const amt = (rec.amount === "" || rec.amount === null || rec.amount === undefined)
+                ? ""
+                : (isNaN(Number(rec.amount)) ? rec.amount : Number(rec.amount));
             return {
                 "Accountable": rec.accountable || "",
                 "Item Name": rec.itemName || "",
@@ -783,12 +871,15 @@
                 "Inventory Number": rec.inventoryNumber || "",
                 "Unit": rec.unit || "",
                 "Quantity": Number(rec.quantity) || 0,
+                "Amount": amt,
+                "PO/ITR Number": rec.poItrNumber || "",
                 "Date Issued": rec.dateIssued || ""
             };
         }
 
         function buildInventoryWorkbookBase64(records) {
-            const rows = records.map(mapRecordForExcel);
+            const sorted = sortRecordsLowestInventoryBelow(records);
+            const rows = sorted.map(mapRecordForExcel);
             const worksheet = XLSX.utils.json_to_sheet(rows.length ? rows : [{
                 "Accountable": "",
                 "Item Name": "",
@@ -800,6 +891,8 @@
                 "Inventory Number": "",
                 "Unit": "",
                 "Quantity": "",
+                "Amount": "",
+                "PO/ITR Number": "",
                 "Date Issued": ""
             }]);
 
@@ -814,6 +907,8 @@
                 { wch: 22 },
                 { wch: 10 },
                 { wch: 10 },
+                { wch: 14 },
+                { wch: 22 },
                 { wch: 14 }
             ];
 
@@ -1030,8 +1125,10 @@
 
             wrapper.classList.remove("hidden");
 
-            const matches = inventoryRecords.filter(
-                rec => String(rec.accountable || "").trim().toLowerCase() === chosenAccountable.toLowerCase()
+            const matches = sortRecordsLowestInventoryBelow(
+                inventoryRecords.filter(
+                    rec => String(rec.accountable || "").trim().toLowerCase() === chosenAccountable.toLowerCase()
+                )
             );
 
             badge.textContent = `${matches.length} ${matches.length === 1 ? "item" : "items"}`;
@@ -1040,8 +1137,8 @@
             if (!matches.length) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="11" class="p-8 text-center text-slate-400 text-sm">
-                            No issued items found for "<strong>${escapeHtml(rawQuery)}</strong>".
+                        <td colspan="13" class="p-8 text-center text-slate-400 text-sm">
+                            No issued items found for "<strong>${escapeHtml(chosenAccountable)}</strong>".
                         </td>
                     </tr>`;
                 return;
@@ -1059,6 +1156,8 @@
                     <td class="p-3.5 font-mono text-xs text-slate-700 whitespace-nowrap">${escapeHtml(rec.inventoryNumber)}</td>
                     <td class="p-3.5 text-slate-600 whitespace-nowrap">${escapeHtml(rec.unit)}</td>
                     <td class="p-3.5 font-bold text-sky-700 whitespace-nowrap">${escapeHtml(rec.quantity)}</td>
+                    <td class="p-3.5 text-slate-700 font-medium whitespace-nowrap">${escapeHtml(formatAmountDisplay(rec.amount))}</td>
+                    <td class="p-3.5 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(rec.poItrNumber || "-")}</td>
                     <td class="p-3.5 text-slate-600 text-xs whitespace-nowrap">${escapeHtml(rec.dateIssued)}</td>
                 </tr>
             `).join("");
@@ -1105,6 +1204,9 @@
             const inventoryNumber = document.getElementById("inputInventoryNumber").value.trim();
             const unit = document.getElementById("inputUnit").value.trim();
             const quantity = parseInt(document.getElementById("inputQuantity").value, 10) || 1;
+            const rawAmount = document.getElementById("inputAmount").value.trim();
+            const amount = rawAmount === "" ? "" : (isNaN(Number(rawAmount)) ? rawAmount : Number(rawAmount));
+            const poItrNumber = document.getElementById("inputPoItrNumber").value.trim();
             const dateIssued = document.getElementById("inputDateIssued").value || getTodayIsoDate();
 
             if (!accountable || !itemName || !category || !inventoryNumber || !unit) {
@@ -1136,10 +1238,12 @@
                     inventoryNumber,
                     unit,
                     quantity,
+                    amount,
+                    poItrNumber,
                     dateIssued
                 };
 
-                const nextRecords = [newItem, ...inventoryRecords];
+                const nextRecords = sortRecordsLowestInventoryBelow([newItem, ...inventoryRecords]);
                 await saveInventoryToGoogleDrive(nextRecords);
 
                 inventoryRecords = nextRecords;
@@ -1181,6 +1285,8 @@
             document.getElementById("editInventoryNumber").value = item.inventoryNumber || "";
             document.getElementById("editUnit").value = item.unit || "";
             document.getElementById("editQuantity").value = item.quantity || 1;
+            document.getElementById("editAmount").value = (item.amount === "" || item.amount === undefined) ? "" : item.amount;
+            document.getElementById("editPoItrNumber").value = item.poItrNumber || "";
             document.getElementById("editDateIssued").value = item.dateIssued || getTodayIsoDate();
 
             document.getElementById("editInventoryModal").classList.remove("hidden");
@@ -1205,6 +1311,9 @@
             const inventoryNumber = document.getElementById("editInventoryNumber").value.trim();
             const unit = document.getElementById("editUnit").value.trim();
             const quantity = parseInt(document.getElementById("editQuantity").value, 10) || 1;
+            const rawEditAmount = document.getElementById("editAmount").value.trim();
+            const amount = rawEditAmount === "" ? "" : (isNaN(Number(rawEditAmount)) ? rawEditAmount : Number(rawEditAmount));
+            const poItrNumber = document.getElementById("editPoItrNumber").value.trim();
             const dateIssued = document.getElementById("editDateIssued").value || getTodayIsoDate();
 
             if (!accountable || !itemName || !category || !inventoryNumber || !unit) {
@@ -1226,11 +1335,11 @@
                 const updatedFields = {
                     id: inventoryNumber,
                     accountable, itemName, description, category, brand, model,
-                    serial, inventoryNumber, unit, quantity, dateIssued
+                    serial, inventoryNumber, unit, quantity, amount, poItrNumber, dateIssued
                 };
 
-                const nextRecords = inventoryRecords.map(rec =>
-                    rec.id === id ? updatedFields : rec
+                const nextRecords = sortRecordsLowestInventoryBelow(
+                    inventoryRecords.map(rec => rec.id === id ? updatedFields : rec)
                 );
 
                 await saveInventoryToGoogleDrive(nextRecords);
@@ -1262,7 +1371,7 @@
             if (!confirm(`Delete "${label}" from kis_inventory.xlsx in Google Drive?`)) return;
 
             try {
-                const nextRecords = inventoryRecords.filter(r => r.id !== id);
+                const nextRecords = sortRecordsLowestInventoryBelow(inventoryRecords.filter(r => r.id !== id));
                 await saveInventoryToGoogleDrive(nextRecords);
 
                 inventoryRecords = nextRecords;
@@ -1293,22 +1402,27 @@
             const tbody = document.getElementById("adminInventoryTableBody");
             if (!tbody) return;
 
+            const selectedCat = String((document.getElementById("adminCategoryFilter") && document.getElementById("adminCategoryFilter").value) || "").trim().toLowerCase();
             const q = (document.getElementById("adminSearchInput").value || "").trim().toLowerCase();
-            const filtered = q
-                ? inventoryRecords.filter(rec =>
-                    [
-                        rec.accountable, rec.itemName, rec.description, rec.category,
-                        rec.brand, rec.model, rec.serial, rec.inventoryNumber,
-                        rec.unit, rec.dateIssued
-                    ]
-                        .join(" ")
-                        .toLowerCase()
-                        .includes(q)
-                )
-                : inventoryRecords;
+
+            const sortedRecords = sortRecordsLowestInventoryBelow(inventoryRecords);
+            const filtered = sortedRecords.filter(rec => {
+                if (selectedCat && String(rec.category || "").trim().toLowerCase() !== selectedCat) {
+                    return false;
+                }
+                if (!q) return true;
+                return [
+                    rec.accountable, rec.itemName, rec.description, rec.category,
+                    rec.brand, rec.model, rec.serial, rec.inventoryNumber,
+                    rec.unit, rec.amount, rec.poItrNumber, rec.dateIssued
+                ]
+                    .join(" ")
+                    .toLowerCase()
+                    .includes(q);
+            });
 
             if (!filtered.length) {
-                tbody.innerHTML = `<tr><td colspan="12" class="p-8 text-center text-slate-400 text-sm">No inventory records found.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="14" class="p-8 text-center text-slate-400 text-sm">No inventory records found.</td></tr>`;
                 return;
             }
 
@@ -1324,6 +1438,8 @@
                     <td class="p-3.5 font-mono text-xs text-slate-700 whitespace-nowrap">${escapeHtml(rec.inventoryNumber)}</td>
                     <td class="p-3.5 text-slate-600 whitespace-nowrap">${escapeHtml(rec.unit)}</td>
                     <td class="p-3.5 font-bold text-sky-700 whitespace-nowrap">${escapeHtml(rec.quantity)}</td>
+                    <td class="p-3.5 text-slate-700 font-medium whitespace-nowrap">${escapeHtml(formatAmountDisplay(rec.amount))}</td>
+                    <td class="p-3.5 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(rec.poItrNumber || "-")}</td>
                     <td class="p-3.5 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(rec.dateIssued)}</td>
                     <td class="p-3.5 text-right whitespace-nowrap space-x-1.5">
                         <button type="button" onclick="openEditInventoryModal('${escapeHtml(rec.id)}')"
@@ -1341,6 +1457,8 @@
 
         function clearAdminSearch() {
             document.getElementById("adminSearchInput").value = "";
+            const catFilter = document.getElementById("adminCategoryFilter");
+            if (catFilter) catFilter.value = "";
             renderAdminInventoryTable();
         }
 
