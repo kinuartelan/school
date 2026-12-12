@@ -26,7 +26,7 @@
 
     <!-- Top Header -->
     <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
             <div class="flex items-center space-x-3 min-w-0">
                 <img src="https://i.postimg.cc/RCGdjB8L/school-logo-png.png" alt="School Logo" class="w-10 h-10 object-contain rounded-lg bg-white p-1 shrink-0">
                 <div class="min-w-0">
@@ -47,9 +47,9 @@
     </header>
 
     <!-- Main Content -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-        <!-- PUBLIC / TEACHER VIEW (Default when visiting inventorytracker.html) -->
+        <!-- PUBLIC / TEACHER VIEW -->
         <section id="publicLookupSection" class="space-y-6">
             <div class="bg-gradient-to-r from-slate-900 via-sky-950 to-slate-900 rounded-2xl text-white p-6 sm:p-8 shadow-xl relative overflow-hidden">
                 <div class="absolute right-0 top-0 bottom-0 opacity-10 flex items-center justify-center pr-10 pointer-events-none">
@@ -61,7 +61,7 @@
                     </span>
                     <h2 class="text-2xl sm:text-3xl font-bold">Check Your Issued School Items</h2>
                     <p class="text-xs sm:text-sm text-slate-300">
-                        Enter your full name or last name below to view all school equipment, supplies, and property issued under your accountability.
+                        Enter your name below to view all school property and equipment issued under your accountability.
                     </p>
                 </div>
 
@@ -71,7 +71,7 @@
                         <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
                             <i class="fa-solid fa-magnifying-glass"></i>
                         </span>
-                        <input type="text" id="publicTeacherSearchInput" oninput="handlePublicSearch()"
+                        <input type="text" id="publicTeacherSearchInput" list="dlAccountable" oninput="handlePublicSearch()"
                                placeholder="Type your name (e.g., Maria Santos)..."
                                class="w-full pl-10 pr-4 py-3 rounded-xl bg-white text-slate-900 placeholder-slate-400 text-sm font-medium shadow-md outline-none focus:ring-2 focus:ring-sky-400">
                     </div>
@@ -81,44 +81,42 @@
                 </div>
             </div>
 
-            <!-- Public Search Results Card -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <!-- Search Results Appear Only When Searching -->
+            <div id="publicResultsWrapper" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
-                        <h3 class="font-bold text-slate-800 text-base">Issued Items List</h3>
-                        <p id="publicSearchStatus" class="text-xs text-slate-500">Enter your name above to display your issued items.</p>
+                        <h3 class="font-bold text-slate-800 text-base">Matching Issued Items</h3>
+                        <p id="publicSearchStatus" class="text-xs text-slate-500"></p>
                     </div>
-                    <span id="publicMatchCountBadge" class="hidden px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">
+                    <span id="publicMatchCountBadge" class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">
                         0 items
                     </span>
                 </div>
 
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-sm">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead>
                             <tr class="bg-slate-50 text-slate-500 font-semibold text-xs uppercase border-b border-slate-200">
-                                <th class="p-4">Accountable</th>
-                                <th class="p-4">Item Name</th>
-                                <th class="p-4">Inventory Number</th>
-                                <th class="p-4">Unit</th>
-                                <th class="p-4">Quantity</th>
-                                <th class="p-4">Date Issued</th>
+                                <th class="p-3.5">Accountable</th>
+                                <th class="p-3.5">Item Name</th>
+                                <th class="p-3.5">Description</th>
+                                <th class="p-3.5">Category</th>
+                                <th class="p-3.5">Brand</th>
+                                <th class="p-3.5">Model</th>
+                                <th class="p-3.5">Serial</th>
+                                <th class="p-3.5">Inventory No.</th>
+                                <th class="p-3.5">Unit</th>
+                                <th class="p-3.5">Qty</th>
+                                <th class="p-3.5">Date Issued</th>
                             </tr>
                         </thead>
-                        <tbody id="publicResultsTableBody" class="divide-y divide-slate-100">
-                            <tr>
-                                <td colspan="6" class="p-10 text-center text-slate-400 text-sm">
-                                    <i class="fa-solid fa-user-tag text-2xl mb-2 block text-slate-300"></i>
-                                    Type your name in the search box above to view your issued inventory items.
-                                </td>
-                            </tr>
-                        </tbody>
+                        <tbody id="publicResultsTableBody" class="divide-y divide-slate-100"></tbody>
                     </table>
                 </div>
             </div>
         </section>
 
-        <!-- ADMIN DASHBOARD VIEW (Unlocked via Ctrl+L) -->
+        <!-- ADMIN DASHBOARD VIEW (Unlocked via Ctrl + L) -->
         <section id="adminInventorySection" class="hidden space-y-6">
 
             <!-- Admin Banner -->
@@ -128,7 +126,7 @@
                         Google Drive Sync: kis_inventory.xlsx
                     </span>
                     <h2 class="text-xl sm:text-2xl font-bold mt-2">Admin Inventory Management</h2>
-                    <p class="text-xs text-slate-300 mt-0.5">Add, search, update, and delete teacher-issued inventory records.</p>
+                    <p class="text-xs text-slate-300 mt-0.5">Add, search, edit, and delete teacher-issued inventory records.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button" onclick="loadInventoryRecords(true)" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold transition">
@@ -186,25 +184,49 @@
                 <form id="addInventoryForm" onsubmit="handleAddInventoryItem(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <div>
                         <label for="inputAccountable" class="block text-xs font-bold uppercase text-slate-600 mb-1">Accountable <span class="text-rose-600">*</span></label>
-                        <input type="text" id="inputAccountable" required placeholder="e.g., Maria Santos"
+                        <input type="text" id="inputAccountable" list="dlAccountable" required placeholder="e.g., Maria Santos"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
 
                     <div>
                         <label for="inputItemName" class="block text-xs font-bold uppercase text-slate-600 mb-1">Item Name <span class="text-rose-600">*</span></label>
-                        <input type="text" id="inputItemName" required placeholder="e.g., Epson Projector EB-X51"
+                        <input type="text" id="inputItemName" list="dlItemName" required placeholder="e.g., Laptop / Projector / Chair"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
 
                     <div>
-                        <label for="inputInventoryNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">Inventory Number <span class="text-rose-600">*</span></label>
-                        <input type="text" id="inputInventoryNumber" required placeholder="e.g., KIS-INV-2026-001"
+                        <label for="inputCategory" class="block text-xs font-bold uppercase text-slate-600 mb-1">Category <span class="text-rose-600">*</span></label>
+                        <input type="text" id="inputCategory" list="dlCategory" required placeholder="e.g., ICT Equipment / Furniture"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label for="inputBrand" class="block text-xs font-bold uppercase text-slate-600 mb-1">Brand</label>
+                        <input type="text" id="inputBrand" list="dlBrand" placeholder="e.g., Epson / HP / Brother"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label for="inputModel" class="block text-xs font-bold uppercase text-slate-600 mb-1">Model</label>
+                        <input type="text" id="inputModel" list="dlModel" placeholder="e.g., EB-X51 / ProBook 450"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label for="inputSerial" class="block text-xs font-bold uppercase text-slate-600 mb-1">Serial <span class="text-slate-400 font-normal lowercase">(unique if provided)</span></label>
+                        <input type="text" id="inputSerial" list="dlSerial" placeholder="e.g., SN-99887766"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label for="inputInventoryNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">Inventory Number <span class="text-rose-600">*</span> <span class="text-slate-400 font-normal lowercase">(unique)</span></label>
+                        <input type="text" id="inputInventoryNumber" list="dlInventoryNumber" required placeholder="e.g., KIS-INV-2026-001"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
 
                     <div>
                         <label for="inputUnit" class="block text-xs font-bold uppercase text-slate-600 mb-1">Unit <span class="text-rose-600">*</span></label>
-                        <input type="text" id="inputUnit" required placeholder="e.g., unit / set / pc / box"
+                        <input type="text" id="inputUnit" list="dlUnit" required placeholder="e.g., unit / pc / set / box"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
 
@@ -217,6 +239,12 @@
                     <div>
                         <label for="inputDateIssued" class="block text-xs font-bold uppercase text-slate-600 mb-1">Date Issued <span class="text-rose-600">*</span></label>
                         <input type="date" id="inputDateIssued" required
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label for="inputDescription" class="block text-xs font-bold uppercase text-slate-600 mb-1">Description</label>
+                        <input type="text" id="inputDescription" list="dlDescription" placeholder="e.g., Classroom multimedia projector with HDMI cable and remote"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
 
@@ -236,7 +264,7 @@
                 <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h3 class="font-bold text-slate-800 text-base">Inventory Records (kis_inventory.xlsx)</h3>
-                        <p class="text-xs text-slate-500">Search by accountable teacher, item name, inventory number, or date</p>
+                        <p class="text-xs text-slate-500">Search by accountable teacher, item, category, brand, model, serial, or inventory number</p>
                     </div>
                     <div class="flex items-center gap-2 w-full sm:w-auto">
                         <div class="relative flex-1 sm:w-72">
@@ -254,16 +282,21 @@
                 </div>
 
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-sm">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead>
                             <tr class="bg-slate-50 text-slate-500 font-semibold text-xs uppercase border-b border-slate-200">
-                                <th class="p-4">Accountable</th>
-                                <th class="p-4">Item Name</th>
-                                <th class="p-4">Inventory Number</th>
-                                <th class="p-4">Unit</th>
-                                <th class="p-4">Quantity</th>
-                                <th class="p-4">Date Issued</th>
-                                <th class="p-4 text-right">Actions</th>
+                                <th class="p-3.5">Accountable</th>
+                                <th class="p-3.5">Item Name</th>
+                                <th class="p-3.5">Description</th>
+                                <th class="p-3.5">Category</th>
+                                <th class="p-3.5">Brand</th>
+                                <th class="p-3.5">Model</th>
+                                <th class="p-3.5">Serial</th>
+                                <th class="p-3.5">Inventory No.</th>
+                                <th class="p-3.5">Unit</th>
+                                <th class="p-3.5">Qty</th>
+                                <th class="p-3.5">Date Issued</th>
+                                <th class="p-3.5 text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="adminInventoryTableBody" class="divide-y divide-slate-100"></tbody>
@@ -273,6 +306,17 @@
         </section>
 
     </main>
+
+    <!-- Datalists for Auto-Suggest from Previously Entered Data -->
+    <datalist id="dlAccountable"></datalist>
+    <datalist id="dlItemName"></datalist>
+    <datalist id="dlDescription"></datalist>
+    <datalist id="dlCategory"></datalist>
+    <datalist id="dlBrand"></datalist>
+    <datalist id="dlModel"></datalist>
+    <datalist id="dlSerial"></datalist>
+    <datalist id="dlInventoryNumber"></datalist>
+    <datalist id="dlUnit"></datalist>
 
     <!-- Ctrl + L Admin Login Modal -->
     <div id="adminLoginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
@@ -310,7 +354,7 @@
 
     <!-- Edit Inventory Item Modal -->
     <div id="editInventoryModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 relative">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl p-6 relative max-h-[90vh] overflow-y-auto">
             <button type="button" onclick="closeEditInventoryModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700">
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
@@ -321,25 +365,49 @@
 
                 <div>
                     <label for="editAccountable" class="block text-xs font-bold uppercase text-slate-600 mb-1">Accountable <span class="text-rose-600">*</span></label>
-                    <input type="text" id="editAccountable" required
+                    <input type="text" id="editAccountable" list="dlAccountable" required
                            class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                 </div>
 
                 <div>
                     <label for="editItemName" class="block text-xs font-bold uppercase text-slate-600 mb-1">Item Name <span class="text-rose-600">*</span></label>
-                    <input type="text" id="editItemName" required
+                    <input type="text" id="editItemName" list="dlItemName" required
                            class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                 </div>
 
                 <div>
-                    <label for="editInventoryNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">Inventory Number <span class="text-rose-600">*</span></label>
-                    <input type="text" id="editInventoryNumber" required
+                    <label for="editCategory" class="block text-xs font-bold uppercase text-slate-600 mb-1">Category <span class="text-rose-600">*</span></label>
+                    <input type="text" id="editCategory" list="dlCategory" required
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+
+                <div>
+                    <label for="editBrand" class="block text-xs font-bold uppercase text-slate-600 mb-1">Brand</label>
+                    <input type="text" id="editBrand" list="dlBrand"
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+
+                <div>
+                    <label for="editModel" class="block text-xs font-bold uppercase text-slate-600 mb-1">Model</label>
+                    <input type="text" id="editModel" list="dlModel"
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+
+                <div>
+                    <label for="editSerial" class="block text-xs font-bold uppercase text-slate-600 mb-1">Serial <span class="text-slate-400 font-normal lowercase">(unique if provided)</span></label>
+                    <input type="text" id="editSerial" list="dlSerial"
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+
+                <div>
+                    <label for="editInventoryNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">Inventory Number <span class="text-rose-600">*</span> <span class="text-slate-400 font-normal lowercase">(unique)</span></label>
+                    <input type="text" id="editInventoryNumber" list="dlInventoryNumber" required
                            class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
                 </div>
 
                 <div>
                     <label for="editUnit" class="block text-xs font-bold uppercase text-slate-600 mb-1">Unit <span class="text-rose-600">*</span></label>
-                    <input type="text" id="editUnit" required
+                    <input type="text" id="editUnit" list="dlUnit" required
                            class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                 </div>
 
@@ -352,6 +420,12 @@
                 <div>
                     <label for="editDateIssued" class="block text-xs font-bold uppercase text-slate-600 mb-1">Date Issued <span class="text-rose-600">*</span></label>
                     <input type="date" id="editDateIssued" required
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label for="editDescription" class="block text-xs font-bold uppercase text-slate-600 mb-1">Description</label>
+                    <input type="text" id="editDescription" list="dlDescription"
                            class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                 </div>
 
@@ -384,7 +458,7 @@
             excelFileName: "kis_inventory.xlsx",
             adminPassword: "goldilocks",
             sessionKey: "kis_inventory_admin_unlocked_v1",
-            localCacheKey: "kis_inventory_records_cache_v1"
+            localCacheKey: "kis_inventory_records_cache_v2"
         };
 
         let invApp = null;
@@ -462,6 +536,63 @@
             } catch (e) {}
         }
 
+        function populateAutoSuggestions() {
+            const fieldToList = {
+                accountable: "dlAccountable",
+                itemName: "dlItemName",
+                description: "dlDescription",
+                category: "dlCategory",
+                brand: "dlBrand",
+                model: "dlModel",
+                serial: "dlSerial",
+                inventoryNumber: "dlInventoryNumber",
+                unit: "dlUnit"
+            };
+
+            Object.entries(fieldToList).forEach(([field, listId]) => {
+                const datalist = document.getElementById(listId);
+                if (!datalist) return;
+                const seen = new Map();
+                inventoryRecords.forEach(rec => {
+                    const rawVal = String((rec && rec[field]) || "").trim();
+                    if (!rawVal) return;
+                    const key = rawVal.toLowerCase();
+                    if (!seen.has(key)) seen.set(key, rawVal);
+                });
+                const sortedVals = Array.from(seen.values()).sort((a, b) => a.localeCompare(b));
+                datalist.innerHTML = sortedVals.map(v => `<option value="${escapeHtml(v)}"></option>`).join("");
+            });
+        }
+
+        function validateUniqueIdentifiers(inventoryNumber, serial, excludeId = null) {
+            const normInv = String(inventoryNumber || "").trim().toLowerCase();
+            const normSerial = String(serial || "").trim().toLowerCase();
+
+            if (!normInv) {
+                return "Inventory Number is required.";
+            }
+
+            const duplicateInv = inventoryRecords.find(rec =>
+                rec.id !== excludeId &&
+                String(rec.inventoryNumber || "").trim().toLowerCase() === normInv
+            );
+            if (duplicateInv) {
+                return `Inventory Number "${inventoryNumber.trim()}" already exists. Inventory Number must be unique.`;
+            }
+
+            if (normSerial) {
+                const duplicateSerial = inventoryRecords.find(rec =>
+                    rec.id !== excludeId &&
+                    String(rec.serial || "").trim().toLowerCase() === normSerial
+                );
+                if (duplicateSerial) {
+                    return `Serial "${serial.trim()}" already exists. Serial must be unique.`;
+                }
+            }
+
+            return null;
+        }
+
         async function loadInventoryRecords(showNotice = false) {
             const localList = loadLocalInventoryCache();
             const merged = new Map();
@@ -487,6 +618,7 @@
             );
             saveLocalInventoryCache(inventoryRecords);
 
+            populateAutoSuggestions();
             updateAdminStats();
             renderAdminInventoryTable();
             handlePublicSearch();
@@ -496,19 +628,32 @@
             }
         }
 
-        function buildInventoryWorkbookBase64(records) {
-            const rows = records.map(rec => ({
+        function mapRecordForExcel(rec) {
+            return {
                 "Accountable": rec.accountable || "",
                 "Item Name": rec.itemName || "",
+                "Description": rec.description || "",
+                "Category": rec.category || "",
+                "Brand": rec.brand || "",
+                "Model": rec.model || "",
+                "Serial": rec.serial || "",
                 "Inventory Number": rec.inventoryNumber || "",
                 "Unit": rec.unit || "",
                 "Quantity": Number(rec.quantity) || 0,
                 "Date Issued": rec.dateIssued || ""
-            }));
+            };
+        }
 
+        function buildInventoryWorkbookBase64(records) {
+            const rows = records.map(mapRecordForExcel);
             const worksheet = XLSX.utils.json_to_sheet(rows.length ? rows : [{
                 "Accountable": "",
                 "Item Name": "",
+                "Description": "",
+                "Category": "",
+                "Brand": "",
+                "Model": "",
+                "Serial": "",
                 "Inventory Number": "",
                 "Unit": "",
                 "Quantity": "",
@@ -516,12 +661,17 @@
             }]);
 
             worksheet["!cols"] = [
-                { wch: 28 },
-                { wch: 34 },
+                { wch: 24 },
+                { wch: 24 },
+                { wch: 32 },
+                { wch: 18 },
+                { wch: 16 },
+                { wch: 18 },
+                { wch: 20 },
                 { wch: 22 },
-                { wch: 12 },
-                { wch: 12 },
-                { wch: 16 }
+                { wch: 10 },
+                { wch: 10 },
+                { wch: 14 }
             ];
 
             const workbook = XLSX.utils.book_new();
@@ -564,14 +714,7 @@
         }
 
         function downloadLocalXlsxBackup() {
-            const rows = inventoryRecords.map(rec => ({
-                "Accountable": rec.accountable || "",
-                "Item Name": rec.itemName || "",
-                "Inventory Number": rec.inventoryNumber || "",
-                "Unit": rec.unit || "",
-                "Quantity": Number(rec.quantity) || 0,
-                "Date Issued": rec.dateIssued || ""
-            }));
+            const rows = inventoryRecords.map(mapRecordForExcel);
             const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "Inventory");
@@ -661,37 +804,31 @@
         // Public / Teacher Name Search
         function handlePublicSearch() {
             const input = document.getElementById("publicTeacherSearchInput");
+            const wrapper = document.getElementById("publicResultsWrapper");
             const tbody = document.getElementById("publicResultsTableBody");
             const status = document.getElementById("publicSearchStatus");
             const badge = document.getElementById("publicMatchCountBadge");
-            if (!input || !tbody) return;
+            if (!input || !wrapper || !tbody) return;
 
             const query = input.value.trim().toLowerCase();
             if (!query) {
-                status.textContent = "Enter your name above to display your issued items.";
-                badge.classList.add("hidden");
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="6" class="p-10 text-center text-slate-400 text-sm">
-                            <i class="fa-solid fa-user-tag text-2xl mb-2 block text-slate-300"></i>
-                            Type your name in the search box above to view your issued inventory items.
-                        </td>
-                    </tr>`;
+                wrapper.classList.add("hidden");
+                tbody.innerHTML = "";
                 return;
             }
 
+            wrapper.classList.remove("hidden");
             const matches = inventoryRecords.filter(rec =>
                 String(rec.accountable || "").toLowerCase().includes(query)
             );
 
-            badge.classList.remove("hidden");
             badge.textContent = `${matches.length} ${matches.length === 1 ? "item" : "items"}`;
             status.textContent = `Showing issued items matching "${input.value.trim()}"`;
 
             if (!matches.length) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="6" class="p-8 text-center text-slate-400 text-sm">
+                        <td colspan="11" class="p-8 text-center text-slate-400 text-sm">
                             No issued items found for "<strong>${escapeHtml(input.value.trim())}</strong>".
                         </td>
                     </tr>`;
@@ -700,12 +837,17 @@
 
             tbody.innerHTML = matches.map(rec => `
                 <tr class="hover:bg-slate-50 transition">
-                    <td class="p-4 font-semibold text-slate-800">${escapeHtml(rec.accountable)}</td>
-                    <td class="p-4 text-slate-700 font-medium">${escapeHtml(rec.itemName)}</td>
-                    <td class="p-4 font-mono text-xs text-slate-600">${escapeHtml(rec.inventoryNumber)}</td>
-                    <td class="p-4 text-slate-600">${escapeHtml(rec.unit)}</td>
-                    <td class="p-4 font-bold text-sky-700">${escapeHtml(rec.quantity)}</td>
-                    <td class="p-4 text-slate-600 text-xs">${escapeHtml(rec.dateIssued)}</td>
+                    <td class="p-3.5 font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(rec.accountable)}</td>
+                    <td class="p-3.5 text-slate-800 font-medium">${escapeHtml(rec.itemName)}</td>
+                    <td class="p-3.5 text-slate-600">${escapeHtml(rec.description || "-")}</td>
+                    <td class="p-3.5 text-slate-600 whitespace-nowrap">${escapeHtml(rec.category || "-")}</td>
+                    <td class="p-3.5 text-slate-600 whitespace-nowrap">${escapeHtml(rec.brand || "-")}</td>
+                    <td class="p-3.5 text-slate-600 whitespace-nowrap">${escapeHtml(rec.model || "-")}</td>
+                    <td class="p-3.5 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(rec.serial || "-")}</td>
+                    <td class="p-3.5 font-mono text-xs text-slate-700 whitespace-nowrap">${escapeHtml(rec.inventoryNumber)}</td>
+                    <td class="p-3.5 text-slate-600 whitespace-nowrap">${escapeHtml(rec.unit)}</td>
+                    <td class="p-3.5 font-bold text-sky-700 whitespace-nowrap">${escapeHtml(rec.quantity)}</td>
+                    <td class="p-3.5 text-slate-600 text-xs whitespace-nowrap">${escapeHtml(rec.dateIssued)}</td>
                 </tr>
             `).join("");
         }
@@ -729,13 +871,24 @@
 
             const accountable = document.getElementById("inputAccountable").value.trim();
             const itemName = document.getElementById("inputItemName").value.trim();
+            const description = document.getElementById("inputDescription").value.trim();
+            const category = document.getElementById("inputCategory").value.trim();
+            const brand = document.getElementById("inputBrand").value.trim();
+            const model = document.getElementById("inputModel").value.trim();
+            const serial = document.getElementById("inputSerial").value.trim();
             const inventoryNumber = document.getElementById("inputInventoryNumber").value.trim();
             const unit = document.getElementById("inputUnit").value.trim();
             const quantity = parseInt(document.getElementById("inputQuantity").value, 10) || 1;
             const dateIssued = document.getElementById("inputDateIssued").value || getTodayIsoDate();
 
-            if (!accountable || !itemName || !inventoryNumber || !unit) {
+            if (!accountable || !itemName || !category || !inventoryNumber || !unit) {
                 showToast("Please complete all required fields.", "error");
+                return;
+            }
+
+            const uniqueErr = validateUniqueIdentifiers(inventoryNumber, serial, null);
+            if (uniqueErr) {
+                showToast(uniqueErr, "error");
                 return;
             }
 
@@ -750,6 +903,11 @@
                     id: `inv_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
                     accountable,
                     itemName,
+                    description,
+                    category,
+                    brand,
+                    model,
+                    serial,
                     inventoryNumber,
                     unit,
                     quantity,
@@ -777,6 +935,7 @@
 
                 document.getElementById("addInventoryForm").reset();
                 setDefaultIssueDate();
+                populateAutoSuggestions();
                 updateAdminStats();
                 renderAdminInventoryTable();
             } catch (err) {
@@ -800,6 +959,11 @@
             document.getElementById("editItemId").value = item.id;
             document.getElementById("editAccountable").value = item.accountable || "";
             document.getElementById("editItemName").value = item.itemName || "";
+            document.getElementById("editDescription").value = item.description || "";
+            document.getElementById("editCategory").value = item.category || "";
+            document.getElementById("editBrand").value = item.brand || "";
+            document.getElementById("editModel").value = item.model || "";
+            document.getElementById("editSerial").value = item.serial || "";
             document.getElementById("editInventoryNumber").value = item.inventoryNumber || "";
             document.getElementById("editUnit").value = item.unit || "";
             document.getElementById("editQuantity").value = item.quantity || 1;
@@ -819,10 +983,26 @@
             const id = document.getElementById("editItemId").value;
             const accountable = document.getElementById("editAccountable").value.trim();
             const itemName = document.getElementById("editItemName").value.trim();
+            const description = document.getElementById("editDescription").value.trim();
+            const category = document.getElementById("editCategory").value.trim();
+            const brand = document.getElementById("editBrand").value.trim();
+            const model = document.getElementById("editModel").value.trim();
+            const serial = document.getElementById("editSerial").value.trim();
             const inventoryNumber = document.getElementById("editInventoryNumber").value.trim();
             const unit = document.getElementById("editUnit").value.trim();
             const quantity = parseInt(document.getElementById("editQuantity").value, 10) || 1;
             const dateIssued = document.getElementById("editDateIssued").value || getTodayIsoDate();
+
+            if (!accountable || !itemName || !category || !inventoryNumber || !unit) {
+                showToast("Please complete all required fields.", "error");
+                return;
+            }
+
+            const uniqueErr = validateUniqueIdentifiers(inventoryNumber, serial, id);
+            if (uniqueErr) {
+                showToast(uniqueErr, "error");
+                return;
+            }
 
             const btn = document.getElementById("updateInventoryBtn");
             btn.disabled = true;
@@ -830,17 +1010,18 @@
 
             try {
                 const updatedAt = new Date().toISOString();
+                const updatedFields = {
+                    accountable, itemName, description, category, brand, model,
+                    serial, inventoryNumber, unit, quantity, dateIssued, updatedAt
+                };
+
                 inventoryRecords = inventoryRecords.map(rec =>
-                    rec.id === id
-                        ? { ...rec, accountable, itemName, inventoryNumber, unit, quantity, dateIssued, updatedAt }
-                        : rec
+                    rec.id === id ? { ...rec, ...updatedFields } : rec
                 );
                 saveLocalInventoryCache(inventoryRecords);
 
                 if (invDb) {
-                    await invDb.collection("kis_inventory").doc(id).set({
-                        id, accountable, itemName, inventoryNumber, unit, quantity, dateIssued, updatedAt
-                    }, { merge: true });
+                    await invDb.collection("kis_inventory").doc(id).set({ id, ...updatedFields }, { merge: true });
                 }
 
                 try {
@@ -852,6 +1033,7 @@
                 }
 
                 closeEditInventoryModal();
+                populateAutoSuggestions();
                 updateAdminStats();
                 renderAdminInventoryTable();
             } catch (err) {
@@ -889,6 +1071,7 @@
                     showToast("Deleted locally. (Drive sync warning: " + driveErr.message + ")", "info");
                 }
 
+                populateAutoSuggestions();
                 updateAdminStats();
                 renderAdminInventoryTable();
             } catch (err) {
@@ -916,7 +1099,11 @@
             const q = (document.getElementById("adminSearchInput").value || "").trim().toLowerCase();
             const filtered = q
                 ? inventoryRecords.filter(rec =>
-                    [rec.accountable, rec.itemName, rec.inventoryNumber, rec.unit, rec.dateIssued]
+                    [
+                        rec.accountable, rec.itemName, rec.description, rec.category,
+                        rec.brand, rec.model, rec.serial, rec.inventoryNumber,
+                        rec.unit, rec.dateIssued
+                    ]
                         .join(" ")
                         .toLowerCase()
                         .includes(q)
@@ -924,19 +1111,24 @@
                 : inventoryRecords;
 
             if (!filtered.length) {
-                tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400 text-sm">No inventory records found.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="12" class="p-8 text-center text-slate-400 text-sm">No inventory records found.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = filtered.map(rec => `
                 <tr class="hover:bg-slate-50 transition">
-                    <td class="p-4 font-semibold text-slate-800">${escapeHtml(rec.accountable)}</td>
-                    <td class="p-4 text-slate-700">${escapeHtml(rec.itemName)}</td>
-                    <td class="p-4 font-mono text-xs text-slate-600">${escapeHtml(rec.inventoryNumber)}</td>
-                    <td class="p-4 text-slate-600">${escapeHtml(rec.unit)}</td>
-                    <td class="p-4 font-bold text-sky-700">${escapeHtml(rec.quantity)}</td>
-                    <td class="p-4 text-xs text-slate-600">${escapeHtml(rec.dateIssued)}</td>
-                    <td class="p-4 text-right whitespace-nowrap space-x-1.5">
+                    <td class="p-3.5 font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(rec.accountable)}</td>
+                    <td class="p-3.5 text-slate-800 font-medium">${escapeHtml(rec.itemName)}</td>
+                    <td class="p-3.5 text-slate-600">${escapeHtml(rec.description || "-")}</td>
+                    <td class="p-3.5 text-slate-600 whitespace-nowrap">${escapeHtml(rec.category || "-")}</td>
+                    <td class="p-3.5 text-slate-600 whitespace-nowrap">${escapeHtml(rec.brand || "-")}</td>
+                    <td class="p-3.5 text-slate-600 whitespace-nowrap">${escapeHtml(rec.model || "-")}</td>
+                    <td class="p-3.5 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(rec.serial || "-")}</td>
+                    <td class="p-3.5 font-mono text-xs text-slate-700 whitespace-nowrap">${escapeHtml(rec.inventoryNumber)}</td>
+                    <td class="p-3.5 text-slate-600 whitespace-nowrap">${escapeHtml(rec.unit)}</td>
+                    <td class="p-3.5 font-bold text-sky-700 whitespace-nowrap">${escapeHtml(rec.quantity)}</td>
+                    <td class="p-3.5 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(rec.dateIssued)}</td>
+                    <td class="p-3.5 text-right whitespace-nowrap space-x-1.5">
                         <button type="button" onclick="openEditInventoryModal('${escapeHtml(rec.id)}')"
                                 class="px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg text-xs font-semibold transition">
                             <i class="fa-solid fa-pen-to-square mr-1"></i> Edit
