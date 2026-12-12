@@ -49,7 +49,7 @@
 
         <!-- PUBLIC / TEACHER VIEW -->
         <section id="publicLookupSection" class="space-y-6">
-            <div class="bg-gradient-to-r from-slate-900 via-sky-950 to-slate-900 rounded-2xl text-white p-6 sm:p-8 shadow-xl relative overflow-hidden">
+            <div class="bg-gradient-to-r from-slate-900 via-sky-950 to-slate-900 rounded-2xl text-white p-6 sm:p-8 shadow-xl relative">
                 <div class="absolute right-0 top-0 bottom-0 opacity-10 flex items-center justify-center pr-10 pointer-events-none">
                     <i class="fa-solid fa-boxes-stacked text-8xl"></i>
                 </div>
@@ -59,19 +59,27 @@
                     </span>
                     <h2 class="text-2xl sm:text-3xl font-bold">Check Your Issued School Items</h2>
                     <p class="text-xs sm:text-sm text-slate-300">
-                        Enter your name below to view all school property and equipment issued under your accountability.
+                        Start typing your name below and select your name from the suggestions to load all items issued under your accountability.
                     </p>
                 </div>
 
-                <!-- Teacher Name Search Box -->
-                <div class="relative z-10 mt-6 flex flex-col sm:flex-row gap-3 max-w-2xl">
-                    <div class="relative flex-1">
+                <!-- Teacher Name Search Box with Auto-Suggest Dropdown -->
+                <div class="relative z-20 mt-6 flex flex-col sm:flex-row gap-3 max-w-2xl">
+                    <div class="relative flex-1" id="publicSearchWrapper">
                         <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
                             <i class="fa-solid fa-magnifying-glass"></i>
                         </span>
-                        <input type="text" id="publicTeacherSearchInput" list="dlAccountable" oninput="handlePublicSearch()"
-                               placeholder="Type your name (e.g., Maria Santos)..."
+                        <input type="text" id="publicTeacherSearchInput"
+                               autocomplete="off"
+                               oninput="handlePublicSearchInput()"
+                               onfocus="handlePublicSearchInput()"
+                               placeholder="Type your name (e.g., Bernadeth)..."
                                class="w-full pl-10 pr-4 py-3 rounded-xl bg-white text-slate-900 placeholder-slate-400 text-sm font-medium shadow-md outline-none focus:ring-2 focus:ring-sky-400">
+
+                        <!-- Interactive Auto-Suggest Dropdown -->
+                        <div id="publicTeacherSuggestions"
+                             class="hidden absolute left-0 right-0 mt-1.5 bg-white text-slate-800 rounded-xl shadow-2xl border border-slate-200 max-h-60 overflow-y-auto divide-y divide-slate-100 z-30">
+                        </div>
                     </div>
                     <button type="button" onclick="clearPublicSearch()" class="px-4 py-3 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold border border-white/15 transition">
                         Clear Search
@@ -79,11 +87,11 @@
                 </div>
             </div>
 
-            <!-- Search Results Appear Only When Searching -->
+            <!-- Search Results Appear When Searching / Selecting a Teacher -->
             <div id="publicResultsWrapper" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
-                        <h3 class="font-bold text-slate-800 text-base">Matching Issued Items</h3>
+                        <h3 class="font-bold text-slate-800 text-base">Issued Items</h3>
                         <p id="publicSearchStatus" class="text-xs text-slate-500"></p>
                     </div>
                     <span id="publicMatchCountBadge" class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">
@@ -110,6 +118,22 @@
                         </thead>
                         <tbody id="publicResultsTableBody" class="divide-y divide-slate-100"></tbody>
                     </table>
+                </div>
+            </div>
+
+            <!-- Category Pie Chart Visible on Public Page Even Without Admin Login -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-base">Quantity &amp; Percentage by Category</h3>
+                        <p class="text-xs text-slate-500">Distribution of total issued school inventory quantities across categories</p>
+                    </div>
+                    <span id="publicCategoryChartTotalBadge" class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">
+                        0 total qty
+                    </span>
+                </div>
+                <div id="publicCategoryPieChartContainer" class="min-h-[220px] flex items-center justify-center">
+                    <p class="text-xs text-slate-400">Loading inventory data from Google Drive...</p>
                 </div>
             </div>
         </section>
@@ -170,7 +194,7 @@
                 </div>
             </div>
 
-            <!-- Quantity & Percentage per Category Pie Chart -->
+            <!-- Quantity & Percentage per Category Pie Chart (Admin View) -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                     <div>
@@ -267,7 +291,7 @@
                             Clear
                         </button>
                         <button type="submit" id="saveInventoryBtn" class="px-6 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-sky-500/25 transition">
-                            <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save
+                            <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save to Google Drive
                         </button>
                     </div>
                 </form>
@@ -460,7 +484,7 @@
 
     <script>
         const INVENTORY_CONFIG = {
-            driveUploadUrl: "https://script.google.com/macros/s/AKfycbzQTo_HuTC9thePWNXd1tdm0pIeQKKJYtr6IchVmPNaGlF4YbIFmZbQpDrDyx0byw3T/exec",
+            appsScriptUrl: "https://script.google.com/macros/s/AKfycbzQTo_HuTC9thePWNXd1tdm0pIeQKKJYtr6IchVmPNaGlF4YbIFmZbQpDrDyx0byw3T/exec",
             excelFileName: "kis_inventory.xlsx",
             adminPassword: "goldilocks",
             sessionKey: "kis_inventory_admin_unlocked_v1"
@@ -479,6 +503,7 @@
 
         let inventoryRecords = [];
         let isAdminUnlocked = false;
+        let selectedTeacherExact = "";
 
         function escapeHtml(val) {
             return String(val ?? "").replace(/[&<>"']/g, ch => ({
@@ -525,6 +550,47 @@
         function setDefaultIssueDate() {
             const dateInput = document.getElementById("inputDateIssued");
             if (dateInput) dateInput.value = getTodayIsoDate();
+        }
+
+        function normalizeExcelDate(val) {
+            if (!val) return "";
+            if (val instanceof Date && !isNaN(val.getTime())) {
+                return `${val.getFullYear()}-${String(val.getMonth() + 1).padStart(2, "0")}-${String(val.getDate()).padStart(2, "0")}`;
+            }
+            const str = String(val).trim();
+            if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+            const parsed = new Date(str);
+            if (!isNaN(parsed.getTime())) {
+                return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, "0")}-${String(parsed.getDate()).padStart(2, "0")}`;
+            }
+            return str;
+        }
+
+        function parseWorkbookBase64ToRecords(base64Data) {
+            if (!base64Data) return [];
+            const workbook = XLSX.read(base64Data, { type: "base64", cellDates: true });
+            const sheetName = workbook.SheetNames.includes("Inventory") ? "Inventory" : workbook.SheetNames[0];
+            if (!sheetName) return [];
+            const worksheet = workbook.Sheets[sheetName];
+            const rows = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+
+            return rows.map((row, idx) => {
+                const invNo = String(row["Inventory Number"] || "").trim();
+                return {
+                    id: invNo || `inv_row_${idx + 1}_${Date.now()}`,
+                    accountable: String(row["Accountable"] || "").trim(),
+                    itemName: String(row["Item Name"] || "").trim(),
+                    description: String(row["Description"] || "").trim(),
+                    category: String(row["Category"] || "").trim(),
+                    brand: String(row["Brand"] || "").trim(),
+                    model: String(row["Model"] || "").trim(),
+                    serial: String(row["Serial"] || "").trim(),
+                    inventoryNumber: invNo,
+                    unit: String(row["Unit"] || "").trim(),
+                    quantity: Number(row["Quantity"]) || 0,
+                    dateIssued: normalizeExcelDate(row["Date Issued"])
+                };
+            }).filter(r => r.accountable || r.itemName || r.inventoryNumber);
         }
 
         function populateAutoSuggestions() {
@@ -604,9 +670,9 @@
             ].join(" ");
         }
 
-        function renderCategoryPieChart() {
-            const container = document.getElementById("categoryPieChartContainer");
-            const badge = document.getElementById("categoryChartTotalBadge");
+        function renderPieChartInto(containerId, badgeId) {
+            const container = document.getElementById(containerId);
+            const badge = document.getElementById(badgeId);
             if (!container) return;
 
             const totalsMap = new Map();
@@ -625,7 +691,7 @@
             }
 
             if (grandTotalQty === 0) {
-                container.innerHTML = `<p class="text-xs text-slate-400 py-8">Add inventory items with a quantity greater than 0 to see the category breakdown.</p>`;
+                container.innerHTML = `<p class="text-xs text-slate-400 py-8">No inventory items recorded yet.</p>`;
                 return;
             }
 
@@ -681,6 +747,47 @@
             `;
         }
 
+        function renderAllCharts() {
+            renderPieChartInto("publicCategoryPieChartContainer", "publicCategoryChartTotalBadge");
+            renderPieChartInto("categoryPieChartContainer", "categoryChartTotalBadge");
+        }
+
+        async function loadInventoryRecords(showNotice = false) {
+            try {
+                const url = `${INVENTORY_CONFIG.appsScriptUrl}?action=getInventory&t=${Date.now()}`;
+                const response = await fetch(url);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                const result = await response.json();
+                if (!result || result.success === false) {
+                    throw new Error((result && result.error) || "Failed to load inventory from Google Drive.");
+                }
+
+                if (result.fileBase64) {
+                    inventoryRecords = parseWorkbookBase64ToRecords(result.fileBase64);
+                } else if (Array.isArray(result.records)) {
+                    inventoryRecords = result.records;
+                } else {
+                    inventoryRecords = [];
+                }
+
+                populateAutoSuggestions();
+                updateAdminStats();
+                renderAllCharts();
+                renderAdminInventoryTable();
+                renderPublicResultsTable();
+
+                if (showNotice) {
+                    showToast(`Loaded ${inventoryRecords.length} record(s) from kis_inventory.xlsx.`, "info");
+                }
+            } catch (err) {
+                console.error("Load from Drive error:", err);
+                renderAllCharts();
+                showToast("Could not load from Google Drive: " + err.message, "error");
+            }
+        }
+
         function mapRecordForExcel(rec) {
             return {
                 "Accountable": rec.accountable || "",
@@ -732,77 +839,13 @@
             return XLSX.write(workbook, { bookType: "xlsx", type: "base64" });
         }
 
-        function parseXlsxBase64ToRecords(base64Data) {
-            const wb = XLSX.read(base64Data, { type: "base64" });
-            const firstSheetName = wb.SheetNames[0];
-            if (!firstSheetName) return [];
-            const sheet = wb.Sheets[firstSheetName];
-            const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
-            return rows.map((row, idx) => ({
-                id: String(row["Inventory Number"] || "").trim() || `drive_row_${idx + 1}`,
-                accountable: String(row["Accountable"] || "").trim(),
-                itemName: String(row["Item Name"] || "").trim(),
-                description: String(row["Description"] || "").trim(),
-                category: String(row["Category"] || "").trim(),
-                brand: String(row["Brand"] || "").trim(),
-                model: String(row["Model"] || "").trim(),
-                serial: String(row["Serial"] || "").trim(),
-                inventoryNumber: String(row["Inventory Number"] || "").trim(),
-                unit: String(row["Unit"] || "").trim(),
-                quantity: Number(row["Quantity"]) || 0,
-                dateIssued: String(row["Date Issued"] || "").trim()
-            })).filter(r => r.accountable || r.itemName || r.inventoryNumber);
-        }
-
-        async function loadInventoryRecords(showNotice = false) {
-            const statusLabel = document.getElementById("driveSyncStatusLabel");
-            if (statusLabel) statusLabel.textContent = "Loading kis_inventory.xlsx from Google Drive...";
-
-            try {
-                const url = `${INVENTORY_CONFIG.driveUploadUrl}?action=getInventory&fileName=${encodeURIComponent(INVENTORY_CONFIG.excelFileName)}&_t=${Date.now()}`;
-                const response = await fetch(url, { method: "GET" });
-                if (!response.ok) {
-                    throw new Error(`Failed to fetch from Google Drive (${response.status})`);
-                }
-                const data = await response.json();
-                if (!data || data.success === false) {
-                    throw new Error((data && data.error) || "Google Drive returned an error while reading inventory.");
-                }
-
-                if (Array.isArray(data.records)) {
-                    inventoryRecords = data.records;
-                } else if (data.fileData) {
-                    inventoryRecords = parseXlsxBase64ToRecords(data.fileData);
-                } else {
-                    inventoryRecords = [];
-                }
-
-                if (statusLabel) statusLabel.textContent = "Loaded from Google Drive";
-                if (showNotice) {
-                    showToast(`Loaded ${inventoryRecords.length} record(s) from kis_inventory.xlsx.`, "info");
-                }
-            } catch (err) {
-                console.warn("Drive load warning:", err);
-                if (statusLabel) statusLabel.textContent = "Drive read unavailable";
-                if (showNotice) {
-                    showToast("Could not load from Google Drive: " + err.message, "error");
-                }
-            }
-
-            populateAutoSuggestions();
-            updateAdminStats();
-            renderCategoryPieChart();
-            renderAdminInventoryTable();
-            handlePublicSearch();
-        }
-
-        async function syncExcelToGoogleDrive(records) {
+        async function saveInventoryToGoogleDrive(records) {
             const statusLabel = document.getElementById("driveSyncStatusLabel");
             if (statusLabel) statusLabel.textContent = "Saving kis_inventory.xlsx to Google Drive...";
 
             const base64Data = buildInventoryWorkbookBase64(records);
 
-            const response = await fetch(INVENTORY_CONFIG.driveUploadUrl, {
+            const response = await fetch(INVENTORY_CONFIG.appsScriptUrl, {
                 method: "POST",
                 headers: { "Content-Type": "text/plain;charset=utf-8" },
                 body: JSON.stringify({
@@ -810,14 +853,12 @@
                     fileName: INVENTORY_CONFIG.excelFileName,
                     fileData: base64Data,
                     mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    submissionType: "inventoryTracker",
-                    overwriteByName: true,
                     totalRecords: records.length
                 })
             });
 
             if (!response.ok) {
-                throw new Error(`Google Drive save failed (${response.status})`);
+                throw new Error(`Drive upload failed (${response.status})`);
             }
 
             const result = await response.json();
@@ -916,11 +957,80 @@
         function switchToPublicView() {
             document.getElementById("adminInventorySection").classList.add("hidden");
             document.getElementById("publicLookupSection").classList.remove("hidden");
-            handlePublicSearch();
+            renderAllCharts();
+            renderPublicResultsTable();
         }
 
-        // Public / Teacher Name Search
-        function handlePublicSearch() {
+        // Public / Teacher Name Auto-Suggest & Selection
+        function getUniqueAccountableNames() {
+            const map = new Map();
+            inventoryRecords.forEach(rec => {
+                const name = String(rec.accountable || "").trim();
+                if (!name) return;
+                const key = name.toLowerCase();
+                if (!map.has(key)) {
+                    map.set(key, { name, count: 0, totalQty: 0 });
+                }
+                const entry = map.get(key);
+                entry.count += 1;
+                entry.totalQty += Number(rec.quantity) || 0;
+            });
+            return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
+        }
+
+        function handlePublicSearchInput() {
+            const input = document.getElementById("publicTeacherSearchInput");
+            const dropdown = document.getElementById("publicTeacherSuggestions");
+            if (!input || !dropdown) return;
+
+            selectedTeacherExact = "";
+            const query = input.value.trim().toLowerCase();
+
+            if (!query) {
+                dropdown.classList.add("hidden");
+                dropdown.innerHTML = "";
+                renderPublicResultsTable();
+                return;
+            }
+
+            const allTeachers = getUniqueAccountableNames();
+            const matchingTeachers = allTeachers.filter(t => t.name.toLowerCase().includes(query));
+
+            if (matchingTeachers.length) {
+                dropdown.classList.remove("hidden");
+                dropdown.innerHTML = matchingTeachers.map(t => `
+                    <button type="button"
+                            onclick="selectTeacherFromSuggestion('${escapeHtml(t.name).replace(/'/g, "\\'")}')"
+                            class="w-full text-left px-4 py-2.5 hover:bg-sky-50 flex items-center justify-between gap-3 transition">
+                        <span class="font-semibold text-slate-800 text-sm">
+                            <i class="fa-solid fa-user-check text-sky-600 mr-2"></i>${escapeHtml(t.name)}
+                        </span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                            ${t.count} ${t.count === 1 ? "item" : "items"} (${t.totalQty} qty)
+                        </span>
+                    </button>
+                `).join("");
+            } else {
+                dropdown.classList.add("hidden");
+                dropdown.innerHTML = "";
+            }
+
+            renderPublicResultsTable();
+        }
+
+        function selectTeacherFromSuggestion(teacherName) {
+            const input = document.getElementById("publicTeacherSearchInput");
+            const dropdown = document.getElementById("publicTeacherSuggestions");
+            if (input) input.value = teacherName;
+            selectedTeacherExact = teacherName;
+            if (dropdown) {
+                dropdown.classList.add("hidden");
+                dropdown.innerHTML = "";
+            }
+            renderPublicResultsTable();
+        }
+
+        function renderPublicResultsTable() {
             const input = document.getElementById("publicTeacherSearchInput");
             const wrapper = document.getElementById("publicResultsWrapper");
             const tbody = document.getElementById("publicResultsTableBody");
@@ -928,26 +1038,30 @@
             const badge = document.getElementById("publicMatchCountBadge");
             if (!input || !wrapper || !tbody) return;
 
-            const query = input.value.trim().toLowerCase();
-            if (!query) {
+            const rawQuery = input.value.trim();
+            if (!rawQuery) {
                 wrapper.classList.add("hidden");
                 tbody.innerHTML = "";
                 return;
             }
 
             wrapper.classList.remove("hidden");
-            const matches = inventoryRecords.filter(rec =>
-                String(rec.accountable || "").toLowerCase().includes(query)
-            );
+            const queryLower = rawQuery.toLowerCase();
+
+            const matches = selectedTeacherExact
+                ? inventoryRecords.filter(rec => String(rec.accountable || "").trim().toLowerCase() === selectedTeacherExact.toLowerCase())
+                : inventoryRecords.filter(rec => String(rec.accountable || "").toLowerCase().includes(queryLower));
 
             badge.textContent = `${matches.length} ${matches.length === 1 ? "item" : "items"}`;
-            status.textContent = `Showing issued items matching "${input.value.trim()}"`;
+            status.textContent = selectedTeacherExact
+                ? `Showing items issued to ${selectedTeacherExact}`
+                : `Showing issued items matching "${rawQuery}"`;
 
             if (!matches.length) {
                 tbody.innerHTML = `
                     <tr>
                         <td colspan="11" class="p-8 text-center text-slate-400 text-sm">
-                            No issued items found for "<strong>${escapeHtml(input.value.trim())}</strong>".
+                            No issued items found for "<strong>${escapeHtml(rawQuery)}</strong>".
                         </td>
                     </tr>`;
                 return;
@@ -972,12 +1086,26 @@
 
         function clearPublicSearch() {
             const input = document.getElementById("publicTeacherSearchInput");
+            const dropdown = document.getElementById("publicTeacherSuggestions");
+            selectedTeacherExact = "";
+            if (dropdown) {
+                dropdown.classList.add("hidden");
+                dropdown.innerHTML = "";
+            }
             if (input) {
                 input.value = "";
-                handlePublicSearch();
+                renderPublicResultsTable();
                 input.focus();
             }
         }
+
+        document.addEventListener("click", (e) => {
+            const wrapper = document.getElementById("publicSearchWrapper");
+            const dropdown = document.getElementById("publicTeacherSuggestions");
+            if (wrapper && dropdown && !wrapper.contains(e.target)) {
+                dropdown.classList.add("hidden");
+            }
+        });
 
         // Admin Add Item
         async function handleAddInventoryItem(e) {
@@ -1013,13 +1141,11 @@
             const btn = document.getElementById("saveInventoryBtn");
             const originalHtml = btn.innerHTML;
             btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Saving...`;
-
-            const previousRecords = inventoryRecords.slice();
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Saving to Drive...`;
 
             try {
                 const newItem = {
-                    id: `inv_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                    id: inventoryNumber,
                     accountable,
                     itemName,
                     description,
@@ -1033,19 +1159,21 @@
                     dateIssued
                 };
 
-                inventoryRecords = [newItem, ...inventoryRecords];
-                await syncExcelToGoogleDrive(inventoryRecords);
+                const nextRecords = [newItem, ...inventoryRecords];
+                await saveInventoryToGoogleDrive(nextRecords);
 
+                inventoryRecords = nextRecords;
                 document.getElementById("addInventoryForm").reset();
                 setDefaultIssueDate();
                 populateAutoSuggestions();
                 updateAdminStats();
-                renderCategoryPieChart();
+                renderAllCharts();
                 renderAdminInventoryTable();
-                showToast("Saved to kis_inventory.xlsx in Google Drive!", "success");
+                showToast("Saved directly to kis_inventory.xlsx in Google Drive!", "success");
             } catch (err) {
                 console.error(err);
-                inventoryRecords = previousRecords;
+                const statusLabel = document.getElementById("driveSyncStatusLabel");
+                if (statusLabel) statusLabel.textContent = "Save failed";
                 showToast("Failed to save to Google Drive: " + err.message, "error");
             } finally {
                 btn.disabled = false;
@@ -1112,31 +1240,30 @@
 
             const btn = document.getElementById("updateInventoryBtn");
             btn.disabled = true;
-            btn.textContent = "Updating...";
-
-            const previousRecords = inventoryRecords.slice();
+            btn.textContent = "Updating Drive...";
 
             try {
                 const updatedFields = {
+                    id: inventoryNumber,
                     accountable, itemName, description, category, brand, model,
                     serial, inventoryNumber, unit, quantity, dateIssued
                 };
 
-                inventoryRecords = inventoryRecords.map(rec =>
-                    rec.id === id ? { ...rec, ...updatedFields } : rec
+                const nextRecords = inventoryRecords.map(rec =>
+                    rec.id === id ? updatedFields : rec
                 );
 
-                await syncExcelToGoogleDrive(inventoryRecords);
+                await saveInventoryToGoogleDrive(nextRecords);
 
+                inventoryRecords = nextRecords;
                 closeEditInventoryModal();
                 populateAutoSuggestions();
                 updateAdminStats();
-                renderCategoryPieChart();
+                renderAllCharts();
                 renderAdminInventoryTable();
                 showToast("Updated kis_inventory.xlsx in Google Drive!", "success");
             } catch (err) {
                 console.error(err);
-                inventoryRecords = previousRecords;
                 showToast("Update failed: " + err.message, "error");
             } finally {
                 btn.disabled = false;
@@ -1152,22 +1279,20 @@
             }
             const target = inventoryRecords.find(r => r.id === id);
             const label = target ? `${target.itemName} (${target.accountable})` : id;
-            if (!confirm(`Delete "${label}" from kis_inventory.xlsx?`)) return;
-
-            const previousRecords = inventoryRecords.slice();
+            if (!confirm(`Delete "${label}" from kis_inventory.xlsx in Google Drive?`)) return;
 
             try {
-                inventoryRecords = inventoryRecords.filter(r => r.id !== id);
-                await syncExcelToGoogleDrive(inventoryRecords);
+                const nextRecords = inventoryRecords.filter(r => r.id !== id);
+                await saveInventoryToGoogleDrive(nextRecords);
 
+                inventoryRecords = nextRecords;
                 populateAutoSuggestions();
                 updateAdminStats();
-                renderCategoryPieChart();
+                renderAllCharts();
                 renderAdminInventoryTable();
                 showToast("Deleted and updated kis_inventory.xlsx in Google Drive.", "success");
             } catch (err) {
                 console.error(err);
-                inventoryRecords = previousRecords;
                 showToast("Delete failed: " + err.message, "error");
             }
         }
