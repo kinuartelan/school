@@ -194,22 +194,6 @@
                 </div>
             </div>
 
-            <!-- Quantity & Percentage per Category Pie Chart (Admin View) -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-                    <div>
-                        <h3 class="font-bold text-slate-800 text-base">Quantity &amp; Percentage by Category</h3>
-                        <p class="text-xs text-slate-500">Distribution of total issued item quantities across categories</p>
-                    </div>
-                    <span id="categoryChartTotalBadge" class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">
-                        0 total qty
-                    </span>
-                </div>
-                <div id="categoryPieChartContainer" class="min-h-[220px] flex items-center justify-center">
-                    <p class="text-xs text-slate-400">No inventory data yet.</p>
-                </div>
-            </div>
-
             <!-- Add New Issued Item Form -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -484,7 +468,7 @@
 
     <script>
         const INVENTORY_CONFIG = {
-            appsScriptUrl: "https://script.google.com/macros/s/AKfycbzQTo_HuTC9thePWNXd1tdm0pIeQKKJYtr6IchVmPNaGlF4YbIFmZbQpDrDyx0byw3T/exec",
+            appsScriptUrl: "https://script.google.com/macros/s/AKfycbzQTo_HuTC9thePWNXd1tdm0pIeQKKJYtr6lchVmPNaGIF4YbIFmZbQpDrDyx0byw3T/exec",
             excelFileName: "kis_inventory.xlsx",
             adminPassword: "goldilocks",
             sessionKey: "kis_inventory_admin_unlocked_v1"
@@ -749,7 +733,6 @@
 
         function renderAllCharts() {
             renderPieChartInto("publicCategoryPieChartContainer", "publicCategoryChartTotalBadge");
-            renderPieChartInto("categoryPieChartContainer", "categoryChartTotalBadge");
         }
 
         async function loadInventoryRecords(showNotice = false) {
@@ -1038,24 +1021,21 @@
             const badge = document.getElementById("publicMatchCountBadge");
             if (!input || !wrapper || !tbody) return;
 
-            const rawQuery = input.value.trim();
-            if (!rawQuery) {
+            const chosenAccountable = String(selectedTeacherExact || "").trim();
+            if (!chosenAccountable) {
                 wrapper.classList.add("hidden");
                 tbody.innerHTML = "";
                 return;
             }
 
             wrapper.classList.remove("hidden");
-            const queryLower = rawQuery.toLowerCase();
 
-            const matches = selectedTeacherExact
-                ? inventoryRecords.filter(rec => String(rec.accountable || "").trim().toLowerCase() === selectedTeacherExact.toLowerCase())
-                : inventoryRecords.filter(rec => String(rec.accountable || "").toLowerCase().includes(queryLower));
+            const matches = inventoryRecords.filter(
+                rec => String(rec.accountable || "").trim().toLowerCase() === chosenAccountable.toLowerCase()
+            );
 
             badge.textContent = `${matches.length} ${matches.length === 1 ? "item" : "items"}`;
-            status.textContent = selectedTeacherExact
-                ? `Showing items issued to ${selectedTeacherExact}`
-                : `Showing issued items matching "${rawQuery}"`;
+            status.textContent = `Showing items issued to ${chosenAccountable}`;
 
             if (!matches.length) {
                 tbody.innerHTML = `
