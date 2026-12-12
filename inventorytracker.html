@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Inventory Tracker - Kinuartelan Integrated School</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col antialiased">
+
+    <!-- Top Header -->
+    <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center space-x-3 min-w-0">
+                <img src="https://i.postimg.cc/RCGdjB8L/school-logo-png.png" alt="School Logo" class="w-10 h-10 object-contain rounded-lg bg-white p-1 shrink-0">
+                <div class="min-w-0">
+                    <h1 class="font-bold text-sm sm:text-base leading-tight truncate">Kinuartelan Integrated School</h1>
+                    <p class="text-[11px] text-slate-400 truncate">Property &amp; Equipment Inventory Tracker</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <span id="adminSessionPill" class="hidden items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                    <i class="fa-solid fa-user-shield"></i> Admin Active
+                </span>
+                <button type="button" id="adminLockoutBtn" onclick="logoutAdminView()" class="hidden px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-300 hover:text-rose-200 text-xs font-semibold border border-slate-700 transition">
+                    <i class="fa-solid fa-lock mr-1"></i> Lock Admin
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- PUBLIC / TEACHER VIEW (Default when visiting inventorytracker.html) -->
+        <section id="publicLookupSection" class="space-y-6">
+            <div class="bg-gradient-to-r from-slate-900 via-sky-950 to-slate-900 rounded-2xl text-white p-6 sm:p-8 shadow-xl relative overflow-hidden">
+                <div class="absolute right-0 top-0 bottom-0 opacity-10 flex items-center justify-center pr-10 pointer-events-none">
+                    <i class="fa-solid fa-boxes-stacked text-8xl"></i>
+                </div>
+                <div class="relative z-10 max-w-2xl space-y-2">
+                    <span class="px-2.5 py-1 bg-sky-500/20 text-sky-300 border border-sky-500/30 rounded-full text-xs font-semibold uppercase tracking-wide">
+                        Teacher &amp; Staff Accountability Lookup
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-bold">Check Your Issued School Items</h2>
+                    <p class="text-xs sm:text-sm text-slate-300">
+                        Enter your full name or last name below to view all school equipment, supplies, and property issued under your accountability.
+                    </p>
+                </div>
+
+                <!-- Teacher Name Search Box -->
+                <div class="relative z-10 mt-6 flex flex-col sm:flex-row gap-3 max-w-2xl">
+                    <div class="relative flex-1">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </span>
+                        <input type="text" id="publicTeacherSearchInput" oninput="handlePublicSearch()"
+                               placeholder="Type your name (e.g., Maria Santos)..."
+                               class="w-full pl-10 pr-4 py-3 rounded-xl bg-white text-slate-900 placeholder-slate-400 text-sm font-medium shadow-md outline-none focus:ring-2 focus:ring-sky-400">
+                    </div>
+                    <button type="button" onclick="clearPublicSearch()" class="px-4 py-3 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold border border-white/15 transition">
+                        Clear Search
+                    </button>
+                </div>
+            </div>
+
+            <!-- Public Search Results Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-base">Issued Items List</h3>
+                        <p id="publicSearchStatus" class="text-xs text-slate-500">Enter your name above to display your issued items.</p>
+                    </div>
+                    <span id="publicMatchCountBadge" class="hidden px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">
+                        0 items
+                    </span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 font-semibold text-xs uppercase border-b border-slate-200">
+                                <th class="p-4">Accountable</th>
+                                <th class="p-4">Item Name</th>
+                                <th class="p-4">Inventory Number</th>
+                                <th class="p-4">Unit</th>
+                                <th class="p-4">Quantity</th>
+                                <th class="p-4">Date Issued</th>
+                            </tr>
+                        </thead>
+                        <tbody id="publicResultsTableBody" class="divide-y divide-slate-100">
+                            <tr>
+                                <td colspan="6" class="p-10 text-center text-slate-400 text-sm">
+                                    <i class="fa-solid fa-user-tag text-2xl mb-2 block text-slate-300"></i>
+                                    Type your name in the search box above to view your issued inventory items.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADMIN DASHBOARD VIEW (Unlocked via Ctrl+L) -->
+        <section id="adminInventorySection" class="hidden space-y-6">
+
+            <!-- Admin Banner -->
+            <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <span class="px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-[11px] font-bold uppercase">
+                        Google Drive Sync: kis_inventory.xlsx
+                    </span>
+                    <h2 class="text-xl sm:text-2xl font-bold mt-2">Admin Inventory Management</h2>
+                    <p class="text-xs text-slate-300 mt-0.5">Add, search, update, and delete teacher-issued inventory records.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="loadInventoryRecords(true)" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold transition">
+                        <i class="fa-solid fa-rotate mr-1"></i> Refresh
+                    </button>
+                    <button type="button" onclick="downloadLocalXlsxBackup()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition">
+                        <i class="fa-solid fa-file-excel mr-1"></i> Download kis_inventory.xlsx
+                    </button>
+                    <button type="button" onclick="switchToPublicView()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold border border-slate-700 transition">
+                        <i class="fa-solid fa-eye mr-1"></i> Public Lookup View
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPI Stats -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-sky-100 text-sky-600 rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-semibold uppercase">Total Records</p>
+                        <h3 id="statTotalRecords" class="text-2xl font-bold text-slate-800">0</h3>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-cubes"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-semibold uppercase">Total Quantity Issued</p>
+                        <h3 id="statTotalQuantity" class="text-2xl font-bold text-emerald-600">0</h3>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-semibold uppercase">Accountable Personnel</p>
+                        <h3 id="statUniqueTeachers" class="text-2xl font-bold text-purple-600">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add New Issued Item Form -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 class="font-bold text-slate-800 text-base flex items-center">
+                        <i class="fa-solid fa-plus-circle mr-2 text-sky-600"></i> Issue New Inventory Item
+                    </h3>
+                    <span id="driveSyncStatusLabel" class="text-xs text-slate-500">Ready</span>
+                </div>
+
+                <form id="addInventoryForm" onsubmit="handleAddInventoryItem(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div>
+                        <label for="inputAccountable" class="block text-xs font-bold uppercase text-slate-600 mb-1">Accountable <span class="text-rose-600">*</span></label>
+                        <input type="text" id="inputAccountable" required placeholder="e.g., Maria Santos"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label for="inputItemName" class="block text-xs font-bold uppercase text-slate-600 mb-1">Item Name <span class="text-rose-600">*</span></label>
+                        <input type="text" id="inputItemName" required placeholder="e.g., Epson Projector EB-X51"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label for="inputInventoryNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">Inventory Number <span class="text-rose-600">*</span></label>
+                        <input type="text" id="inputInventoryNumber" required placeholder="e.g., KIS-INV-2026-001"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label for="inputUnit" class="block text-xs font-bold uppercase text-slate-600 mb-1">Unit <span class="text-rose-600">*</span></label>
+                        <input type="text" id="inputUnit" required placeholder="e.g., unit / set / pc / box"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label for="inputQuantity" class="block text-xs font-bold uppercase text-slate-600 mb-1">Quantity <span class="text-rose-600">*</span></label>
+                        <input type="number" id="inputQuantity" required min="1" step="1" value="1"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label for="inputDateIssued" class="block text-xs font-bold uppercase text-slate-600 mb-1">Date Issued <span class="text-rose-600">*</span></label>
+                        <input type="date" id="inputDateIssued" required
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+
+                    <div class="sm:col-span-2 lg:col-span-3 flex justify-end gap-2 pt-2">
+                        <button type="reset" onclick="setDefaultIssueDate()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                            Clear
+                        </button>
+                        <button type="submit" id="saveInventoryBtn" class="px-6 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-sky-500/25 transition">
+                            <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Admin Inventory Records Table + Search -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-base">Inventory Records (kis_inventory.xlsx)</h3>
+                        <p class="text-xs text-slate-500">Search by accountable teacher, item name, inventory number, or date</p>
+                    </div>
+                    <div class="flex items-center gap-2 w-full sm:w-auto">
+                        <div class="relative flex-1 sm:w-72">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                                <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                            </span>
+                            <input type="text" id="adminSearchInput" oninput="renderAdminInventoryTable()"
+                                   placeholder="Search records..."
+                                   class="w-full pl-8 pr-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-sky-500 outline-none">
+                        </div>
+                        <button type="button" onclick="clearAdminSearch()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 font-semibold text-xs uppercase border-b border-slate-200">
+                                <th class="p-4">Accountable</th>
+                                <th class="p-4">Item Name</th>
+                                <th class="p-4">Inventory Number</th>
+                                <th class="p-4">Unit</th>
+                                <th class="p-4">Quantity</th>
+                                <th class="p-4">Date Issued</th>
+                                <th class="p-4 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminInventoryTableBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Ctrl + L Admin Login Modal -->
+    <div id="adminLoginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 relative">
+            <button type="button" onclick="closeAdminLoginModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-11 h-11 rounded-xl bg-slate-900 text-amber-300 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-key"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-900 text-lg">Admin Login</h3>
+                    <p class="text-xs text-slate-500">Enter administrator password to manage inventory</p>
+                </div>
+            </div>
+
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label for="adminPasswordInput" class="block text-xs font-bold uppercase text-slate-600 mb-1">Password</label>
+                    <input type="password" id="adminPasswordInput" required autocomplete="off" placeholder="Enter admin password"
+                           class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shadow">
+                        Unlock Admin
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Inventory Item Modal -->
+    <div id="editInventoryModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 relative">
+            <button type="button" onclick="closeEditInventoryModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <h3 class="font-bold text-slate-900 text-lg mb-4">Edit Inventory Record</h3>
+
+            <form onsubmit="handleUpdateInventoryItem(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input type="hidden" id="editItemId">
+
+                <div>
+                    <label for="editAccountable" class="block text-xs font-bold uppercase text-slate-600 mb-1">Accountable <span class="text-rose-600">*</span></label>
+                    <input type="text" id="editAccountable" required
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+
+                <div>
+                    <label for="editItemName" class="block text-xs font-bold uppercase text-slate-600 mb-1">Item Name <span class="text-rose-600">*</span></label>
+                    <input type="text" id="editItemName" required
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+
+                <div>
+                    <label for="editInventoryNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">Inventory Number <span class="text-rose-600">*</span></label>
+                    <input type="text" id="editInventoryNumber" required
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+
+                <div>
+                    <label for="editUnit" class="block text-xs font-bold uppercase text-slate-600 mb-1">Unit <span class="text-rose-600">*</span></label>
+                    <input type="text" id="editUnit" required
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+
+                <div>
+                    <label for="editQuantity" class="block text-xs font-bold uppercase text-slate-600 mb-1">Quantity <span class="text-rose-600">*</span></label>
+                    <input type="number" id="editQuantity" required min="1" step="1"
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+
+                <div>
+                    <label for="editDateIssued" class="block text-xs font-bold uppercase text-slate-600 mb-1">Date Issued <span class="text-rose-600">*</span></label>
+                    <input type="date" id="editDateIssued" required
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+
+                <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeEditInventoryModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
+                        Cancel
+                    </button>
+                    <button type="submit" id="updateInventoryBtn" class="px-5 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow">
+                        Update Record
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+    <script>
+        const INVENTORY_CONFIG = {
+            firebase: {
+                apiKey: "AIzaSyDWXRGUViHaIBXwcLRK10HyVeJLFbO5YfQ",
+                authDomain: "school-lesson-plan-porta-c8ff2.firebaseapp.com",
+                projectId: "school-lesson-plan-porta-c8ff2",
+                storageBucket: "school-lesson-plan-porta-c8ff2.firebasestorage.app",
+                messagingSenderId: "15751107458",
+                appId: "1:15751107458:web:73f6a5a40777947d7d759b"
+            },
+            driveUploadUrl: "https://script.google.com/macros/s/AKfycbzduaCDsrps5UKLji_kR-47OAXMwkSSEZamcTDzWoNmJBZiMeMYA00kpxwwBfB2HSR0/exec",
+            excelFileName: "kis_inventory.xlsx",
+            adminPassword: "goldilocks",
+            sessionKey: "kis_inventory_admin_unlocked_v1",
+            localCacheKey: "kis_inventory_records_cache_v1"
+        };
+
+        let invApp = null;
+        let invDb = null;
+        try {
+            invApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(INVENTORY_CONFIG.firebase);
+            invDb = firebase.firestore(invApp);
+        } catch (err) {
+            console.warn("Firebase init warning:", err);
+        }
+
+        let inventoryRecords = [];
+        let isAdminUnlocked = false;
+
+        function escapeHtml(val) {
+            return String(val ?? "").replace(/[&<>"']/g, ch => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            }[ch]));
+        }
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toastContainer");
+            if (!container) return;
+            const toast = document.createElement("div");
+            const styles = {
+                success: "bg-emerald-800 text-white border-emerald-700",
+                error: "bg-rose-800 text-white border-rose-700",
+                info: "bg-slate-800 text-white border-slate-700"
+            };
+            const icons = {
+                success: "fa-circle-check text-emerald-400",
+                error: "fa-circle-exclamation text-rose-400",
+                info: "fa-circle-info text-sky-400"
+            };
+            toast.className = `px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold flex items-center gap-2 ${styles[type] || styles.info} transition duration-200 pointer-events-auto`;
+            const icon = document.createElement("i");
+            icon.className = `fa-solid ${icons[type] || icons.info} text-sm`;
+            const span = document.createElement("span");
+            span.textContent = message;
+            toast.append(icon, span);
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add("opacity-0");
+                setTimeout(() => toast.remove(), 250);
+            }, 3500);
+        }
+
+        function getTodayIsoDate() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+        }
+
+        function setDefaultIssueDate() {
+            const dateInput = document.getElementById("inputDateIssued");
+            if (dateInput) dateInput.value = getTodayIsoDate();
+        }
+
+        function loadLocalInventoryCache() {
+            try {
+                const raw = localStorage.getItem(INVENTORY_CONFIG.localCacheKey);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveLocalInventoryCache(list) {
+            try {
+                localStorage.setItem(INVENTORY_CONFIG.localCacheKey, JSON.stringify(list));
+            } catch (e) {}
+        }
+
+        async function loadInventoryRecords(showNotice = false) {
+            const localList = loadLocalInventoryCache();
+            const merged = new Map();
+            localList.forEach(item => {
+                if (item && item.id) merged.set(item.id, item);
+            });
+
+            if (invDb) {
+                try {
+                    const snap = await invDb.collection("kis_inventory").get();
+                    snap.forEach(doc => {
+                        const data = doc.data() || {};
+                        const id = data.id || doc.id;
+                        merged.set(id, { id, ...data });
+                    });
+                } catch (err) {
+                    console.warn("Firestore read warning:", err);
+                }
+            }
+
+            inventoryRecords = Array.from(merged.values()).sort((a, b) =>
+                String(b.dateIssued || b.updatedAt || "").localeCompare(String(a.dateIssued || a.updatedAt || ""))
+            );
+            saveLocalInventoryCache(inventoryRecords);
+
+            updateAdminStats();
+            renderAdminInventoryTable();
+            handlePublicSearch();
+
+            if (showNotice) {
+                showToast(`Loaded ${inventoryRecords.length} inventory record(s).`, "info");
+            }
+        }
+
+        function buildInventoryWorkbookBase64(records) {
+            const rows = records.map(rec => ({
+                "Accountable": rec.accountable || "",
+                "Item Name": rec.itemName || "",
+                "Inventory Number": rec.inventoryNumber || "",
+                "Unit": rec.unit || "",
+                "Quantity": Number(rec.quantity) || 0,
+                "Date Issued": rec.dateIssued || ""
+            }));
+
+            const worksheet = XLSX.utils.json_to_sheet(rows.length ? rows : [{
+                "Accountable": "",
+                "Item Name": "",
+                "Inventory Number": "",
+                "Unit": "",
+                "Quantity": "",
+                "Date Issued": ""
+            }]);
+
+            worksheet["!cols"] = [
+                { wch: 28 },
+                { wch: 34 },
+                { wch: 22 },
+                { wch: 12 },
+                { wch: 12 },
+                { wch: 16 }
+            ];
+
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Inventory");
+            return XLSX.write(workbook, { bookType: "xlsx", type: "base64" });
+        }
+
+        async function syncExcelToGoogleDrive(records) {
+            const statusLabel = document.getElementById("driveSyncStatusLabel");
+            if (statusLabel) statusLabel.textContent = "Syncing kis_inventory.xlsx to Google Drive...";
+
+            const base64Data = buildInventoryWorkbookBase64(records);
+
+            const response = await fetch(INVENTORY_CONFIG.driveUploadUrl, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({
+                    fileName: INVENTORY_CONFIG.excelFileName,
+                    fileData: base64Data,
+                    mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    submissionType: "inventoryTracker",
+                    overwriteByName: true,
+                    totalRecords: records.length
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`Drive upload failed (${response.status})`);
+            }
+
+            const result = await response.json();
+            if (!result || result.success === false) {
+                throw new Error((result && result.error) || "Google Drive did not confirm kis_inventory.xlsx save.");
+            }
+
+            if (statusLabel) {
+                statusLabel.textContent = `Synced to Drive at ${new Date().toLocaleTimeString()}`;
+            }
+            return result;
+        }
+
+        function downloadLocalXlsxBackup() {
+            const rows = inventoryRecords.map(rec => ({
+                "Accountable": rec.accountable || "",
+                "Item Name": rec.itemName || "",
+                "Inventory Number": rec.inventoryNumber || "",
+                "Unit": rec.unit || "",
+                "Quantity": Number(rec.quantity) || 0,
+                "Date Issued": rec.dateIssued || ""
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Inventory");
+            XLSX.writeFile(wb, INVENTORY_CONFIG.excelFileName);
+            showToast("Downloaded kis_inventory.xlsx", "success");
+        }
+
+        // Ctrl + L Shortcut for Admin Login
+        document.addEventListener("keydown", (event) => {
+            if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && String(event.key).toLowerCase() === "l") {
+                event.preventDefault();
+                if (isAdminUnlocked) {
+                    switchToAdminView();
+                } else {
+                    openAdminLoginModal();
+                }
+            }
+        });
+
+        function openAdminLoginModal() {
+            document.getElementById("adminPasswordInput").value = "";
+            document.getElementById("adminLoginModal").classList.remove("hidden");
+            setTimeout(() => document.getElementById("adminPasswordInput").focus(), 50);
+        }
+
+        function closeAdminLoginModal() {
+            document.getElementById("adminLoginModal").classList.add("hidden");
+        }
+
+        async function handleAdminLogin(e) {
+            e.preventDefault();
+            const pw = document.getElementById("adminPasswordInput").value || "";
+            if (pw === INVENTORY_CONFIG.adminPassword) {
+                isAdminUnlocked = true;
+                try {
+                    sessionStorage.setItem(INVENTORY_CONFIG.sessionKey, "1");
+                } catch (err) {}
+                closeAdminLoginModal();
+                updateAdminHeaderUI();
+                await switchToAdminView();
+                showToast("Admin mode unlocked.", "success");
+            } else {
+                showToast("Incorrect password.", "error");
+            }
+        }
+
+        function logoutAdminView() {
+            isAdminUnlocked = false;
+            try {
+                sessionStorage.removeItem(INVENTORY_CONFIG.sessionKey);
+            } catch (err) {}
+            updateAdminHeaderUI();
+            switchToPublicView();
+            showToast("Admin session locked.", "info");
+        }
+
+        function updateAdminHeaderUI() {
+            const pill = document.getElementById("adminSessionPill");
+            const lockBtn = document.getElementById("adminLockoutBtn");
+            if (isAdminUnlocked) {
+                pill.classList.remove("hidden");
+                pill.classList.add("inline-flex");
+                lockBtn.classList.remove("hidden");
+            } else {
+                pill.classList.add("hidden");
+                pill.classList.remove("inline-flex");
+                lockBtn.classList.add("hidden");
+            }
+        }
+
+        async function switchToAdminView() {
+            if (!isAdminUnlocked) {
+                openAdminLoginModal();
+                return;
+            }
+            document.getElementById("publicLookupSection").classList.add("hidden");
+            document.getElementById("adminInventorySection").classList.remove("hidden");
+            await loadInventoryRecords(false);
+        }
+
+        function switchToPublicView() {
+            document.getElementById("adminInventorySection").classList.add("hidden");
+            document.getElementById("publicLookupSection").classList.remove("hidden");
+            handlePublicSearch();
+        }
+
+        // Public / Teacher Name Search
+        function handlePublicSearch() {
+            const input = document.getElementById("publicTeacherSearchInput");
+            const tbody = document.getElementById("publicResultsTableBody");
+            const status = document.getElementById("publicSearchStatus");
+            const badge = document.getElementById("publicMatchCountBadge");
+            if (!input || !tbody) return;
+
+            const query = input.value.trim().toLowerCase();
+            if (!query) {
+                status.textContent = "Enter your name above to display your issued items.";
+                badge.classList.add("hidden");
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="p-10 text-center text-slate-400 text-sm">
+                            <i class="fa-solid fa-user-tag text-2xl mb-2 block text-slate-300"></i>
+                            Type your name in the search box above to view your issued inventory items.
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            const matches = inventoryRecords.filter(rec =>
+                String(rec.accountable || "").toLowerCase().includes(query)
+            );
+
+            badge.classList.remove("hidden");
+            badge.textContent = `${matches.length} ${matches.length === 1 ? "item" : "items"}`;
+            status.textContent = `Showing issued items matching "${input.value.trim()}"`;
+
+            if (!matches.length) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="p-8 text-center text-slate-400 text-sm">
+                            No issued items found for "<strong>${escapeHtml(input.value.trim())}</strong>".
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = matches.map(rec => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="p-4 font-semibold text-slate-800">${escapeHtml(rec.accountable)}</td>
+                    <td class="p-4 text-slate-700 font-medium">${escapeHtml(rec.itemName)}</td>
+                    <td class="p-4 font-mono text-xs text-slate-600">${escapeHtml(rec.inventoryNumber)}</td>
+                    <td class="p-4 text-slate-600">${escapeHtml(rec.unit)}</td>
+                    <td class="p-4 font-bold text-sky-700">${escapeHtml(rec.quantity)}</td>
+                    <td class="p-4 text-slate-600 text-xs">${escapeHtml(rec.dateIssued)}</td>
+                </tr>
+            `).join("");
+        }
+
+        function clearPublicSearch() {
+            const input = document.getElementById("publicTeacherSearchInput");
+            if (input) {
+                input.value = "";
+                handlePublicSearch();
+                input.focus();
+            }
+        }
+
+        // Admin Add Item
+        async function handleAddInventoryItem(e) {
+            e.preventDefault();
+            if (!isAdminUnlocked) {
+                openAdminLoginModal();
+                return;
+            }
+
+            const accountable = document.getElementById("inputAccountable").value.trim();
+            const itemName = document.getElementById("inputItemName").value.trim();
+            const inventoryNumber = document.getElementById("inputInventoryNumber").value.trim();
+            const unit = document.getElementById("inputUnit").value.trim();
+            const quantity = parseInt(document.getElementById("inputQuantity").value, 10) || 1;
+            const dateIssued = document.getElementById("inputDateIssued").value || getTodayIsoDate();
+
+            if (!accountable || !itemName || !inventoryNumber || !unit) {
+                showToast("Please complete all required fields.", "error");
+                return;
+            }
+
+            const btn = document.getElementById("saveInventoryBtn");
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Saving...`;
+
+            try {
+                const nowIso = new Date().toISOString();
+                const newItem = {
+                    id: `inv_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                    accountable,
+                    itemName,
+                    inventoryNumber,
+                    unit,
+                    quantity,
+                    dateIssued,
+                    createdAt: nowIso,
+                    updatedAt: nowIso
+                };
+
+                inventoryRecords = [newItem, ...inventoryRecords];
+                saveLocalInventoryCache(inventoryRecords);
+
+                if (invDb) {
+                    await invDb.collection("kis_inventory").doc(newItem.id).set(newItem);
+                }
+
+                try {
+                    await syncExcelToGoogleDrive(inventoryRecords);
+                    showToast("Saved & updated kis_inventory.xlsx in Google Drive!", "success");
+                } catch (driveErr) {
+                    console.warn("Drive sync note:", driveErr);
+                    const statusLabel = document.getElementById("driveSyncStatusLabel");
+                    if (statusLabel) statusLabel.textContent = "Saved locally; Drive sync pending";
+                    showToast("Record saved! (Drive sync warning: " + driveErr.message + ")", "info");
+                }
+
+                document.getElementById("addInventoryForm").reset();
+                setDefaultIssueDate();
+                updateAdminStats();
+                renderAdminInventoryTable();
+            } catch (err) {
+                console.error(err);
+                showToast("Failed to save item: " + err.message, "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        }
+
+        // Admin Edit Item
+        function openEditInventoryModal(id) {
+            if (!isAdminUnlocked) {
+                openAdminLoginModal();
+                return;
+            }
+            const item = inventoryRecords.find(r => r.id === id);
+            if (!item) return;
+
+            document.getElementById("editItemId").value = item.id;
+            document.getElementById("editAccountable").value = item.accountable || "";
+            document.getElementById("editItemName").value = item.itemName || "";
+            document.getElementById("editInventoryNumber").value = item.inventoryNumber || "";
+            document.getElementById("editUnit").value = item.unit || "";
+            document.getElementById("editQuantity").value = item.quantity || 1;
+            document.getElementById("editDateIssued").value = item.dateIssued || getTodayIsoDate();
+
+            document.getElementById("editInventoryModal").classList.remove("hidden");
+        }
+
+        function closeEditInventoryModal() {
+            document.getElementById("editInventoryModal").classList.add("hidden");
+        }
+
+        async function handleUpdateInventoryItem(e) {
+            e.preventDefault();
+            if (!isAdminUnlocked) return;
+
+            const id = document.getElementById("editItemId").value;
+            const accountable = document.getElementById("editAccountable").value.trim();
+            const itemName = document.getElementById("editItemName").value.trim();
+            const inventoryNumber = document.getElementById("editInventoryNumber").value.trim();
+            const unit = document.getElementById("editUnit").value.trim();
+            const quantity = parseInt(document.getElementById("editQuantity").value, 10) || 1;
+            const dateIssued = document.getElementById("editDateIssued").value || getTodayIsoDate();
+
+            const btn = document.getElementById("updateInventoryBtn");
+            btn.disabled = true;
+            btn.textContent = "Updating...";
+
+            try {
+                const updatedAt = new Date().toISOString();
+                inventoryRecords = inventoryRecords.map(rec =>
+                    rec.id === id
+                        ? { ...rec, accountable, itemName, inventoryNumber, unit, quantity, dateIssued, updatedAt }
+                        : rec
+                );
+                saveLocalInventoryCache(inventoryRecords);
+
+                if (invDb) {
+                    await invDb.collection("kis_inventory").doc(id).set({
+                        id, accountable, itemName, inventoryNumber, unit, quantity, dateIssued, updatedAt
+                    }, { merge: true });
+                }
+
+                try {
+                    await syncExcelToGoogleDrive(inventoryRecords);
+                    showToast("Updated & synced kis_inventory.xlsx to Google Drive!", "success");
+                } catch (driveErr) {
+                    console.warn("Drive sync note:", driveErr);
+                    showToast("Record updated! (Drive sync warning: " + driveErr.message + ")", "info");
+                }
+
+                closeEditInventoryModal();
+                updateAdminStats();
+                renderAdminInventoryTable();
+            } catch (err) {
+                console.error(err);
+                showToast("Update failed: " + err.message, "error");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Update Record";
+            }
+        }
+
+        // Admin Delete Item
+        async function deleteInventoryItem(id) {
+            if (!isAdminUnlocked) {
+                openAdminLoginModal();
+                return;
+            }
+            const target = inventoryRecords.find(r => r.id === id);
+            const label = target ? `${target.itemName} (${target.accountable})` : id;
+            if (!confirm(`Delete "${label}" from kis_inventory.xlsx?`)) return;
+
+            try {
+                inventoryRecords = inventoryRecords.filter(r => r.id !== id);
+                saveLocalInventoryCache(inventoryRecords);
+
+                if (invDb) {
+                    await invDb.collection("kis_inventory").doc(id).delete();
+                }
+
+                try {
+                    await syncExcelToGoogleDrive(inventoryRecords);
+                    showToast("Deleted & updated kis_inventory.xlsx in Google Drive.", "success");
+                } catch (driveErr) {
+                    console.warn("Drive sync note:", driveErr);
+                    showToast("Deleted locally. (Drive sync warning: " + driveErr.message + ")", "info");
+                }
+
+                updateAdminStats();
+                renderAdminInventoryTable();
+            } catch (err) {
+                console.error(err);
+                showToast("Delete failed: " + err.message, "error");
+            }
+        }
+
+        function updateAdminStats() {
+            const totalRecords = inventoryRecords.length;
+            const totalQuantity = inventoryRecords.reduce((sum, r) => sum + (Number(r.quantity) || 0), 0);
+            const uniqueTeachers = new Set(
+                inventoryRecords.map(r => String(r.accountable || "").trim().toLowerCase()).filter(Boolean)
+            ).size;
+
+            document.getElementById("statTotalRecords").textContent = totalRecords;
+            document.getElementById("statTotalQuantity").textContent = totalQuantity;
+            document.getElementById("statUniqueTeachers").textContent = uniqueTeachers;
+        }
+
+        function renderAdminInventoryTable() {
+            const tbody = document.getElementById("adminInventoryTableBody");
+            if (!tbody) return;
+
+            const q = (document.getElementById("adminSearchInput").value || "").trim().toLowerCase();
+            const filtered = q
+                ? inventoryRecords.filter(rec =>
+                    [rec.accountable, rec.itemName, rec.inventoryNumber, rec.unit, rec.dateIssued]
+                        .join(" ")
+                        .toLowerCase()
+                        .includes(q)
+                )
+                : inventoryRecords;
+
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400 text-sm">No inventory records found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(rec => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="p-4 font-semibold text-slate-800">${escapeHtml(rec.accountable)}</td>
+                    <td class="p-4 text-slate-700">${escapeHtml(rec.itemName)}</td>
+                    <td class="p-4 font-mono text-xs text-slate-600">${escapeHtml(rec.inventoryNumber)}</td>
+                    <td class="p-4 text-slate-600">${escapeHtml(rec.unit)}</td>
+                    <td class="p-4 font-bold text-sky-700">${escapeHtml(rec.quantity)}</td>
+                    <td class="p-4 text-xs text-slate-600">${escapeHtml(rec.dateIssued)}</td>
+                    <td class="p-4 text-right whitespace-nowrap space-x-1.5">
+                        <button type="button" onclick="openEditInventoryModal('${escapeHtml(rec.id)}')"
+                                class="px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg text-xs font-semibold transition">
+                            <i class="fa-solid fa-pen-to-square mr-1"></i> Edit
+                        </button>
+                        <button type="button" onclick="deleteInventoryItem('${escapeHtml(rec.id)}')"
+                                class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-xs font-semibold transition">
+                            <i class="fa-solid fa-trash-can mr-1"></i> Delete
+                        </button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function clearAdminSearch() {
+            document.getElementById("adminSearchInput").value = "";
+            renderAdminInventoryTable();
+        }
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            setDefaultIssueDate();
+            await loadInventoryRecords(false);
+
+            try {
+                if (sessionStorage.getItem(INVENTORY_CONFIG.sessionKey) === "1") {
+                    isAdminUnlocked = true;
+                    updateAdminHeaderUI();
+                    await switchToAdminView();
+                }
+            } catch (e) {}
+        });
+    </script>
+</body>
+</html>
