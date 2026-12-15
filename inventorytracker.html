@@ -694,8 +694,9 @@
                     "Inventory No.", "Property #", "Item Number"
                 ],
                 accountable: [
-                    "Accountable", "Accountable Personnel", "Accountable Person",
-                    "Accountable Officer / End User", "Accountable Officer", "End User",
+                    "Accountable Officer/End User", "Accountable Officer / End User",
+                    "Accountable Officer", "End User", "Accountable",
+                    "Accountable Personnel", "Accountable Person",
                     "Accountable Teacher", "Personnel", "Teacher", "Issued To"
                 ],
                 itemName: ["Item Name", "Name of Item", "Particulars", "Item"],
@@ -773,6 +774,12 @@
                 if (headerIndex < 0 || highestHeaderScore < 3) continue;
 
                 const getField = (row, field) => {
+                    if (field === "accountable") {
+                        const colR = row[17];
+                        if (colR !== undefined && colR !== null && String(colR).trim() !== "") {
+                            return colR;
+                        }
+                    }
                     for (const alias of normalizedAliases[field]) {
                         const columnIndex = headerMap[alias];
                         if (columnIndex !== undefined) {
@@ -1086,7 +1093,7 @@
                 "Lot Number": rec.lotNumber || "",
                 "Delivery": rec.delivery || "",
                 "ICS Number": rec.icsNumber || "",
-                "Accountable": rec.accountable || ""
+                "Accountable Officer/End User": rec.accountable || ""
             };
         }
 
@@ -1097,16 +1104,15 @@
                 "Property Number", "Item Name", "Description", "Category", "Quantity",
                 "Unit", "Cost", "Total Cost", "Arrival Date", "Brand", "Model", "Serial",
                 "Reference/Supplier", "PO/ITR Number", "Lot Number", "Delivery", "ICS Number",
-                "Accountable"
+                "Accountable Officer/End User"
             ];
             const worksheet = XLSX.utils.json_to_sheet(rows.length ? rows : [Object.fromEntries(headers.map(h => [h, ""]))], { header: headers });
             worksheet["!cols"] = [
                 { wch: 22 }, { wch: 24 }, { wch: 32 }, { wch: 18 },
                 { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 14 }, { wch: 14 },
                 { wch: 16 }, { wch: 18 }, { wch: 20 }, { wch: 22 },
-                { wch: 22 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 24 }
+                { wch: 22 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 28 }
             ];
-            worksheet["!cols"][17] = { wch: 24, hidden: true };
             const workbook = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(workbook, worksheet, "Inventory");
             return XLSX.write(workbook, { bookType: "xlsx", type: "base64" });
@@ -1155,14 +1161,14 @@
                 "Property Number", "Item Name", "Description", "Category", "Quantity",
                 "Unit", "Cost", "Total Cost", "Arrival Date", "Brand", "Model", "Serial",
                 "Reference/Supplier", "PO/ITR Number", "Lot Number", "Delivery", "ICS Number",
-                "Accountable"
+                "Accountable Officer/End User"
             ];
             const ws = XLSX.utils.json_to_sheet(rows.length ? rows : [Object.fromEntries(headers.map(h => [h, ""]))], { header: headers });
             ws["!cols"] = [
                 { wch: 22 }, { wch: 24 }, { wch: 32 }, { wch: 18 },
                 { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 14 }, { wch: 14 },
                 { wch: 16 }, { wch: 18 }, { wch: 20 }, { wch: 22 },
-                { wch: 22 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 24, hidden: true }
+                { wch: 22 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 28 }
             ];
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "Inventory");
