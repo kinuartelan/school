@@ -103,20 +103,7 @@
                     <table class="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead>
                             <tr class="bg-slate-50 text-slate-500 font-semibold text-xs uppercase border-b border-slate-200">
-                                <th class="p-3.5">Accountable</th>
-                                <th class="p-3.5">Item Name</th>
-                                <th class="p-3.5">Description</th>
-                                <th class="p-3.5">Category</th>
-                                <th class="p-3.5">Brand</th>
-                                <th class="p-3.5">Model</th>
-                                <th class="p-3.5">Serial</th>
-                                <th class="p-3.5">Inventory No.</th>
-                                <th class="p-3.5">Unit</th>
-                                <th class="p-3.5">Qty</th>
-                                <th class="p-3.5">Amount</th>
-                                <th class="p-3.5">PO/ITR No.</th>
-                                <th class="p-3.5">Date Issued</th>
-                            </tr>
+                                <th class="p-3.5">Property Number</th><th class="p-3.5">Item Name</th><th class="p-3.5">Description</th><th class="p-3.5">Category</th><th class="p-3.5">Quantity</th><th class="p-3.5">Unit</th><th class="p-3.5">Total</th><th class="p-3.5">Arrival</th><th class="p-3.5">Brand</th><th class="p-3.5">Model</th><th class="p-3.5">Serial</th><th class="p-3.5">Reference/SEP</th><th class="p-3.5">PO/ITR Number</th><th class="p-3.5">Lot Number</th><th class="p-3.5">Delivery</th><th class="p-3.5">ICS Number</th></tr>
                         </thead>
                         <tbody id="publicResultsTableBody" class="divide-y divide-slate-100"></tbody>
                     </table>
@@ -207,7 +194,7 @@
 
                 <form id="addInventoryForm" onsubmit="handleAddInventoryItem(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <div>
-                        <label for="inputAccountable" class="block text-xs font-bold uppercase text-slate-600 mb-1">Accountable <span class="text-rose-600">*</span></label>
+                        <label for="inputAccountable" class="block text-xs font-bold uppercase text-slate-600 mb-1">Accountable Personnel <span class="text-rose-600">*</span></label>
                         <input type="text" id="inputAccountable" list="dlAccountable" required placeholder="e.g., Maria Santos"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
@@ -243,8 +230,8 @@
                     </div>
 
                     <div>
-                        <label for="inputInventoryNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">Inventory Number <span class="text-rose-600">*</span> <span class="text-slate-400 font-normal lowercase">(unique)</span></label>
-                        <input type="text" id="inputInventoryNumber" list="dlInventoryNumber" required placeholder="e.g., KIS-INV-2026-001"
+                        <label for="inputInventoryNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">Property Number <span class="text-rose-600">*</span> <span class="text-slate-400 font-normal lowercase">(unique)</span></label>
+                        <input type="text" id="inputInventoryNumber" list="dlInventoryNumber" required placeholder="e.g., KIS-PROP-2026-001"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
 
@@ -261,19 +248,43 @@
                     </div>
 
                     <div>
-                        <label for="inputAmount" class="block text-xs font-bold uppercase text-slate-600 mb-1">Amount</label>
+                        <label for="inputAmount" class="block text-xs font-bold uppercase text-slate-600 mb-1">Total</label>
                         <input type="number" id="inputAmount" min="0" step="0.01" placeholder="e.g., 15000.00"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
 
                     <div>
-                        <label for="inputPoItrNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">PO/ITR Number</label>
+                        <label for="inputPoItrNumber"                    <div>
+                        <label for="inputReferenceSep" class="block text-xs font-bold uppercase text-slate-600 mb-1">Reference/SEP</label>
+                        <input type="text" id="inputReferenceSep" placeholder="Reference/SEP"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label for="inputLotNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">Lot Number</label>
+                        <input type="text" id="inputLotNumber" placeholder="Lot Number"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label for="inputDelivery" class="block text-xs font-bold uppercase text-slate-600 mb-1">Delivery</label>
+                        <input type="text" id="inputDelivery" placeholder="Delivery details/date"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label for="inputIcsNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">ICS Number</label>
+                        <input type="text" id="inputIcsNumber" placeholder="ICS Number"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+
+ class="block text-xs font-bold uppercase text-slate-600 mb-1">PO/ITR Number</label>
                         <input type="text" id="inputPoItrNumber" list="dlPoItrNumber" placeholder="e.g., PO-2026-014 / ITR-2026-009"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
 
                     <div>
-                        <label for="inputDateIssued" class="block text-xs font-bold uppercase text-slate-600 mb-1">Date Issued <span class="text-rose-600">*</span></label>
+                        <label for="inputDateIssued" class="block text-xs font-bold uppercase text-slate-600 mb-1">Arrival <span class="text-rose-600">*</span></label>
                         <input type="date" id="inputDateIssued" required
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
@@ -326,20 +337,7 @@
                     <table class="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead>
                             <tr class="bg-slate-50 text-slate-500 font-semibold text-xs uppercase border-b border-slate-200">
-                                <th class="p-3.5">Accountable</th>
-                                <th class="p-3.5">Item Name</th>
-                                <th class="p-3.5">Description</th>
-                                <th class="p-3.5">Category</th>
-                                <th class="p-3.5">Brand</th>
-                                <th class="p-3.5">Model</th>
-                                <th class="p-3.5">Serial</th>
-                                <th class="p-3.5">Inventory No.</th>
-                                <th class="p-3.5">Unit</th>
-                                <th class="p-3.5">Qty</th>
-                                <th class="p-3.5">Amount</th>
-                                <th class="p-3.5">PO/ITR No.</th>
-                                <th class="p-3.5">Date Issued</th>
-                                <th class="p-3.5 text-right">Actions</th>
+                                <th class="p-3.5">Property Number</th><th class="p-3.5">Item Name</th><th class="p-3.5">Description</th><th class="p-3.5">Category</th><th class="p-3.5">Quantity</th><th class="p-3.5">Unit</th><th class="p-3.5">Total</th><th class="p-3.5">Arrival</th><th class="p-3.5">Brand</th><th class="p-3.5">Model</th><th class="p-3.5">Serial</th><th class="p-3.5">Reference/SEP</th><th class="p-3.5">PO/ITR Number</th><th class="p-3.5">Lot Number</th><th class="p-3.5">Delivery</th><th class="p-3.5">ICS Number</th><th class="p-3.5 text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="adminInventoryTableBody" class="divide-y divide-slate-100"></tbody>
@@ -408,7 +406,7 @@
                 <input type="hidden" id="editItemId">
 
                 <div>
-                    <label for="editAccountable" class="block text-xs font-bold uppercase text-slate-600 mb-1">Accountable <span class="text-rose-600">*</span></label>
+                    <label for="editAccountable" class="block text-xs font-bold uppercase text-slate-600 mb-1">Accountable Personnel <span class="text-rose-600">*</span></label>
                     <input type="text" id="editAccountable" list="dlAccountable" required
                            class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                 </div>
@@ -444,7 +442,7 @@
                 </div>
 
                 <div>
-                    <label for="editInventoryNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">Inventory Number <span class="text-rose-600">*</span> <span class="text-slate-400 font-normal lowercase">(unique)</span></label>
+                    <label for="editInventoryNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">Property Number <span class="text-rose-600">*</span> <span class="text-slate-400 font-normal lowercase">(unique)</span></label>
                     <input type="text" id="editInventoryNumber" list="dlInventoryNumber" required
                            class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
                 </div>
@@ -462,19 +460,43 @@
                 </div>
 
                 <div>
-                    <label for="editAmount" class="block text-xs font-bold uppercase text-slate-600 mb-1">Amount</label>
+                    <label for="editAmount" class="block text-xs font-bold uppercase text-slate-600 mb-1">Total</label>
                     <input type="number" id="editAmount" min="0" step="0.01"
                            class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                 </div>
 
                 <div>
-                    <label for="editPoItrNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">PO/ITR Number</label>
+                    <label for="editPoItrNumber"                <div>
+                    <label for="editReferenceSep" class="block text-xs font-bold uppercase text-slate-600 mb-1">Reference/SEP</label>
+                    <input type="text" id="editReferenceSep"
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+
+                <div>
+                    <label for="editLotNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">Lot Number</label>
+                    <input type="text" id="editLotNumber"
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+
+                <div>
+                    <label for="editDelivery" class="block text-xs font-bold uppercase text-slate-600 mb-1">Delivery</label>
+                    <input type="text" id="editDelivery"
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+
+                <div>
+                    <label for="editIcsNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">ICS Number</label>
+                    <input type="text" id="editIcsNumber"
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+
+ class="block text-xs font-bold uppercase text-slate-600 mb-1">PO/ITR Number</label>
                     <input type="text" id="editPoItrNumber" list="dlPoItrNumber"
                            class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
                 </div>
 
                 <div>
-                    <label for="editDateIssued" class="block text-xs font-bold uppercase text-slate-600 mb-1">Date Issued <span class="text-rose-600">*</span></label>
+                    <label for="editDateIssued" class="block text-xs font-bold uppercase text-slate-600 mb-1">Arrival <span class="text-rose-600">*</span></label>
                     <input type="date" id="editDateIssued" required
                            class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                 </div>
@@ -614,26 +636,30 @@
             const rows = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
 
             const parsed = rows.map((row, idx) => {
-                const invNo = String(row["Inventory Number"] || "").trim();
-                const rawAmount = row["Amount"];
-                const amountVal = rawAmount === "" || rawAmount === null || rawAmount === undefined
+                const propertyNumber = String(row["Property Number"] || row["Inventory Number"] || "").trim();
+                const rawTotal = row["Total"] !== undefined ? row["Total"] : row["Amount"];
+                const totalVal = rawTotal === "" || rawTotal === null || rawTotal === undefined
                     ? ""
-                    : (isNaN(Number(rawAmount)) ? String(rawAmount).trim() : Number(rawAmount));
+                    : (isNaN(Number(rawTotal)) ? String(rawTotal).trim() : Number(rawTotal));
                 return {
-                    id: invNo || `inv_row_${idx + 1}_${Date.now()}`,
-                    accountable: String(row["Accountable"] || "").trim(),
+                    id: propertyNumber || `inv_row_${idx + 1}_${Date.now()}`,
+                    accountable: String(row["Accountable"] || row["Accountable Personnel"] || "").trim(),
                     itemName: String(row["Item Name"] || "").trim(),
                     description: String(row["Description"] || "").trim(),
                     category: String(row["Category"] || "").trim(),
+                    quantity: Number(row["Quantity"] !== undefined ? row["Quantity"] : row["Qty"]) || 0,
+                    unit: String(row["Unit"] || "").trim(),
+                    amount: totalVal,
+                    dateIssued: normalizeExcelDate(row["Arrival"] || row["Date Issued"]),
                     brand: String(row["Brand"] || "").trim(),
                     model: String(row["Model"] || "").trim(),
                     serial: String(row["Serial"] || "").trim(),
-                    inventoryNumber: invNo,
-                    unit: String(row["Unit"] || "").trim(),
-                    quantity: Number(row["Quantity"]) || 0,
-                    amount: amountVal,
+                    referenceSep: String(row["Reference/SEP"] || row["Reference/Sep"] || "").trim(),
                     poItrNumber: String(row["PO/ITR Number"] || row["PO/ITR No."] || "").trim(),
-                    dateIssued: normalizeExcelDate(row["Date Issued"])
+                    lotNumber: String(row["Lot Number"] || "").trim(),
+                    delivery: String(row["Delivery"] || "").trim(),
+                    icsNumber: String(row["ICS Number"] || "").trim(),
+                    inventoryNumber: propertyNumber
                 };
             }).filter(r => r.accountable || r.itemName || r.inventoryNumber);
 
@@ -857,61 +883,47 @@
         }
 
         function mapRecordForExcel(rec) {
-            const amt = (rec.amount === "" || rec.amount === null || rec.amount === undefined)
+            const total = (rec.amount === "" || rec.amount === null || rec.amount === undefined)
                 ? ""
                 : (isNaN(Number(rec.amount)) ? rec.amount : Number(rec.amount));
             return {
-                "Accountable": rec.accountable || "",
+                "Property Number": rec.inventoryNumber || "",
                 "Item Name": rec.itemName || "",
                 "Description": rec.description || "",
                 "Category": rec.category || "",
+                "Quantity": Number(rec.quantity) || 0,
+                "Unit": rec.unit || "",
+                "Total": total,
+                "Arrival": rec.dateIssued || "",
                 "Brand": rec.brand || "",
                 "Model": rec.model || "",
                 "Serial": rec.serial || "",
-                "Inventory Number": rec.inventoryNumber || "",
-                "Unit": rec.unit || "",
-                "Quantity": Number(rec.quantity) || 0,
-                "Amount": amt,
+                "Reference/SEP": rec.referenceSep || "",
                 "PO/ITR Number": rec.poItrNumber || "",
-                "Date Issued": rec.dateIssued || ""
+                "Lot Number": rec.lotNumber || "",
+                "Delivery": rec.delivery || "",
+                "ICS Number": rec.icsNumber || "",
+                "Accountable": rec.accountable || ""
             };
         }
 
         function buildInventoryWorkbookBase64(records) {
             const sorted = sortRecordsLowestInventoryBelow(records);
             const rows = sorted.map(mapRecordForExcel);
-            const worksheet = XLSX.utils.json_to_sheet(rows.length ? rows : [{
-                "Accountable": "",
-                "Item Name": "",
-                "Description": "",
-                "Category": "",
-                "Brand": "",
-                "Model": "",
-                "Serial": "",
-                "Inventory Number": "",
-                "Unit": "",
-                "Quantity": "",
-                "Amount": "",
-                "PO/ITR Number": "",
-                "Date Issued": ""
-            }]);
-
-            worksheet["!cols"] = [
-                { wch: 24 },
-                { wch: 24 },
-                { wch: 32 },
-                { wch: 18 },
-                { wch: 16 },
-                { wch: 18 },
-                { wch: 20 },
-                { wch: 22 },
-                { wch: 10 },
-                { wch: 10 },
-                { wch: 14 },
-                { wch: 22 },
-                { wch: 14 }
+            const headers = [
+                "Property Number", "Item Name", "Description", "Category", "Quantity",
+                "Unit", "Total", "Arrival", "Brand", "Model", "Serial",
+                "Reference/SEP", "PO/ITR Number", "Lot Number", "Delivery", "ICS Number",
+                "Accountable"
             ];
-
+            const worksheet = XLSX.utils.json_to_sheet(rows.length ? rows : [Object.fromEntries(headers.map(h => [h, ""]))], { header: headers });
+            worksheet["!cols"] = [
+                { wch: 22 }, { wch: 24 }, { wch: 32 }, { wch: 18 },
+                { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 14 },
+                { wch: 16 }, { wch: 18 }, { wch: 20 }, { wch: 20 },
+                { wch: 22 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 24 }
+            ];
+            worksheet["!cols"][16] = { wch: 24, hidden: true };
             const workbook = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(workbook, worksheet, "Inventory");
             return XLSX.write(workbook, { bookType: "xlsx", type: "base64" });
@@ -951,8 +963,24 @@
         }
 
         function downloadLocalXlsxBackup() {
-            const rows = inventoryRecords.map(mapRecordForExcel);
-            const ws = XLSX.utils.json_to_sheet(rows);
+            if (!isAdminUnlocked) {
+                openAdminLoginModal();
+                return;
+            }
+            const rows = sortRecordsLowestInventoryBelow(inventoryRecords).map(mapRecordForExcel);
+            const headers = [
+                "Property Number", "Item Name", "Description", "Category", "Quantity",
+                "Unit", "Total", "Arrival", "Brand", "Model", "Serial",
+                "Reference/SEP", "PO/ITR Number", "Lot Number", "Delivery", "ICS Number",
+                "Accountable"
+            ];
+            const ws = XLSX.utils.json_to_sheet(rows.length ? rows : [Object.fromEntries(headers.map(h => [h, ""]))], { header: headers });
+            ws["!cols"] = [
+                { wch: 22 }, { wch: 24 }, { wch: 32 }, { wch: 18 },
+                { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 14 },
+                { wch: 16 }, { wch: 18 }, { wch: 20 }, { wch: 20 },
+                { wch: 22 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 24, hidden: true }
+            ];
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "Inventory");
             XLSX.writeFile(wb, INVENTORY_CONFIG.excelFileName);
@@ -1115,52 +1143,41 @@
             const status = document.getElementById("publicSearchStatus");
             const badge = document.getElementById("publicMatchCountBadge");
             if (!input || !wrapper || !tbody) return;
-
             const chosenAccountable = String(selectedTeacherExact || "").trim();
             if (!chosenAccountable) {
                 wrapper.classList.add("hidden");
                 tbody.innerHTML = "";
                 return;
             }
-
             wrapper.classList.remove("hidden");
-
-            const matches = sortRecordsLowestInventoryBelow(
-                inventoryRecords.filter(
-                    rec => String(rec.accountable || "").trim().toLowerCase() === chosenAccountable.toLowerCase()
-                )
-            );
-
+            const matches = sortRecordsLowestInventoryBelow(inventoryRecords.filter(
+                rec => String(rec.accountable || "").trim().toLowerCase() === chosenAccountable.toLowerCase()
+            ));
             badge.textContent = `${matches.length} ${matches.length === 1 ? "item" : "items"}`;
             status.textContent = `Showing items issued to ${chosenAccountable}`;
-
             if (!matches.length) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="13" class="p-8 text-center text-slate-400 text-sm">
-                            No issued items found for "<strong>${escapeHtml(chosenAccountable)}</strong>".
-                        </td>
-                    </tr>`;
+                tbody.innerHTML = `<tr><td colspan="16" class="p-8 text-center text-slate-400 text-sm">No issued items found for "<strong>${escapeHtml(chosenAccountable)}</strong>".</td></tr>`;
                 return;
             }
-
             tbody.innerHTML = matches.map(rec => `
                 <tr class="hover:bg-slate-50 transition">
-                    <td class="p-3.5 font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(rec.accountable)}</td>
-                    <td class="p-3.5 text-slate-800 font-medium">${escapeHtml(rec.itemName)}</td>
-                    <td class="p-3.5 text-slate-600">${escapeHtml(rec.description || "-")}</td>
-                    <td class="p-3.5 text-slate-600 whitespace-nowrap">${escapeHtml(rec.category || "-")}</td>
-                    <td class="p-3.5 text-slate-600 whitespace-nowrap">${escapeHtml(rec.brand || "-")}</td>
-                    <td class="p-3.5 text-slate-600 whitespace-nowrap">${escapeHtml(rec.model || "-")}</td>
-                    <td class="p-3.5 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(rec.serial || "-")}</td>
-                    <td class="p-3.5 font-mono text-xs text-slate-700 whitespace-nowrap">${escapeHtml(rec.inventoryNumber)}</td>
-                    <td class="p-3.5 text-slate-600 whitespace-nowrap">${escapeHtml(rec.unit)}</td>
-                    <td class="p-3.5 font-bold text-sky-700 whitespace-nowrap">${escapeHtml(rec.quantity)}</td>
-                    <td class="p-3.5 text-slate-700 font-medium whitespace-nowrap">${escapeHtml(formatAmountDisplay(rec.amount))}</td>
-                    <td class="p-3.5 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(rec.poItrNumber || "-")}</td>
-                    <td class="p-3.5 text-slate-600 text-xs whitespace-nowrap">${escapeHtml(rec.dateIssued)}</td>
-                </tr>
-            `).join("");
+                    <td class="p-3.5 font-mono text-xs whitespace-nowrap">${escapeHtml(rec.inventoryNumber || "-")}</td>
+                    <td class="p-3.5 font-medium">${escapeHtml(rec.itemName || "-")}</td>
+                    <td class="p-3.5">${escapeHtml(rec.description || "-")}</td>
+                    <td class="p-3.5 whitespace-nowrap">${escapeHtml(rec.category || "-")}</td>
+                    <td class="p-3.5">${escapeHtml(rec.quantity ?? 0)}</td>
+                    <td class="p-3.5">${escapeHtml(rec.unit || "-")}</td>
+                    <td class="p-3.5">${escapeHtml(formatAmountDisplay(rec.amount))}</td>
+                    <td class="p-3.5 whitespace-nowrap">${escapeHtml(rec.dateIssued || "-")}</td>
+                    <td class="p-3.5">${escapeHtml(rec.brand || "-")}</td>
+                    <td class="p-3.5">${escapeHtml(rec.model || "-")}</td>
+                    <td class="p-3.5">${escapeHtml(rec.serial || "-")}</td>
+                    <td class="p-3.5">${escapeHtml(rec.referenceSep || "-")}</td>
+                    <td class="p-3.5">${escapeHtml(rec.poItrNumber || "-")}</td>
+                    <td class="p-3.5">${escapeHtml(rec.lotNumber || "-")}</td>
+                    <td class="p-3.5">${escapeHtml(rec.delivery || "-")}</td>
+                    <td class="p-3.5">${escapeHtml(rec.icsNumber || "-")}</td>
+                </tr>`).join("");
         }
 
         function clearPublicSearch() {
@@ -1208,6 +1225,10 @@
             const amount = rawAmount === "" ? "" : (isNaN(Number(rawAmount)) ? rawAmount : Number(rawAmount));
             const poItrNumber = document.getElementById("inputPoItrNumber").value.trim();
             const dateIssued = document.getElementById("inputDateIssued").value || getTodayIsoDate();
+            const referenceSep = document.getElementById("inputReferenceSep").value.trim();
+            const lotNumber = document.getElementById("inputLotNumber").value.trim();
+            const delivery = document.getElementById("inputDelivery").value.trim();
+            const icsNumber = document.getElementById("inputIcsNumber").value.trim();
 
             if (!accountable || !itemName || !category || !inventoryNumber || !unit) {
                 showToast("Please complete all required fields.", "error");
@@ -1240,7 +1261,11 @@
                     quantity,
                     amount,
                     poItrNumber,
-                    dateIssued
+                    dateIssued,
+                    referenceSep,
+                    lotNumber,
+                    delivery,
+                    icsNumber
                 };
 
                 const nextRecords = sortRecordsLowestInventoryBelow([newItem, ...inventoryRecords]);
@@ -1288,6 +1313,10 @@
             document.getElementById("editAmount").value = (item.amount === "" || item.amount === undefined) ? "" : item.amount;
             document.getElementById("editPoItrNumber").value = item.poItrNumber || "";
             document.getElementById("editDateIssued").value = item.dateIssued || getTodayIsoDate();
+            document.getElementById("editReferenceSep").value = item.referenceSep || "";
+            document.getElementById("editLotNumber").value = item.lotNumber || "";
+            document.getElementById("editDelivery").value = item.delivery || "";
+            document.getElementById("editIcsNumber").value = item.icsNumber || "";
 
             document.getElementById("editInventoryModal").classList.remove("hidden");
         }
@@ -1315,6 +1344,10 @@
             const amount = rawEditAmount === "" ? "" : (isNaN(Number(rawEditAmount)) ? rawEditAmount : Number(rawEditAmount));
             const poItrNumber = document.getElementById("editPoItrNumber").value.trim();
             const dateIssued = document.getElementById("editDateIssued").value || getTodayIsoDate();
+            const referenceSep = document.getElementById("editReferenceSep").value.trim();
+            const lotNumber = document.getElementById("editLotNumber").value.trim();
+            const delivery = document.getElementById("editDelivery").value.trim();
+            const icsNumber = document.getElementById("editIcsNumber").value.trim();
 
             if (!accountable || !itemName || !category || !inventoryNumber || !unit) {
                 showToast("Please complete all required fields.", "error");
@@ -1335,7 +1368,8 @@
                 const updatedFields = {
                     id: inventoryNumber,
                     accountable, itemName, description, category, brand, model,
-                    serial, inventoryNumber, unit, quantity, amount, poItrNumber, dateIssued
+                    serial, inventoryNumber, unit, quantity, amount, poItrNumber, dateIssued,
+                    referenceSep, lotNumber, delivery, icsNumber
                 };
 
                 const nextRecords = sortRecordsLowestInventoryBelow(
@@ -1401,58 +1435,45 @@
         function renderAdminInventoryTable() {
             const tbody = document.getElementById("adminInventoryTableBody");
             if (!tbody) return;
-
             const selectedCat = String((document.getElementById("adminCategoryFilter") && document.getElementById("adminCategoryFilter").value) || "").trim().toLowerCase();
             const q = (document.getElementById("adminSearchInput").value || "").trim().toLowerCase();
-
-            const sortedRecords = sortRecordsLowestInventoryBelow(inventoryRecords);
-            const filtered = sortedRecords.filter(rec => {
-                if (selectedCat && String(rec.category || "").trim().toLowerCase() !== selectedCat) {
-                    return false;
-                }
+            const filtered = sortRecordsLowestInventoryBelow(inventoryRecords).filter(rec => {
+                if (selectedCat && String(rec.category || "").trim().toLowerCase() !== selectedCat) return false;
                 if (!q) return true;
                 return [
-                    rec.accountable, rec.itemName, rec.description, rec.category,
-                    rec.brand, rec.model, rec.serial, rec.inventoryNumber,
-                    rec.unit, rec.amount, rec.poItrNumber, rec.dateIssued
-                ]
-                    .join(" ")
-                    .toLowerCase()
-                    .includes(q);
+                    rec.accountable, rec.itemName, rec.description, rec.category, rec.brand,
+                    rec.model, rec.serial, rec.inventoryNumber, rec.unit, rec.amount,
+                    rec.poItrNumber, rec.dateIssued, rec.referenceSep, rec.lotNumber,
+                    rec.delivery, rec.icsNumber
+                ].join(" ").toLowerCase().includes(q);
             });
-
             if (!filtered.length) {
-                tbody.innerHTML = `<tr><td colspan="14" class="p-8 text-center text-slate-400 text-sm">No inventory records found.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="17" class="p-8 text-center text-slate-400 text-sm">No inventory records found.</td></tr>`;
                 return;
             }
-
             tbody.innerHTML = filtered.map(rec => `
                 <tr class="hover:bg-slate-50 transition">
-                    <td class="p-3.5 font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(rec.accountable)}</td>
-                    <td class="p-3.5 text-slate-800 font-medium">${escapeHtml(rec.itemName)}</td>
-                    <td class="p-3.5 text-slate-600">${escapeHtml(rec.description || "-")}</td>
-                    <td class="p-3.5 text-slate-600 whitespace-nowrap">${escapeHtml(rec.category || "-")}</td>
-                    <td class="p-3.5 text-slate-600 whitespace-nowrap">${escapeHtml(rec.brand || "-")}</td>
-                    <td class="p-3.5 text-slate-600 whitespace-nowrap">${escapeHtml(rec.model || "-")}</td>
-                    <td class="p-3.5 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(rec.serial || "-")}</td>
-                    <td class="p-3.5 font-mono text-xs text-slate-700 whitespace-nowrap">${escapeHtml(rec.inventoryNumber)}</td>
-                    <td class="p-3.5 text-slate-600 whitespace-nowrap">${escapeHtml(rec.unit)}</td>
-                    <td class="p-3.5 font-bold text-sky-700 whitespace-nowrap">${escapeHtml(rec.quantity)}</td>
-                    <td class="p-3.5 text-slate-700 font-medium whitespace-nowrap">${escapeHtml(formatAmountDisplay(rec.amount))}</td>
-                    <td class="p-3.5 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(rec.poItrNumber || "-")}</td>
-                    <td class="p-3.5 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(rec.dateIssued)}</td>
+                    <td class="p-3.5 font-mono text-xs whitespace-nowrap">${escapeHtml(rec.inventoryNumber || "-")}</td>
+                    <td class="p-3.5 font-medium">${escapeHtml(rec.itemName || "-")}</td>
+                    <td class="p-3.5">${escapeHtml(rec.description || "-")}</td>
+                    <td class="p-3.5 whitespace-nowrap">${escapeHtml(rec.category || "-")}</td>
+                    <td class="p-3.5 font-bold text-sky-700">${escapeHtml(rec.quantity ?? 0)}</td>
+                    <td class="p-3.5">${escapeHtml(rec.unit || "-")}</td>
+                    <td class="p-3.5">${escapeHtml(formatAmountDisplay(rec.amount))}</td>
+                    <td class="p-3.5 whitespace-nowrap">${escapeHtml(rec.dateIssued || "-")}</td>
+                    <td class="p-3.5">${escapeHtml(rec.brand || "-")}</td>
+                    <td class="p-3.5">${escapeHtml(rec.model || "-")}</td>
+                    <td class="p-3.5">${escapeHtml(rec.serial || "-")}</td>
+                    <td class="p-3.5">${escapeHtml(rec.referenceSep || "-")}</td>
+                    <td class="p-3.5">${escapeHtml(rec.poItrNumber || "-")}</td>
+                    <td class="p-3.5">${escapeHtml(rec.lotNumber || "-")}</td>
+                    <td class="p-3.5">${escapeHtml(rec.delivery || "-")}</td>
+                    <td class="p-3.5">${escapeHtml(rec.icsNumber || "-")}</td>
                     <td class="p-3.5 text-right whitespace-nowrap space-x-1.5">
-                        <button type="button" onclick="openEditInventoryModal('${escapeHtml(rec.id)}')"
-                                class="px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg text-xs font-semibold transition">
-                            <i class="fa-solid fa-pen-to-square mr-1"></i> Edit
-                        </button>
-                        <button type="button" onclick="deleteInventoryItem('${escapeHtml(rec.id)}')"
-                                class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-xs font-semibold transition">
-                            <i class="fa-solid fa-trash-can mr-1"></i> Delete
-                        </button>
+                        <button type="button" onclick="openEditInventoryModal('${escapeHtml(rec.id)}')" class="px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg text-xs font-semibold transition"><i class="fa-solid fa-pen-to-square mr-1"></i> Edit</button>
+                        <button type="button" onclick="deleteInventoryItem('${escapeHtml(rec.id)}')" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-xs font-semibold transition"><i class="fa-solid fa-trash-can mr-1"></i> Delete</button>
                     </td>
-                </tr>
-            `).join("");
+                </tr>`).join("");
         }
 
         function clearAdminSearch() {
