@@ -73,7 +73,7 @@
                                autocomplete="off"
                                oninput="handlePublicSearchInput()"
                                onfocus="handlePublicSearchInput()"
-                               placeholder="Type your name (e.g., Bernadeth)..."
+                               placeholder="Type your name (e.g., Mary Rose)..."
                                class="w-full pl-10 pr-4 py-3 rounded-xl bg-white text-slate-900 placeholder-slate-400 text-sm font-medium shadow-md outline-none focus:ring-2 focus:ring-sky-400">
 
                         <!-- Interactive Auto-Suggest Dropdown -->
@@ -103,7 +103,24 @@
                     <table class="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead>
                             <tr class="bg-slate-50 text-slate-500 font-semibold text-xs uppercase border-b border-slate-200">
-                                <th class="p-3.5">Property Number</th><th class="p-3.5">Item Name</th><th class="p-3.5">Description</th><th class="p-3.5">Category</th><th class="p-3.5">Quantity</th><th class="p-3.5">Unit</th><th class="p-3.5">Total</th><th class="p-3.5">Arrival</th><th class="p-3.5">Brand</th><th class="p-3.5">Model</th><th class="p-3.5">Serial</th><th class="p-3.5">Reference/SEP</th><th class="p-3.5">PO/ITR Number</th><th class="p-3.5">Lot Number</th><th class="p-3.5">Delivery</th><th class="p-3.5">ICS Number</th></tr>
+                                <th class="p-3.5">Property Number</th>
+                                <th class="p-3.5">Item Name</th>
+                                <th class="p-3.5">Description</th>
+                                <th class="p-3.5">Category</th>
+                                <th class="p-3.5">Quantity</th>
+                                <th class="p-3.5">Unit Cost</th>
+                                <th class="p-3.5">Total Cost</th>
+                                <th class="p-3.5">Arrival Date</th>
+                                <th class="p-3.5">Brand</th>
+                                <th class="p-3.5">Model</th>
+                                <th class="p-3.5">Serial</th>
+                                <th class="p-3.5">Reference/Supplier</th>
+                                <th class="p-3.5">PO/ITR Number</th>
+                                <th class="p-3.5">Lot Number</th>
+                                <th class="p-3.5">Delivery Receipt</th>
+                                <th class="p-3.5">ICS Number</th>
+                                <th class="p-3.5">Accountable Officer / End User</th>
+                            </tr>
                         </thead>
                         <tbody id="publicResultsTableBody" class="divide-y divide-slate-100"></tbody>
                     </table>
@@ -177,13 +194,13 @@
                         <i class="fa-solid fa-chalkboard-user"></i>
                     </div>
                     <div>
-                        <p class="text-xs text-slate-500 font-semibold uppercase">Accountable Personnel</p>
+                        <p class="text-xs text-slate-500 font-semibold uppercase">Accountable Officer / End User</p>
                         <h3 id="statUniqueTeachers" class="text-2xl font-bold text-purple-600">0</h3>
                     </div>
                 </div>
             </div>
 
-            <!-- Add New Issued Item Form -->
+            <!-- Add New Issued Item Form (Exact Column Sequence A - Q) -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                     <h3 class="font-bold text-slate-800 text-base flex items-center">
@@ -193,91 +210,109 @@
                 </div>
 
                 <form id="addInventoryForm" onsubmit="handleAddInventoryItem(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <div>
-                        <label for="inputAccountable" class="block text-xs font-bold uppercase text-slate-600 mb-1">Accountable Personnel <span class="text-rose-600">*</span></label>
-                        <input type="text" id="inputAccountable" list="dlAccountable" required placeholder="e.g., Maria Santos"
-                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                    </div>
+                    <!-- A: Property Number -->
                     <div>
                         <label for="inputInventoryNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">Property Number <span class="text-rose-600">*</span></label>
-                        <input type="text" id="inputInventoryNumber" list="dlInventoryNumber" required placeholder="e.g., KIS-PROP-2026-001"
+                        <input type="text" id="inputInventoryNumber" list="dlInventoryNumber" required placeholder="e.g., 2026-TSE-11-0027a"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
+                    <!-- B: Item Name -->
                     <div>
                         <label for="inputItemName" class="block text-xs font-bold uppercase text-slate-600 mb-1">Item Name <span class="text-rose-600">*</span></label>
-                        <input type="text" id="inputItemName" list="dlItemName" required placeholder="e.g., Laptop / Projector / Chair"
+                        <input type="text" id="inputItemName" list="dlItemName" required placeholder="e.g., Pattern Blocks"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
+                    <!-- C: Description -->
                     <div>
                         <label for="inputDescription" class="block text-xs font-bold uppercase text-slate-600 mb-1">Description</label>
-                        <input type="text" id="inputDescription" list="dlDescription" placeholder="e.g., Classroom multimedia projector"
+                        <input type="text" id="inputDescription" list="dlDescription" placeholder="e.g., 250 pcs/set, Grade 4"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
+                    <!-- D: Category -->
                     <div>
                         <label for="inputCategory" class="block text-xs font-bold uppercase text-slate-600 mb-1">Category <span class="text-rose-600">*</span></label>
-                        <input type="text" id="inputCategory" list="dlCategory" required placeholder="e.g., ICT Equipment / Furniture"
+                        <input type="text" id="inputCategory" list="dlCategory" required placeholder="e.g., Technical and Scientific Equipment"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
+                    <!-- E: Quantity -->
                     <div>
                         <label for="inputQuantity" class="block text-xs font-bold uppercase text-slate-600 mb-1">Quantity <span class="text-rose-600">*</span></label>
-                        <input type="number" id="inputQuantity" min="1" step="1" value="1" required
+                        <input type="number" id="inputQuantity" min="1" step="1" value="1" required oninput="autoCalculateAddTotalCost()"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
+                    <!-- F: Unit Cost -->
                     <div>
-                        <label for="inputUnit" class="block text-xs font-bold uppercase text-slate-600 mb-1">Unit <span class="text-rose-600">*</span></label>
-                        <input type="text" id="inputUnit" list="dlUnit" required placeholder="e.g., unit / pc / set / box"
+                        <label for="inputUnitCost" class="block text-xs font-bold uppercase text-slate-600 mb-1">Unit Cost</label>
+                        <input type="number" id="inputUnitCost" min="0" step="0.01" placeholder="e.g., 436.92" oninput="autoCalculateAddTotalCost()"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
+                    <!-- G: Total Cost -->
                     <div>
-                        <label for="inputAmount" class="block text-xs font-bold uppercase text-slate-600 mb-1">Total</label>
-                        <input type="number" id="inputAmount" min="0" step="0.01" placeholder="e.g., 15000.00"
+                        <label for="inputAmount" class="block text-xs font-bold uppercase text-slate-600 mb-1">Total Cost</label>
+                        <input type="number" id="inputAmount" min="0" step="0.01" placeholder="e.g., 436.92"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
+                    <!-- H: Arrival Date -->
                     <div>
-                        <label for="inputDateIssued" class="block text-xs font-bold uppercase text-slate-600 mb-1">Arrival</label>
+                        <label for="inputDateIssued" class="block text-xs font-bold uppercase text-slate-600 mb-1">Arrival Date</label>
                         <input type="date" id="inputDateIssued"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
+                    <!-- I: Brand -->
                     <div>
                         <label for="inputBrand" class="block text-xs font-bold uppercase text-slate-600 mb-1">Brand</label>
                         <input type="text" id="inputBrand" list="dlBrand" placeholder="e.g., Epson / HP / Brother"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
+                    <!-- J: Model -->
                     <div>
                         <label for="inputModel" class="block text-xs font-bold uppercase text-slate-600 mb-1">Model</label>
                         <input type="text" id="inputModel" list="dlModel" placeholder="e.g., EB-X51 / ProBook 450"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
+                    <!-- K: Serial -->
                     <div>
                         <label for="inputSerial" class="block text-xs font-bold uppercase text-slate-600 mb-1">Serial</label>
                         <input type="text" id="inputSerial" list="dlSerial" placeholder="e.g., SN-99887766"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
+                    <!-- L: Reference/Supplier -->
                     <div>
-                        <label for="inputReferenceSep" class="block text-xs font-bold uppercase text-slate-600 mb-1">Reference/SEP</label>
-                        <input type="text" id="inputReferenceSep" placeholder="Reference/SEP"
+                        <label for="inputReferenceSep" class="block text-xs font-bold uppercase text-slate-600 mb-1">Reference/Supplier</label>
+                        <input type="text" id="inputReferenceSep" list="dlReferenceSupplier" placeholder="e.g., DepED Central Office"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
+                    <!-- M: PO/ITR Number -->
                     <div>
                         <label for="inputPoItrNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">PO/ITR Number</label>
-                        <input type="text" id="inputPoItrNumber" list="dlPoItrNumber" placeholder="e.g., PO-2026-014 / ITR-2026-009"
+                        <input type="text" id="inputPoItrNumber" list="dlPoItrNumber" placeholder="e.g., ITR-SME-GTK-2026-05-5029"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
+                    <!-- N: Lot Number -->
                     <div>
                         <label for="inputLotNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">Lot Number</label>
-                        <input type="text" id="inputLotNumber" placeholder="Lot Number"
+                        <input type="text" id="inputLotNumber" list="dlLotNumber" placeholder="e.g., Lot 8 - Mathematical Manipulatives"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
+                    <!-- O: Delivery Receipt -->
                     <div>
-                        <label for="inputDelivery" class="block text-xs font-bold uppercase text-slate-600 mb-1">Delivery</label>
-                        <input type="text" id="inputDelivery" placeholder="Delivery details/date"
+                        <label for="inputDelivery" class="block text-xs font-bold uppercase text-slate-600 mb-1">Delivery Receipt</label>
+                        <input type="text" id="inputDelivery" list="dlDeliveryReceipt" placeholder="e.g., GT00023729"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
+                    <!-- P: ICS Number -->
                     <div>
                         <label for="inputIcsNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">ICS Number</label>
-                        <input type="text" id="inputIcsNumber" placeholder="ICS Number"
+                        <input type="text" id="inputIcsNumber" list="dlIcsNumber" placeholder="e.g., ICS2026-11-0007"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
+                    <!-- Q: Accountable Officer / End User -->
+                    <div>
+                        <label for="inputAccountable" class="block text-xs font-bold uppercase text-slate-600 mb-1">Accountable Officer / End User <span class="text-rose-600">*</span></label>
+                        <input type="text" id="inputAccountable" list="dlAccountable" required placeholder="e.g., MARY ROSE TAGUM CODERIS"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+
                     <div class="sm:col-span-2 lg:col-span-3 flex justify-end gap-2 pt-2">
                         <button type="reset" onclick="setDefaultIssueDate()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">Clear</button>
                         <button type="submit" id="saveInventoryBtn" class="px-6 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-sky-500/25 transition"><i class="fa-solid fa-floppy-disk mr-1.5"></i> Save to Google Drive</button>
@@ -290,7 +325,7 @@
                 <div class="p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                     <div>
                         <h3 class="font-bold text-slate-800 text-base">Inventory Records (kis_inventory.xlsx)</h3>
-                        <p class="text-xs text-slate-500">Filter by category or search by accountable teacher, item, brand, model, serial, PO/ITR, or inventory number</p>
+                        <p class="text-xs text-slate-500">Filter by category or search by accountable officer/end user, item, brand, model, serial, PO/ITR, or property number</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
                         <select id="adminCategoryFilter" onchange="renderAdminInventoryTable()"
@@ -316,7 +351,24 @@
                     <table class="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead>
                             <tr class="bg-slate-50 text-slate-500 font-semibold text-xs uppercase border-b border-slate-200">
-                                <th class="p-3.5">Property Number</th><th class="p-3.5">Item Name</th><th class="p-3.5">Description</th><th class="p-3.5">Category</th><th class="p-3.5">Quantity</th><th class="p-3.5">Unit</th><th class="p-3.5">Total</th><th class="p-3.5">Arrival</th><th class="p-3.5">Brand</th><th class="p-3.5">Model</th><th class="p-3.5">Serial</th><th class="p-3.5">Reference/SEP</th><th class="p-3.5">PO/ITR Number</th><th class="p-3.5">Lot Number</th><th class="p-3.5">Delivery</th><th class="p-3.5">ICS Number</th><th class="p-3.5 text-right">Actions</th>
+                                <th class="p-3.5">Property Number</th>
+                                <th class="p-3.5">Item Name</th>
+                                <th class="p-3.5">Description</th>
+                                <th class="p-3.5">Category</th>
+                                <th class="p-3.5">Quantity</th>
+                                <th class="p-3.5">Unit Cost</th>
+                                <th class="p-3.5">Total Cost</th>
+                                <th class="p-3.5">Arrival Date</th>
+                                <th class="p-3.5">Brand</th>
+                                <th class="p-3.5">Model</th>
+                                <th class="p-3.5">Serial</th>
+                                <th class="p-3.5">Reference/Supplier</th>
+                                <th class="p-3.5">PO/ITR Number</th>
+                                <th class="p-3.5">Lot Number</th>
+                                <th class="p-3.5">Delivery Receipt</th>
+                                <th class="p-3.5">ICS Number</th>
+                                <th class="p-3.5">Accountable Officer / End User</th>
+                                <th class="p-3.5 text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="adminInventoryTableBody" class="divide-y divide-slate-100"></tbody>
@@ -328,16 +380,19 @@
     </main>
 
     <!-- Datalists for Auto-Suggest from Previously Entered Data -->
-    <datalist id="dlAccountable"></datalist>
+    <datalist id="dlInventoryNumber"></datalist>
     <datalist id="dlItemName"></datalist>
     <datalist id="dlDescription"></datalist>
     <datalist id="dlCategory"></datalist>
     <datalist id="dlBrand"></datalist>
     <datalist id="dlModel"></datalist>
     <datalist id="dlSerial"></datalist>
-    <datalist id="dlInventoryNumber"></datalist>
-    <datalist id="dlUnit"></datalist>
+    <datalist id="dlReferenceSupplier"></datalist>
     <datalist id="dlPoItrNumber"></datalist>
+    <datalist id="dlLotNumber"></datalist>
+    <datalist id="dlDeliveryReceipt"></datalist>
+    <datalist id="dlIcsNumber"></datalist>
+    <datalist id="dlAccountable"></datalist>
 
     <!-- Ctrl + L Admin Login Modal -->
     <div id="adminLoginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
@@ -373,7 +428,7 @@
         </div>
     </div>
 
-    <!-- Edit Inventory Item Modal -->
+    <!-- Edit Inventory Item Modal (Exact Column Sequence A - Q) -->
     <div id="editInventoryModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl p-6 relative max-h-[90vh] overflow-y-auto">
             <button type="button" onclick="closeEditInventoryModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700">
@@ -383,91 +438,109 @@
 
             <form onsubmit="handleUpdateInventoryItem(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <input type="hidden" id="editItemId">
-                    <div>
-                        <label for="editAccountable" class="block text-xs font-bold uppercase text-slate-600 mb-1">Accountable Personnel <span class="text-rose-600">*</span></label>
-                        <input type="text" id="editAccountable" list="dlAccountable" required
-                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label for="editInventoryNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">Property Number <span class="text-rose-600">*</span></label>
-                        <input type="text" id="editInventoryNumber" list="dlInventoryNumber" required
-                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label for="editItemName" class="block text-xs font-bold uppercase text-slate-600 mb-1">Item Name <span class="text-rose-600">*</span></label>
-                        <input type="text" id="editItemName" list="dlItemName" required
-                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label for="editDescription" class="block text-xs font-bold uppercase text-slate-600 mb-1">Description</label>
-                        <input type="text" id="editDescription" list="dlDescription"
-                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label for="editCategory" class="block text-xs font-bold uppercase text-slate-600 mb-1">Category <span class="text-rose-600">*</span></label>
-                        <input type="text" id="editCategory" list="dlCategory" required
-                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label for="editQuantity" class="block text-xs font-bold uppercase text-slate-600 mb-1">Quantity <span class="text-rose-600">*</span></label>
-                        <input type="number" id="editQuantity" min="1" step="1" required
-                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label for="editUnit" class="block text-xs font-bold uppercase text-slate-600 mb-1">Unit <span class="text-rose-600">*</span></label>
-                        <input type="text" id="editUnit" list="dlUnit" required
-                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label for="editAmount" class="block text-xs font-bold uppercase text-slate-600 mb-1">Total</label>
-                        <input type="number" id="editAmount" min="0" step="0.01"
-                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label for="editDateIssued" class="block text-xs font-bold uppercase text-slate-600 mb-1">Arrival</label>
-                        <input type="date" id="editDateIssued"
-                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label for="editBrand" class="block text-xs font-bold uppercase text-slate-600 mb-1">Brand</label>
-                        <input type="text" id="editBrand" list="dlBrand"
-                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label for="editModel" class="block text-xs font-bold uppercase text-slate-600 mb-1">Model</label>
-                        <input type="text" id="editModel" list="dlModel"
-                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label for="editSerial" class="block text-xs font-bold uppercase text-slate-600 mb-1">Serial</label>
-                        <input type="text" id="editSerial" list="dlSerial"
-                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label for="editReferenceSep" class="block text-xs font-bold uppercase text-slate-600 mb-1">Reference/SEP</label>
-                        <input type="text" id="editReferenceSep"
-                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label for="editPoItrNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">PO/ITR Number</label>
-                        <input type="text" id="editPoItrNumber" list="dlPoItrNumber"
-                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label for="editLotNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">Lot Number</label>
-                        <input type="text" id="editLotNumber"
-                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label for="editDelivery" class="block text-xs font-bold uppercase text-slate-600 mb-1">Delivery</label>
-                        <input type="text" id="editDelivery"
-                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label for="editIcsNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">ICS Number</label>
-                        <input type="text" id="editIcsNumber"
-                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                    </div>
+                <!-- A: Property Number -->
+                <div>
+                    <label for="editInventoryNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">Property Number <span class="text-rose-600">*</span></label>
+                    <input type="text" id="editInventoryNumber" list="dlInventoryNumber" required
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+                <!-- B: Item Name -->
+                <div>
+                    <label for="editItemName" class="block text-xs font-bold uppercase text-slate-600 mb-1">Item Name <span class="text-rose-600">*</span></label>
+                    <input type="text" id="editItemName" list="dlItemName" required
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+                <!-- C: Description -->
+                <div>
+                    <label for="editDescription" class="block text-xs font-bold uppercase text-slate-600 mb-1">Description</label>
+                    <input type="text" id="editDescription" list="dlDescription"
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+                <!-- D: Category -->
+                <div>
+                    <label for="editCategory" class="block text-xs font-bold uppercase text-slate-600 mb-1">Category <span class="text-rose-600">*</span></label>
+                    <input type="text" id="editCategory" list="dlCategory" required
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+                <!-- E: Quantity -->
+                <div>
+                    <label for="editQuantity" class="block text-xs font-bold uppercase text-slate-600 mb-1">Quantity <span class="text-rose-600">*</span></label>
+                    <input type="number" id="editQuantity" min="1" step="1" required oninput="autoCalculateEditTotalCost()"
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+                <!-- F: Unit Cost -->
+                <div>
+                    <label for="editUnitCost" class="block text-xs font-bold uppercase text-slate-600 mb-1">Unit Cost</label>
+                    <input type="number" id="editUnitCost" min="0" step="0.01" oninput="autoCalculateEditTotalCost()"
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+                <!-- G: Total Cost -->
+                <div>
+                    <label for="editAmount" class="block text-xs font-bold uppercase text-slate-600 mb-1">Total Cost</label>
+                    <input type="number" id="editAmount" min="0" step="0.01"
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+                <!-- H: Arrival Date -->
+                <div>
+                    <label for="editDateIssued" class="block text-xs font-bold uppercase text-slate-600 mb-1">Arrival Date</label>
+                    <input type="date" id="editDateIssued"
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+                <!-- I: Brand -->
+                <div>
+                    <label for="editBrand" class="block text-xs font-bold uppercase text-slate-600 mb-1">Brand</label>
+                    <input type="text" id="editBrand" list="dlBrand"
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+                <!-- J: Model -->
+                <div>
+                    <label for="editModel" class="block text-xs font-bold uppercase text-slate-600 mb-1">Model</label>
+                    <input type="text" id="editModel" list="dlModel"
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+                <!-- K: Serial -->
+                <div>
+                    <label for="editSerial" class="block text-xs font-bold uppercase text-slate-600 mb-1">Serial</label>
+                    <input type="text" id="editSerial" list="dlSerial"
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+                <!-- L: Reference/Supplier -->
+                <div>
+                    <label for="editReferenceSep" class="block text-xs font-bold uppercase text-slate-600 mb-1">Reference/Supplier</label>
+                    <input type="text" id="editReferenceSep" list="dlReferenceSupplier"
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+                <!-- M: PO/ITR Number -->
+                <div>
+                    <label for="editPoItrNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">PO/ITR Number</label>
+                    <input type="text" id="editPoItrNumber" list="dlPoItrNumber"
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+                <!-- N: Lot Number -->
+                <div>
+                    <label for="editLotNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">Lot Number</label>
+                    <input type="text" id="editLotNumber" list="dlLotNumber"
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+                <!-- O: Delivery Receipt -->
+                <div>
+                    <label for="editDelivery" class="block text-xs font-bold uppercase text-slate-600 mb-1">Delivery Receipt</label>
+                    <input type="text" id="editDelivery" list="dlDeliveryReceipt"
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+                <!-- P: ICS Number -->
+                <div>
+                    <label for="editIcsNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">ICS Number</label>
+                    <input type="text" id="editIcsNumber" list="dlIcsNumber"
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+                <!-- Q: Accountable Officer / End User -->
+                <div class="sm:col-span-2">
+                    <label for="editAccountable" class="block text-xs font-bold uppercase text-slate-600 mb-1">Accountable Officer / End User <span class="text-rose-600">*</span></label>
+                    <input type="text" id="editAccountable" list="dlAccountable" required
+                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+
                 <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeEditInventoryModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
                         Cancel
@@ -490,6 +563,27 @@
             adminPassword: "goldilocks",
             sessionKey: "kis_inventory_admin_unlocked_v1"
         };
+
+        // Exact column sequence A through Q
+        const SHEET_COLUMN_SEQUENCE = [
+            "Property Number",               // A
+            "Item Name",                     // B
+            "Description",                   // C
+            "Category",                      // D
+            "Quantity",                      // E
+            "Unit Cost",                     // F
+            "Total Cost",                    // G
+            "Arrival Date",                  // H
+            "Brand",                         // I
+            "Model",                         // J
+            "Serial",                        // K
+            "Reference/Supplier",            // L
+            "PO/ITR Number",                 // M
+            "Lot Number",                    // N
+            "Delivery Receipt",              // O
+            "ICS Number",                    // P
+            "Accountable Officer / End User" // Q
+        ];
 
         const CATEGORY_COLORS = [
             "#0284c7",
@@ -551,6 +645,28 @@
         function setDefaultIssueDate() {
             const dateInput = document.getElementById("inputDateIssued");
             if (dateInput) dateInput.value = getTodayIsoDate();
+        }
+
+        function autoCalculateAddTotalCost() {
+            const qty = Number(document.getElementById("inputQuantity")?.value);
+            const unitCostRaw = document.getElementById("inputUnitCost")?.value;
+            const totalInput = document.getElementById("inputAmount");
+            if (!totalInput || unitCostRaw === "" || unitCostRaw === null || unitCostRaw === undefined) return;
+            const unitCost = Number(unitCostRaw);
+            if (!isNaN(qty) && !isNaN(unitCost) && qty > 0 && unitCost >= 0) {
+                totalInput.value = (qty * unitCost).toFixed(2);
+            }
+        }
+
+        function autoCalculateEditTotalCost() {
+            const qty = Number(document.getElementById("editQuantity")?.value);
+            const unitCostRaw = document.getElementById("editUnitCost")?.value;
+            const totalInput = document.getElementById("editAmount");
+            if (!totalInput || unitCostRaw === "" || unitCostRaw === null || unitCostRaw === undefined) return;
+            const unitCost = Number(unitCostRaw);
+            if (!isNaN(qty) && !isNaN(unitCost) && qty > 0 && unitCost >= 0) {
+                totalInput.value = (qty * unitCost).toFixed(2);
+            }
         }
 
         function normalizeExcelDate(val) {
@@ -619,8 +735,6 @@
             return num.toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
 
-        // IMPROVED WORKBOOK READER: handles different sheet names, header rows,
-        // capitalization, spacing, alternate column labels, and Excel date formats.
         function parseWorkbookBase64ToRecords(base64Data) {
             if (!base64Data) return [];
 
@@ -633,7 +747,7 @@
                 });
             } catch (error) {
                 console.error("Excel workbook parsing error:", error);
-                throw new Error("The kis_inventory.xlsx file could not be read. Make sure it is an actual Excel .xlsx file, not a converted Google Sheets file.");
+                throw new Error("The kis_inventory.xlsx file could not be read. Make sure it is an actual Excel .xlsx file.");
             }
 
             if (!workbook.SheetNames || !workbook.SheetNames.length) {
@@ -651,25 +765,26 @@
                     "Property Number", "Inventory Number", "Property No.",
                     "Inventory No.", "Property #", "Item Number"
                 ],
-                accountable: [
-                    "Accountable", "Accountable Personnel", "Accountable Person",
-                    "Accountable Teacher", "Personnel", "Teacher", "Issued To"
-                ],
                 itemName: ["Item Name", "Name of Item", "Particulars", "Item"],
                 description: ["Description", "Item Description", "Specifications"],
                 category: ["Category", "Classification", "Property Category"],
                 quantity: ["Quantity", "Qty", "QTY"],
-                unit: ["Unit", "UOM", "Unit of Measurement"],
-                amount: ["Total", "Amount", "Total Amount", "Cost", "Value"],
-                dateIssued: ["Arrival", "Date Issued", "Date of Arrival", "Date Received"],
+                unitCost: ["Unit Cost", "Unit Price", "Cost per Unit"],
+                amount: ["Total Cost", "Total", "Amount", "Total Amount", "Cost", "Value"],
+                dateIssued: ["Arrival Date", "Arrival", "Date Issued", "Date of Arrival", "Date Received"],
                 brand: ["Brand", "Manufacturer"],
                 model: ["Model", "Model Number"],
                 serial: ["Serial", "Serial Number", "Serial No."],
-                referenceSep: ["Reference/SEP", "Reference/Sep", "Reference SEP", "SEP"],
+                referenceSep: ["Reference/Supplier", "Reference/SEP", "Reference/Sep", "Reference SEP", "Supplier", "SEP"],
                 poItrNumber: ["PO/ITR Number", "PO/ITR No.", "PO ITR Number", "PO Number", "ITR Number"],
                 lotNumber: ["Lot Number", "Lot No."],
-                delivery: ["Delivery", "Delivery Details"],
-                icsNumber: ["ICS Number", "ICS No.", "Inventory Custodian Slip Number"]
+                delivery: ["Delivery Receipt", "Delivery", "Delivery Details", "DR Number"],
+                icsNumber: ["ICS Number", "ICS No.", "Inventory Custodian Slip Number"],
+                accountable: [
+                    "Accountable Officer / End User", "Accountable Officer", "End User",
+                    "Accountable Personnel", "Accountable", "Accountable Person",
+                    "Accountable Teacher", "Personnel", "Teacher", "Issued To"
+                ]
             };
 
             const normalizedAliases = {};
@@ -702,7 +817,6 @@
                 let headerMap = {};
                 let highestHeaderScore = 0;
 
-                // Find the actual column headings even if title rows appear above them.
                 for (let rowIndex = 0; rowIndex < Math.min(rows.length, 50); rowIndex++) {
                     const candidateMap = {};
 
@@ -752,9 +866,17 @@
                     const rawQuantity = String(getField(row, "quantity") ?? "").replace(/,/g, "").trim();
                     const quantity = rawQuantity === "" ? 0 : (Number(rawQuantity) || 0);
 
+                    const rawUnitCost = getField(row, "unitCost");
+                    let unitCost = "";
+                    if (rawUnitCost !== "" && rawUnitCost !== null && rawUnitCost !== undefined) {
+                        const cleanedUnitCost = String(rawUnitCost).replace(/[₱,\s]/g, "");
+                        unitCost = cleanedUnitCost !== "" && !isNaN(Number(cleanedUnitCost))
+                            ? Number(cleanedUnitCost)
+                            : String(rawUnitCost).trim();
+                    }
+
                     const rawAmount = getField(row, "amount");
                     let amount = "";
-
                     if (rawAmount !== "" && rawAmount !== null && rawAmount !== undefined) {
                         const cleanedAmount = String(rawAmount).replace(/[₱,\s]/g, "");
                         amount = cleanedAmount !== "" && !isNaN(Number(cleanedAmount))
@@ -762,16 +884,20 @@
                             : String(rawAmount).trim();
                     }
 
+                    if ((amount === "" || amount === null || amount === undefined) && unitCost !== "" && !isNaN(Number(unitCost)) && quantity > 0) {
+                        amount = Number((quantity * Number(unitCost)).toFixed(2));
+                    }
+
                     const rawDate = getField(row, "dateIssued");
 
                     const record = {
                         id: propertyNumber || `inv_${normalizeHeader(sheetName)}_${rowIndex + 1}`,
-                        accountable,
+                        inventoryNumber: propertyNumber,
                         itemName,
                         description,
                         category,
                         quantity,
-                        unit: String(getField(row, "unit") ?? "").trim(),
+                        unitCost,
                         amount,
                         dateIssued: rawDate ? normalizeExcelDate(rawDate) : "",
                         brand: String(getField(row, "brand") ?? "").trim(),
@@ -782,7 +908,7 @@
                         lotNumber: String(getField(row, "lotNumber") ?? "").trim(),
                         delivery: String(getField(row, "delivery") ?? "").trim(),
                         icsNumber: String(getField(row, "icsNumber") ?? "").trim(),
-                        inventoryNumber: propertyNumber
+                        accountable
                     };
 
                     if (
@@ -801,7 +927,6 @@
                     bestScore = highestHeaderScore;
                 }
 
-                // Prefer the Inventory worksheet if it contains actual records.
                 if (normalizeHeader(sheetName) === "inventory" && sheetRecords.length) {
                     return sortRecordsLowestInventoryBelow(sheetRecords);
                 }
@@ -838,16 +963,19 @@
         function populateAutoSuggestions() {
             populateCategoryDropdown();
             const fieldToList = {
-                accountable: "dlAccountable",
+                inventoryNumber: "dlInventoryNumber",
                 itemName: "dlItemName",
                 description: "dlDescription",
                 category: "dlCategory",
                 brand: "dlBrand",
                 model: "dlModel",
                 serial: "dlSerial",
-                inventoryNumber: "dlInventoryNumber",
-                unit: "dlUnit",
-                poItrNumber: "dlPoItrNumber"
+                referenceSep: "dlReferenceSupplier",
+                poItrNumber: "dlPoItrNumber",
+                lotNumber: "dlLotNumber",
+                delivery: "dlDeliveryReceipt",
+                icsNumber: "dlIcsNumber",
+                accountable: "dlAccountable"
             };
 
             Object.entries(fieldToList).forEach(([field, listId]) => {
@@ -870,7 +998,7 @@
             const normSerial = String(serial || "").trim().toLowerCase();
 
             if (!normInv) {
-                return "Inventory Number is required.";
+                return "Property Number is required.";
             }
 
             const duplicateInv = inventoryRecords.find(rec =>
@@ -878,7 +1006,7 @@
                 String(rec.inventoryNumber || "").trim().toLowerCase() === normInv
             );
             if (duplicateInv) {
-                return `Inventory Number "${inventoryNumber.trim()}" already exists. Inventory Number must be unique.`;
+                return `Property Number "${inventoryNumber.trim()}" already exists. Property Number must be unique.`;
             }
 
             if (normSerial) {
@@ -1032,47 +1160,65 @@
         }
 
         function mapRecordForExcel(rec) {
-            const total = (rec.amount === "" || rec.amount === null || rec.amount === undefined)
+            const qty = Number(rec.quantity) || 0;
+            const unitCost = (rec.unitCost === "" || rec.unitCost === null || rec.unitCost === undefined)
+                ? ""
+                : (isNaN(Number(rec.unitCost)) ? rec.unitCost : Number(rec.unitCost));
+            let totalCost = (rec.amount === "" || rec.amount === null || rec.amount === undefined)
                 ? ""
                 : (isNaN(Number(rec.amount)) ? rec.amount : Number(rec.amount));
+
+            if (totalCost === "" && unitCost !== "" && !isNaN(Number(unitCost)) && qty > 0) {
+                totalCost = Number((qty * Number(unitCost)).toFixed(2));
+            }
+
             return {
                 "Property Number": rec.inventoryNumber || "",
                 "Item Name": rec.itemName || "",
                 "Description": rec.description || "",
                 "Category": rec.category || "",
-                "Quantity": Number(rec.quantity) || 0,
-                "Unit": rec.unit || "",
-                "Total": total,
-                "Arrival": rec.dateIssued || "",
+                "Quantity": qty,
+                "Unit Cost": unitCost,
+                "Total Cost": totalCost,
+                "Arrival Date": rec.dateIssued || "",
                 "Brand": rec.brand || "",
                 "Model": rec.model || "",
                 "Serial": rec.serial || "",
-                "Reference/SEP": rec.referenceSep || "",
+                "Reference/Supplier": rec.referenceSep || "",
                 "PO/ITR Number": rec.poItrNumber || "",
                 "Lot Number": rec.lotNumber || "",
-                "Delivery": rec.delivery || "",
+                "Delivery Receipt": rec.delivery || "",
                 "ICS Number": rec.icsNumber || "",
-                "Accountable": rec.accountable || ""
+                "Accountable Officer / End User": rec.accountable || ""
             };
         }
 
         function buildInventoryWorkbookBase64(records) {
             const sorted = sortRecordsLowestInventoryBelow(records);
             const rows = sorted.map(mapRecordForExcel);
-            const headers = [
-                "Property Number", "Item Name", "Description", "Category", "Quantity",
-                "Unit", "Total", "Arrival", "Brand", "Model", "Serial",
-                "Reference/SEP", "PO/ITR Number", "Lot Number", "Delivery", "ICS Number",
-                "Accountable"
-            ];
-            const worksheet = XLSX.utils.json_to_sheet(rows.length ? rows : [Object.fromEntries(headers.map(h => [h, ""]))], { header: headers });
+            const worksheet = XLSX.utils.json_to_sheet(
+                rows.length ? rows : [Object.fromEntries(SHEET_COLUMN_SEQUENCE.map(h => [h, ""]))],
+                { header: SHEET_COLUMN_SEQUENCE }
+            );
             worksheet["!cols"] = [
-                { wch: 22 }, { wch: 24 }, { wch: 32 }, { wch: 18 },
-                { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 14 },
-                { wch: 16 }, { wch: 18 }, { wch: 20 }, { wch: 20 },
-                { wch: 22 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 24 }
+                { wch: 22 }, // A: Property Number
+                { wch: 24 }, // B: Item Name
+                { wch: 32 }, // C: Description
+                { wch: 28 }, // D: Category
+                { wch: 10 }, // E: Quantity
+                { wch: 14 }, // F: Unit Cost
+                { wch: 14 }, // G: Total Cost
+                { wch: 14 }, // H: Arrival Date
+                { wch: 16 }, // I: Brand
+                { wch: 18 }, // J: Model
+                { wch: 20 }, // K: Serial
+                { wch: 24 }, // L: Reference/Supplier
+                { wch: 26 }, // M: PO/ITR Number
+                { wch: 30 }, // N: Lot Number
+                { wch: 18 }, // O: Delivery Receipt
+                { wch: 20 }, // P: ICS Number
+                { wch: 28 }  // Q: Accountable Officer / End User
             ];
-            worksheet["!cols"][16] = { wch: 24, hidden: true };
             const workbook = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(workbook, worksheet, "Inventory");
             return XLSX.write(workbook, { bookType: "xlsx", type: "base64" });
@@ -1092,6 +1238,7 @@
                     fileName: INVENTORY_CONFIG.excelFileName,
                     fileData: base64Data,
                     mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    columns: SHEET_COLUMN_SEQUENCE,
                     totalRecords: records.length
                 })
             });
@@ -1117,18 +1264,16 @@
                 return;
             }
             const rows = sortRecordsLowestInventoryBelow(inventoryRecords).map(mapRecordForExcel);
-            const headers = [
-                "Property Number", "Item Name", "Description", "Category", "Quantity",
-                "Unit", "Total", "Arrival", "Brand", "Model", "Serial",
-                "Reference/SEP", "PO/ITR Number", "Lot Number", "Delivery", "ICS Number",
-                "Accountable"
-            ];
-            const ws = XLSX.utils.json_to_sheet(rows.length ? rows : [Object.fromEntries(headers.map(h => [h, ""]))], { header: headers });
+            const ws = XLSX.utils.json_to_sheet(
+                rows.length ? rows : [Object.fromEntries(SHEET_COLUMN_SEQUENCE.map(h => [h, ""]))],
+                { header: SHEET_COLUMN_SEQUENCE }
+            );
             ws["!cols"] = [
-                { wch: 22 }, { wch: 24 }, { wch: 32 }, { wch: 18 },
-                { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 14 },
-                { wch: 16 }, { wch: 18 }, { wch: 20 }, { wch: 20 },
-                { wch: 22 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 24, hidden: true }
+                { wch: 22 }, { wch: 24 }, { wch: 32 }, { wch: 28 },
+                { wch: 10 }, { wch: 14 }, { wch: 14 }, { wch: 14 },
+                { wch: 16 }, { wch: 18 }, { wch: 20 }, { wch: 24 },
+                { wch: 26 }, { wch: 30 }, { wch: 18 }, { wch: 20 },
+                { wch: 28 }
             ];
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "Inventory");
@@ -1305,7 +1450,7 @@
             badge.textContent = `${matches.length} ${matches.length === 1 ? "item" : "items"}`;
             status.textContent = `Showing items issued to ${chosenAccountable}`;
             if (!matches.length) {
-                tbody.innerHTML = `<tr><td colspan="16" class="p-8 text-center text-slate-400 text-sm">No issued items found for "<strong>${escapeHtml(chosenAccountable)}</strong>".</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="17" class="p-8 text-center text-slate-400 text-sm">No issued items found for "<strong>${escapeHtml(chosenAccountable)}</strong>".</td></tr>`;
                 return;
             }
             tbody.innerHTML = matches.map(rec => `
@@ -1315,7 +1460,7 @@
                     <td class="p-3.5">${escapeHtml(rec.description || "-")}</td>
                     <td class="p-3.5 whitespace-nowrap">${escapeHtml(rec.category || "-")}</td>
                     <td class="p-3.5">${escapeHtml(rec.quantity ?? 0)}</td>
-                    <td class="p-3.5">${escapeHtml(rec.unit || "-")}</td>
+                    <td class="p-3.5">${escapeHtml(formatAmountDisplay(rec.unitCost))}</td>
                     <td class="p-3.5">${escapeHtml(formatAmountDisplay(rec.amount))}</td>
                     <td class="p-3.5 whitespace-nowrap">${escapeHtml(rec.dateIssued || "-")}</td>
                     <td class="p-3.5">${escapeHtml(rec.brand || "-")}</td>
@@ -1326,6 +1471,7 @@
                     <td class="p-3.5">${escapeHtml(rec.lotNumber || "-")}</td>
                     <td class="p-3.5">${escapeHtml(rec.delivery || "-")}</td>
                     <td class="p-3.5">${escapeHtml(rec.icsNumber || "-")}</td>
+                    <td class="p-3.5 font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(rec.accountable || "-")}</td>
                 </tr>`).join("");
         }
 
@@ -1360,26 +1506,30 @@
                 return;
             }
 
-            const accountable = document.getElementById("inputAccountable").value.trim();
+            const inventoryNumber = document.getElementById("inputInventoryNumber").value.trim();
             const itemName = document.getElementById("inputItemName").value.trim();
             const description = document.getElementById("inputDescription").value.trim();
             const category = document.getElementById("inputCategory").value.trim();
+            const quantity = parseInt(document.getElementById("inputQuantity").value, 10) || 1;
+            const rawUnitCost = document.getElementById("inputUnitCost").value.trim();
+            const unitCost = rawUnitCost === "" ? "" : (isNaN(Number(rawUnitCost)) ? rawUnitCost : Number(rawUnitCost));
+            const rawAmount = document.getElementById("inputAmount").value.trim();
+            let amount = rawAmount === "" ? "" : (isNaN(Number(rawAmount)) ? rawAmount : Number(rawAmount));
+            if (amount === "" && unitCost !== "" && !isNaN(Number(unitCost))) {
+                amount = Number((quantity * Number(unitCost)).toFixed(2));
+            }
+            const dateIssued = document.getElementById("inputDateIssued").value || getTodayIsoDate();
             const brand = document.getElementById("inputBrand").value.trim();
             const model = document.getElementById("inputModel").value.trim();
             const serial = document.getElementById("inputSerial").value.trim();
-            const inventoryNumber = document.getElementById("inputInventoryNumber").value.trim();
-            const unit = document.getElementById("inputUnit").value.trim();
-            const quantity = parseInt(document.getElementById("inputQuantity").value, 10) || 1;
-            const rawAmount = document.getElementById("inputAmount").value.trim();
-            const amount = rawAmount === "" ? "" : (isNaN(Number(rawAmount)) ? rawAmount : Number(rawAmount));
-            const poItrNumber = document.getElementById("inputPoItrNumber").value.trim();
-            const dateIssued = document.getElementById("inputDateIssued").value || getTodayIsoDate();
             const referenceSep = document.getElementById("inputReferenceSep").value.trim();
+            const poItrNumber = document.getElementById("inputPoItrNumber").value.trim();
             const lotNumber = document.getElementById("inputLotNumber").value.trim();
             const delivery = document.getElementById("inputDelivery").value.trim();
             const icsNumber = document.getElementById("inputIcsNumber").value.trim();
+            const accountable = document.getElementById("inputAccountable").value.trim();
 
-            if (!accountable || !itemName || !category || !inventoryNumber || !unit) {
+            if (!inventoryNumber || !itemName || !category || !accountable) {
                 showToast("Please complete all required fields.", "error");
                 return;
             }
@@ -1398,23 +1548,23 @@
             try {
                 const newItem = {
                     id: inventoryNumber,
-                    accountable,
+                    inventoryNumber,
                     itemName,
                     description,
                     category,
+                    quantity,
+                    unitCost,
+                    amount,
+                    dateIssued,
                     brand,
                     model,
                     serial,
-                    inventoryNumber,
-                    unit,
-                    quantity,
-                    amount,
-                    poItrNumber,
-                    dateIssued,
                     referenceSep,
+                    poItrNumber,
                     lotNumber,
                     delivery,
-                    icsNumber
+                    icsNumber,
+                    accountable
                 };
 
                 const nextRecords = sortRecordsLowestInventoryBelow([newItem, ...inventoryRecords]);
@@ -1449,23 +1599,23 @@
             if (!item) return;
 
             document.getElementById("editItemId").value = item.id;
-            document.getElementById("editAccountable").value = item.accountable || "";
+            document.getElementById("editInventoryNumber").value = item.inventoryNumber || "";
             document.getElementById("editItemName").value = item.itemName || "";
             document.getElementById("editDescription").value = item.description || "";
             document.getElementById("editCategory").value = item.category || "";
+            document.getElementById("editQuantity").value = item.quantity || 1;
+            document.getElementById("editUnitCost").value = (item.unitCost === "" || item.unitCost === undefined) ? "" : item.unitCost;
+            document.getElementById("editAmount").value = (item.amount === "" || item.amount === undefined) ? "" : item.amount;
+            document.getElementById("editDateIssued").value = item.dateIssued || getTodayIsoDate();
             document.getElementById("editBrand").value = item.brand || "";
             document.getElementById("editModel").value = item.model || "";
             document.getElementById("editSerial").value = item.serial || "";
-            document.getElementById("editInventoryNumber").value = item.inventoryNumber || "";
-            document.getElementById("editUnit").value = item.unit || "";
-            document.getElementById("editQuantity").value = item.quantity || 1;
-            document.getElementById("editAmount").value = (item.amount === "" || item.amount === undefined) ? "" : item.amount;
-            document.getElementById("editPoItrNumber").value = item.poItrNumber || "";
-            document.getElementById("editDateIssued").value = item.dateIssued || getTodayIsoDate();
             document.getElementById("editReferenceSep").value = item.referenceSep || "";
+            document.getElementById("editPoItrNumber").value = item.poItrNumber || "";
             document.getElementById("editLotNumber").value = item.lotNumber || "";
             document.getElementById("editDelivery").value = item.delivery || "";
             document.getElementById("editIcsNumber").value = item.icsNumber || "";
+            document.getElementById("editAccountable").value = item.accountable || "";
 
             document.getElementById("editInventoryModal").classList.remove("hidden");
         }
@@ -1479,26 +1629,30 @@
             if (!isAdminUnlocked) return;
 
             const id = document.getElementById("editItemId").value;
-            const accountable = document.getElementById("editAccountable").value.trim();
+            const inventoryNumber = document.getElementById("editInventoryNumber").value.trim();
             const itemName = document.getElementById("editItemName").value.trim();
             const description = document.getElementById("editDescription").value.trim();
             const category = document.getElementById("editCategory").value.trim();
+            const quantity = parseInt(document.getElementById("editQuantity").value, 10) || 1;
+            const rawUnitCost = document.getElementById("editUnitCost").value.trim();
+            const unitCost = rawUnitCost === "" ? "" : (isNaN(Number(rawUnitCost)) ? rawUnitCost : Number(rawUnitCost));
+            const rawEditAmount = document.getElementById("editAmount").value.trim();
+            let amount = rawEditAmount === "" ? "" : (isNaN(Number(rawEditAmount)) ? rawEditAmount : Number(rawEditAmount));
+            if (amount === "" && unitCost !== "" && !isNaN(Number(unitCost))) {
+                amount = Number((quantity * Number(unitCost)).toFixed(2));
+            }
+            const dateIssued = document.getElementById("editDateIssued").value || getTodayIsoDate();
             const brand = document.getElementById("editBrand").value.trim();
             const model = document.getElementById("editModel").value.trim();
             const serial = document.getElementById("editSerial").value.trim();
-            const inventoryNumber = document.getElementById("editInventoryNumber").value.trim();
-            const unit = document.getElementById("editUnit").value.trim();
-            const quantity = parseInt(document.getElementById("editQuantity").value, 10) || 1;
-            const rawEditAmount = document.getElementById("editAmount").value.trim();
-            const amount = rawEditAmount === "" ? "" : (isNaN(Number(rawEditAmount)) ? rawEditAmount : Number(rawEditAmount));
-            const poItrNumber = document.getElementById("editPoItrNumber").value.trim();
-            const dateIssued = document.getElementById("editDateIssued").value || getTodayIsoDate();
             const referenceSep = document.getElementById("editReferenceSep").value.trim();
+            const poItrNumber = document.getElementById("editPoItrNumber").value.trim();
             const lotNumber = document.getElementById("editLotNumber").value.trim();
             const delivery = document.getElementById("editDelivery").value.trim();
             const icsNumber = document.getElementById("editIcsNumber").value.trim();
+            const accountable = document.getElementById("editAccountable").value.trim();
 
-            if (!accountable || !itemName || !category || !inventoryNumber || !unit) {
+            if (!inventoryNumber || !itemName || !category || !accountable) {
                 showToast("Please complete all required fields.", "error");
                 return;
             }
@@ -1516,9 +1670,23 @@
             try {
                 const updatedFields = {
                     id: inventoryNumber,
-                    accountable, itemName, description, category, brand, model,
-                    serial, inventoryNumber, unit, quantity, amount, poItrNumber, dateIssued,
-                    referenceSep, lotNumber, delivery, icsNumber
+                    inventoryNumber,
+                    itemName,
+                    description,
+                    category,
+                    quantity,
+                    unitCost,
+                    amount,
+                    dateIssued,
+                    brand,
+                    model,
+                    serial,
+                    referenceSep,
+                    poItrNumber,
+                    lotNumber,
+                    delivery,
+                    icsNumber,
+                    accountable
                 };
 
                 const nextRecords = sortRecordsLowestInventoryBelow(
@@ -1590,14 +1758,15 @@
                 if (selectedCat && String(rec.category || "").trim().toLowerCase() !== selectedCat) return false;
                 if (!q) return true;
                 return [
-                    rec.accountable, rec.itemName, rec.description, rec.category, rec.brand,
-                    rec.model, rec.serial, rec.inventoryNumber, rec.unit, rec.amount,
-                    rec.poItrNumber, rec.dateIssued, rec.referenceSep, rec.lotNumber,
-                    rec.delivery, rec.icsNumber
+                    rec.inventoryNumber, rec.itemName, rec.description, rec.category,
+                    rec.quantity, rec.unitCost, rec.amount, rec.dateIssued,
+                    rec.brand, rec.model, rec.serial, rec.referenceSep,
+                    rec.poItrNumber, rec.lotNumber, rec.delivery, rec.icsNumber,
+                    rec.accountable
                 ].join(" ").toLowerCase().includes(q);
             });
             if (!filtered.length) {
-                tbody.innerHTML = `<tr><td colspan="17" class="p-8 text-center text-slate-400 text-sm">No inventory records found.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="18" class="p-8 text-center text-slate-400 text-sm">No inventory records found.</td></tr>`;
                 return;
             }
             tbody.innerHTML = filtered.map(rec => `
@@ -1607,7 +1776,7 @@
                     <td class="p-3.5">${escapeHtml(rec.description || "-")}</td>
                     <td class="p-3.5 whitespace-nowrap">${escapeHtml(rec.category || "-")}</td>
                     <td class="p-3.5 font-bold text-sky-700">${escapeHtml(rec.quantity ?? 0)}</td>
-                    <td class="p-3.5">${escapeHtml(rec.unit || "-")}</td>
+                    <td class="p-3.5">${escapeHtml(formatAmountDisplay(rec.unitCost))}</td>
                     <td class="p-3.5">${escapeHtml(formatAmountDisplay(rec.amount))}</td>
                     <td class="p-3.5 whitespace-nowrap">${escapeHtml(rec.dateIssued || "-")}</td>
                     <td class="p-3.5">${escapeHtml(rec.brand || "-")}</td>
@@ -1618,6 +1787,7 @@
                     <td class="p-3.5">${escapeHtml(rec.lotNumber || "-")}</td>
                     <td class="p-3.5">${escapeHtml(rec.delivery || "-")}</td>
                     <td class="p-3.5">${escapeHtml(rec.icsNumber || "-")}</td>
+                    <td class="p-3.5 font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(rec.accountable || "-")}</td>
                     <td class="p-3.5 text-right whitespace-nowrap space-x-1.5">
                         <button type="button" onclick="openEditInventoryModal('${escapeHtml(rec.id)}')" class="px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg text-xs font-semibold transition"><i class="fa-solid fa-pen-to-square mr-1"></i> Edit</button>
                         <button type="button" onclick="deleteInventoryItem('${escapeHtml(rec.id)}')" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-xs font-semibold transition"><i class="fa-solid fa-trash-can mr-1"></i> Delete</button>
