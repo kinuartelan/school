@@ -492,14 +492,14 @@
         };
 
         const CATEGORY_COLORS = [
-            "#0284c7", // sky-600
-            "#10b981", // emerald-500
-            "#8b5cf6", // violet-500
-            "#f59e0b", // amber-500
-            "#ef4444", // red-500
-            "#06b6d4", // cyan-500
-            "#ec4899", // pink-500
-            "#6366f1"  // indigo-500
+            "#0284c7",
+            "#10b981",
+            "#8b5cf6",
+            "#f59e0b",
+            "#ef4444",
+            "#06b6d4",
+            "#ec4899",
+            "#6366f1"
         ];
 
         let inventoryRecords = [];
@@ -558,8 +558,39 @@
             if (val instanceof Date && !isNaN(val.getTime())) {
                 return `${val.getFullYear()}-${String(val.getMonth() + 1).padStart(2, "0")}-${String(val.getDate()).padStart(2, "0")}`;
             }
+
+            if (typeof val === "number" && val > 0) {
+                const date = XLSX.SSF.parse_date_code(val);
+                if (date) {
+                    return `${date.y}-${String(date.m).padStart(2, "0")}-${String(date.d).padStart(2, "0")}`;
+                }
+            }
+
             const str = String(val).trim();
+            if (!str) return "";
             if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+
+            const match = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+            if (match) {
+                let a = Number(match[1]);
+                let b = Number(match[2]);
+                let y = Number(match[3]);
+                if (y < 100) y += 2000;
+
+                let month, day;
+                if (a > 12) {
+                    day = a;
+                    month = b;
+                } else {
+                    month = a;
+                    day = b;
+                }
+
+                if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+                    return `${y}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+                }
+            }
+
             const parsed = new Date(str);
             if (!isNaN(parsed.getTime())) {
                 return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, "0")}-${String(parsed.getDate()).padStart(2, "0")}`;
@@ -571,7 +602,7 @@
             const invA = String((a && a.inventoryNumber) || "").trim();
             const invB = String((b && b.inventoryNumber) || "").trim();
             if (!invA && !invB) return 0;
-            if (!invA) return 1; // empty goes below
+            if (!invA) return 1;
             if (!invB) return -1;
             const cmp = invB.localeCompare(invA, undefined, { numeric: true, sensitivity: "base" });
             return cmp !== 0 ? cmp : String((b && b.id) || "").localeCompare(String((a && a.id) || ""));
@@ -588,43 +619,200 @@
             return num.toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
 
+        // IMPROVED WORKBOOK READER: handles different sheet names, header rows,
+        // capitalization, spacing, alternate column labels, and Excel date formats.
         function parseWorkbookBase64ToRecords(base64Data) {
             if (!base64Data) return [];
-            const workbook = XLSX.read(base64Data, { type: "base64", cellDates: true });
-            const sheetName = workbook.SheetNames.includes("Inventory") ? "Inventory" : workbook.SheetNames[0];
-            if (!sheetName) return [];
-            const worksheet = workbook.Sheets[sheetName];
-            const rows = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
 
-            const parsed = rows.map((row, idx) => {
-                const propertyNumber = String(row["Property Number"] || row["Inventory Number"] || "").trim();
-                const rawTotal = row["Total"] !== undefined ? row["Total"] : row["Amount"];
-                const totalVal = rawTotal === "" || rawTotal === null || rawTotal === undefined
-                    ? ""
-                    : (isNaN(Number(rawTotal)) ? String(rawTotal).trim() : Number(rawTotal));
-                return {
-                    id: propertyNumber || `inv_row_${idx + 1}_${Date.now()}`,
-                    accountable: String(row["Accountable"] || row["Accountable Personnel"] || "").trim(),
-                    itemName: String(row["Item Name"] || "").trim(),
-                    description: String(row["Description"] || "").trim(),
-                    category: String(row["Category"] || "").trim(),
-                    quantity: Number(row["Quantity"] !== undefined ? row["Quantity"] : row["Qty"]) || 0,
-                    unit: String(row["Unit"] || "").trim(),
-                    amount: totalVal,
-                    dateIssued: normalizeExcelDate(row["Arrival"] || row["Date Issued"]),
-                    brand: String(row["Brand"] || "").trim(),
-                    model: String(row["Model"] || "").trim(),
-                    serial: String(row["Serial"] || "").trim(),
-                    referenceSep: String(row["Reference/SEP"] || row["Reference/Sep"] || "").trim(),
-                    poItrNumber: String(row["PO/ITR Number"] || row["PO/ITR No."] || "").trim(),
-                    lotNumber: String(row["Lot Number"] || "").trim(),
-                    delivery: String(row["Delivery"] || "").trim(),
-                    icsNumber: String(row["ICS Number"] || "").trim(),
-                    inventoryNumber: propertyNumber
+            let workbook;
+            try {
+                workbook = XLSX.read(base64Data, {
+                    type: "base64",
+                    cellDates: true,
+                    raw: false
+                });
+            } catch (error) {
+                console.error("Excel workbook parsing error:", error);
+                throw new Error("The kis_inventory.xlsx file could not be read. Make sure it is an actual Excel .xlsx file, not a converted Google Sheets file.");
+            }
+
+            if (!workbook.SheetNames || !workbook.SheetNames.length) {
+                return [];
+            }
+
+            const normalizeHeader = value => String(value ?? "")
+                .trim()
+                .toLowerCase()
+                .replace(/[\s_\-./\\()[\]]/g, "")
+                .replace(/[^a-z0-9]/g, "");
+
+            const aliases = {
+                inventoryNumber: [
+                    "Property Number", "Inventory Number", "Property No.",
+                    "Inventory No.", "Property #", "Item Number"
+                ],
+                accountable: [
+                    "Accountable", "Accountable Personnel", "Accountable Person",
+                    "Accountable Teacher", "Personnel", "Teacher", "Issued To"
+                ],
+                itemName: ["Item Name", "Name of Item", "Particulars", "Item"],
+                description: ["Description", "Item Description", "Specifications"],
+                category: ["Category", "Classification", "Property Category"],
+                quantity: ["Quantity", "Qty", "QTY"],
+                unit: ["Unit", "UOM", "Unit of Measurement"],
+                amount: ["Total", "Amount", "Total Amount", "Cost", "Value"],
+                dateIssued: ["Arrival", "Date Issued", "Date of Arrival", "Date Received"],
+                brand: ["Brand", "Manufacturer"],
+                model: ["Model", "Model Number"],
+                serial: ["Serial", "Serial Number", "Serial No."],
+                referenceSep: ["Reference/SEP", "Reference/Sep", "Reference SEP", "SEP"],
+                poItrNumber: ["PO/ITR Number", "PO/ITR No.", "PO ITR Number", "PO Number", "ITR Number"],
+                lotNumber: ["Lot Number", "Lot No."],
+                delivery: ["Delivery", "Delivery Details"],
+                icsNumber: ["ICS Number", "ICS No.", "Inventory Custodian Slip Number"]
+            };
+
+            const normalizedAliases = {};
+            Object.keys(aliases).forEach(field => {
+                normalizedAliases[field] = aliases[field].map(normalizeHeader);
+            });
+
+            const preferredSheets = [
+                ...workbook.SheetNames.filter(name => normalizeHeader(name) === "inventory"),
+                ...workbook.SheetNames.filter(name => normalizeHeader(name) !== "inventory")
+            ];
+
+            let bestRecords = [];
+            let bestScore = -1;
+
+            for (const sheetName of preferredSheets) {
+                const worksheet = workbook.Sheets[sheetName];
+                if (!worksheet) continue;
+
+                const rows = XLSX.utils.sheet_to_json(worksheet, {
+                    header: 1,
+                    defval: "",
+                    raw: false,
+                    blankrows: false
+                });
+
+                if (!rows || !rows.length) continue;
+
+                let headerIndex = -1;
+                let headerMap = {};
+                let highestHeaderScore = 0;
+
+                // Find the actual column headings even if title rows appear above them.
+                for (let rowIndex = 0; rowIndex < Math.min(rows.length, 50); rowIndex++) {
+                    const candidateMap = {};
+
+                    (rows[rowIndex] || []).forEach((value, columnIndex) => {
+                        const key = normalizeHeader(value);
+                        if (key) candidateMap[key] = columnIndex;
+                    });
+
+                    let score = 0;
+                    Object.values(normalizedAliases).forEach(fieldAliases => {
+                        if (fieldAliases.some(alias => candidateMap[alias] !== undefined)) {
+                            score++;
+                        }
+                    });
+
+                    if (score > highestHeaderScore) {
+                        highestHeaderScore = score;
+                        headerIndex = rowIndex;
+                        headerMap = candidateMap;
+                    }
+                }
+
+                if (headerIndex < 0 || highestHeaderScore < 3) continue;
+
+                const getField = (row, field) => {
+                    for (const alias of normalizedAliases[field]) {
+                        const columnIndex = headerMap[alias];
+                        if (columnIndex !== undefined) {
+                            const value = row[columnIndex];
+                            if (value !== undefined && value !== null) return value;
+                        }
+                    }
+                    return "";
                 };
-            }).filter(r => r.accountable || r.itemName || r.inventoryNumber);
 
-            return sortRecordsLowestInventoryBelow(parsed);
+                const sheetRecords = [];
+
+                for (let rowIndex = headerIndex + 1; rowIndex < rows.length; rowIndex++) {
+                    const row = rows[rowIndex] || [];
+
+                    const propertyNumber = String(getField(row, "inventoryNumber") ?? "").trim();
+                    const accountable = String(getField(row, "accountable") ?? "").trim();
+                    const itemName = String(getField(row, "itemName") ?? "").trim();
+                    const description = String(getField(row, "description") ?? "").trim();
+                    const category = String(getField(row, "category") ?? "").trim();
+
+                    const rawQuantity = String(getField(row, "quantity") ?? "").replace(/,/g, "").trim();
+                    const quantity = rawQuantity === "" ? 0 : (Number(rawQuantity) || 0);
+
+                    const rawAmount = getField(row, "amount");
+                    let amount = "";
+
+                    if (rawAmount !== "" && rawAmount !== null && rawAmount !== undefined) {
+                        const cleanedAmount = String(rawAmount).replace(/[₱,\s]/g, "");
+                        amount = cleanedAmount !== "" && !isNaN(Number(cleanedAmount))
+                            ? Number(cleanedAmount)
+                            : String(rawAmount).trim();
+                    }
+
+                    const rawDate = getField(row, "dateIssued");
+
+                    const record = {
+                        id: propertyNumber || `inv_${normalizeHeader(sheetName)}_${rowIndex + 1}`,
+                        accountable,
+                        itemName,
+                        description,
+                        category,
+                        quantity,
+                        unit: String(getField(row, "unit") ?? "").trim(),
+                        amount,
+                        dateIssued: rawDate ? normalizeExcelDate(rawDate) : "",
+                        brand: String(getField(row, "brand") ?? "").trim(),
+                        model: String(getField(row, "model") ?? "").trim(),
+                        serial: String(getField(row, "serial") ?? "").trim(),
+                        referenceSep: String(getField(row, "referenceSep") ?? "").trim(),
+                        poItrNumber: String(getField(row, "poItrNumber") ?? "").trim(),
+                        lotNumber: String(getField(row, "lotNumber") ?? "").trim(),
+                        delivery: String(getField(row, "delivery") ?? "").trim(),
+                        icsNumber: String(getField(row, "icsNumber") ?? "").trim(),
+                        inventoryNumber: propertyNumber
+                    };
+
+                    if (
+                        record.inventoryNumber ||
+                        record.accountable ||
+                        record.itemName ||
+                        record.description ||
+                        record.category
+                    ) {
+                        sheetRecords.push(record);
+                    }
+                }
+
+                if (sheetRecords.length > bestRecords.length) {
+                    bestRecords = sheetRecords;
+                    bestScore = highestHeaderScore;
+                }
+
+                // Prefer the Inventory worksheet if it contains actual records.
+                if (normalizeHeader(sheetName) === "inventory" && sheetRecords.length) {
+                    return sortRecordsLowestInventoryBelow(sheetRecords);
+                }
+            }
+
+            if (bestRecords.length) {
+                return sortRecordsLowestInventoryBelow(bestRecords);
+            }
+
+            console.warn("No recognizable inventory header row was found in the workbook.");
+            return [];
         }
 
         function populateCategoryDropdown() {
