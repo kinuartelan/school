@@ -94,9 +94,14 @@
                         <h3 class="font-bold text-slate-800 text-base">Issued Items</h3>
                         <p id="publicSearchStatus" class="text-xs text-slate-500"></p>
                     </div>
-                    <span id="publicMatchCountBadge" class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">
-                        0 items
-                    </span>
+                    <div class="flex items-center gap-3">
+                        <a id="publicTeacherExcelDownloadLink" href="#" onclick="downloadSelectedTeacherExcel(event)" class="hidden text-xs font-bold text-emerald-700 hover:text-emerald-800 underline underline-offset-2 whitespace-nowrap">
+                            <i class="fa-solid fa-file-excel mr-1"></i> Download Excel (.xlsx)
+                        </a>
+                        <span id="publicMatchCountBadge" class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">
+                            0 items
+                        </span>
+                    </div>
                 </div>
 
                 <div class="overflow-x-auto">
@@ -1330,31 +1335,77 @@
             renderPublicResultsTable();
         }
 
+        function getSelectedAccountableTeacherName() {
+            const input = document.getElementById("publicTeacherSearchInput");
+            const chosenAccountable = normalizeText(selectedTeacherExact || (input ? input.value : ""));
+            if (!chosenAccountable) return "";
+            const allTeachers = getUniqueAccountableNames();
+            const matchedTeacher = allTeachers.find(t => t.name.toLowerCase() === chosenAccountable.toLowerCase());
+            if (!matchedTeacher && !selectedTeacherExact) return "";
+            return matchedTeacher ? matchedTeacher.name : chosenAccountable;
+        }
+
+        function downloadSelectedTeacherExcel(event) {
+            if (event) event.preventDefault();
+            const displayTeacher = getSelectedAccountableTeacherName();
+            if (!displayTeacher) {
+                showToast("Please select an accountable person first.", "error");
+                return;
+            }
+            const matches = sortRecordsLowestInventoryBelow(inventoryRecords.filter(
+                rec => normalizeText(rec.accountable).toLowerCase() === displayTeacher.toLowerCase()
+            ));
+            if (!matches.length) {
+                showToast(`No issued items found for ${displayTeacher}.`, "error");
+                return;
+            }
+            const rows = matches.map(mapRecordForExcel);
+            const headers = [
+                "Property Number", "Item Name", "Description", "Category", "Quantity",
+                "Unit", "Cost", "Total Cost", "Arrival Date", "Brand", "Model", "Serial",
+                "Reference/Supplier", "PO/ITR Number", "Lot Number", "Delivery", "ICS Number",
+                "Accountable Officer/End User"
+            ];
+            const ws = XLSX.utils.json_to_sheet(rows, { header: headers });
+            ws["!cols"] = [
+                { wch: 22 }, { wch: 24 }, { wch: 32 }, { wch: 18 },
+                { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 14 }, { wch: 14 },
+                { wch: 16 }, { wch: 18 }, { wch: 20 }, { wch: 22 },
+                { wch: 22 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 28 }
+            ];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Issued Items");
+            const safeName = displayTeacher.replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/^_+|_+$/g, "") || "accountable_person";
+            XLSX.writeFile(wb, `${safeName}_inventory.xlsx`);
+            showToast(`Downloaded Excel file for ${displayTeacher}.`, "success");
+        }
+
         function renderPublicResultsTable() {
             const input = document.getElementById("publicTeacherSearchInput");
             const wrapper = document.getElementById("publicResultsWrapper");
             const tbody = document.getElementById("publicResultsTableBody");
             const status = document.getElementById("publicSearchStatus");
             const badge = document.getElementById("publicMatchCountBadge");
+            const dlLink = document.getElementById("publicTeacherExcelDownloadLink");
             if (!input || !wrapper || !tbody) return;
-            const chosenAccountable = normalizeText(selectedTeacherExact || input.value);
-            if (!chosenAccountable) {
+            const displayTeacher = getSelectedAccountableTeacherName();
+            if (!displayTeacher) {
                 wrapper.classList.add("hidden");
                 tbody.innerHTML = "";
+                if (dlLink) dlLink.classList.add("hidden");
                 return;
             }
-            const allTeachers = getUniqueAccountableNames();
-            const matchedTeacher = allTeachers.find(t => t.name.toLowerCase() === chosenAccountable.toLowerCase());
-            if (!matchedTeacher && !selectedTeacherExact) {
-                wrapper.classList.add("hidden");
-                tbody.innerHTML = "";
-                return;
-            }
-            const displayTeacher = matchedTeacher ? matchedTeacher.name : chosenAccountable;
             wrapper.classList.remove("hidden");
             const matches = sortRecordsLowestInventoryBelow(inventoryRecords.filter(
                 rec => normalizeText(rec.accountable).toLowerCase() === displayTeacher.toLowerCase()
             ));
+            if (dlLink) {
+                if (matches.length) {
+                    dlLink.classList.remove("hidden");
+                } else {
+                    dlLink.classList.add("hidden");
+                }
+            }
             badge.textContent = `${matches.length} ${matches.length === 1 ? "item" : "items"}`;
             status.textContent = `Showing items issued to ${displayTeacher}`;
             if (!matches.length) {
