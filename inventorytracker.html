@@ -516,6 +516,10 @@
             }[ch]));
         }
 
+        function normalizePersonName(val) {
+            return String(val ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+        }
+
         function showToast(message, type = "info") {
             const container = document.getElementById("toastContainer");
             if (!container) return;
@@ -619,8 +623,30 @@
             return num.toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
 
-        // IMPROVED WORKBOOK READER: handles different sheet names, header rows,
-        // capitalization, spacing, alternate column labels, and Excel date formats.
+        function expandMergedCellsInRows(worksheet, rows) {
+            const merges = (worksheet && worksheet["!merges"]) || [];
+            if (!merges.length || !rows.length) return rows;
+
+            merges.forEach(range => {
+                if (!range || !range.s || !range.e) return;
+                const topRow = rows[range.s.r];
+                if (!topRow) return;
+                const topValue = topRow[range.s.c];
+                if (topValue === undefined || topValue === null || String(topValue).trim() === "") return;
+
+                for (let r = range.s.r; r <= range.e.r; r++) {
+                    if (!rows[r]) rows[r] = [];
+                    for (let c = range.s.c; c <= range.e.c; c++) {
+                        if (rows[r][c] === undefined || rows[r][c] === null || String(rows[r][c]).trim() === "") {
+                            rows[r][c] = topValue;
+                        }
+                    }
+                }
+            });
+
+            return rows;
+        }
+
         function parseWorkbookBase64ToRecords(base64Data) {
             if (!base64Data) return [];
 
@@ -690,20 +716,21 @@
                 const worksheet = workbook.Sheets[sheetName];
                 if (!worksheet) continue;
 
-                const rows = XLSX.utils.sheet_to_json(worksheet, {
+                const rawRows = XLSX.utils.sheet_to_json(worksheet, {
                     header: 1,
                     defval: "",
                     raw: false,
-                    blankrows: false
+                    blankrows: true
                 });
 
-                if (!rows || !rows.length) continue;
+                if (!rawRows || !rawRows.length) continue;
+
+                const rows = expandMergedCellsInRows(worksheet, rawRows);
 
                 let headerIndex = -1;
                 let headerMap = {};
                 let highestHeaderScore = 0;
 
-                // Find the actual column headings even if title rows appear above them.
                 for (let rowIndex = 0; rowIndex < Math.min(rows.length, 50); rowIndex++) {
                     const candidateMap = {};
 
@@ -744,11 +771,11 @@
                 for (let rowIndex = headerIndex + 1; rowIndex < rows.length; rowIndex++) {
                     const row = rows[rowIndex] || [];
 
-                    const propertyNumber = String(getField(row, "inventoryNumber") ?? "").trim();
-                    const accountable = String(getField(row, "accountable") ?? "").trim();
-                    const itemName = String(getField(row, "itemName") ?? "").trim();
-                    const description = String(getField(row, "description") ?? "").trim();
-                    const category = String(getField(row, "category") ?? "").trim();
+                    const propertyNumber = String(getField(row, "inventoryNumber") ?? "").replace(/\s+/g, " ").trim();
+                    const accountable = String(getField(row, "accountable") ?? "").replace(/\s+/g, " ").trim();
+                    const itemName = String(getField(row, "itemName") ?? "").replace(/\s+/g, " ").trim();
+                    const description = String(getField(row, "description") ?? "").replace(/\s+/g, " ").trim();
+                    const category = String(getField(row, "category") ?? "").replace(/\s+/g, " ").trim();
 
                     const rawQuantity = String(getField(row, "quantity") ?? "").replace(/,/g, "").trim();
                     const quantity = rawQuantity === "" ? 0 : (Number(rawQuantity) || 0);
@@ -802,7 +829,6 @@
                     bestScore = highestHeaderScore;
                 }
 
-                // Prefer the Inventory worksheet if it contains actual records.
                 if (normalizeHeader(sheetName) === "inventory" && sheetRecords.length) {
                     return sortRecordsLowestInventoryBelow(sheetRecords);
                 }
@@ -1216,11 +1242,11 @@
         function getUniqueAccountableNames() {
             const map = new Map();
             inventoryRecords.forEach(rec => {
-                const name = String(rec.accountable || "").trim();
-                if (!name) return;
-                const key = name.toLowerCase();
+                const rawName = String(rec.accountable || "").replace(/\s+/g, " ").trim();
+                if (!rawName) return;
+                const key = normalizePersonName(rawName);
                 if (!map.has(key)) {
-                    map.set(key, { name, count: 0, totalQty: 0 });
+                    map.set(key, { name: rawName, count: 0, totalQty: 0 });
                 }
                 const entry = map.get(key);
                 entry.count += 1;
@@ -1235,7 +1261,7 @@
             if (!input || !dropdown) return;
 
             selectedTeacherExact = "";
-            const query = input.value.trim().toLowerCase();
+            const query = normalizePersonName(input.value);
 
             if (!query) {
                 dropdown.classList.add("hidden");
@@ -1245,7 +1271,7 @@
             }
 
             const allTeachers = getUniqueAccountableNames();
-            const matchingTeachers = allTeachers.filter(t => t.name.toLowerCase().includes(query));
+            const matchingTeachers = allTeachers.filter(t => normalizePersonName(t.name).includes(query));
 
             if (matchingTeachers.length) {
                 dropdown.classList.remove("hidden");
@@ -1288,15 +1314,16 @@
             const status = document.getElementById("publicSearchStatus");
             const badge = document.getElementById("publicMatchCountBadge");
             if (!input || !wrapper || !tbody) return;
-            const chosenAccountable = String(selectedTeacherExact || "").trim();
+            const chosenAccountable = String(selectedTeacherExact || "").replace(/\s+/g, " ").trim();
             if (!chosenAccountable) {
                 wrapper.classList.add("hidden");
                 tbody.innerHTML = "";
                 return;
             }
             wrapper.classList.remove("hidden");
+            const normalizedChosen = normalizePersonName(chosenAccountable);
             const matches = sortRecordsLowestInventoryBelow(inventoryRecords.filter(
-                rec => String(rec.accountable || "").trim().toLowerCase() === chosenAccountable.toLowerCase()
+                rec => normalizePersonName(rec.accountable) === normalizedChosen
             ));
             badge.textContent = `${matches.length} ${matches.length === 1 ? "item" : "items"}`;
             status.textContent = `Showing items issued to ${chosenAccountable}`;
@@ -1569,7 +1596,7 @@
             const totalRecords = inventoryRecords.length;
             const totalQuantity = inventoryRecords.reduce((sum, r) => sum + (Number(r.quantity) || 0), 0);
             const uniqueTeachers = new Set(
-                inventoryRecords.map(r => String(r.accountable || "").trim().toLowerCase()).filter(Boolean)
+                inventoryRecords.map(r => normalizePersonName(r.accountable)).filter(Boolean)
             ).size;
 
             document.getElementById("statTotalRecords").textContent = totalRecords;
