@@ -103,7 +103,7 @@
                     <table class="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead>
                             <tr class="bg-slate-50 text-slate-500 font-semibold text-xs uppercase border-b border-slate-200">
-                                <th class="p-3.5">Property Number</th><th class="p-3.5">Item Name</th><th class="p-3.5">Description</th><th class="p-3.5">Category</th><th class="p-3.5">Quantity</th><th class="p-3.5">Unit</th><th class="p-3.5">Total</th><th class="p-3.5">Arrival</th><th class="p-3.5">Brand</th><th class="p-3.5">Model</th><th class="p-3.5">Serial</th><th class="p-3.5">Reference/SEP</th><th class="p-3.5">PO/ITR Number</th><th class="p-3.5">Lot Number</th><th class="p-3.5">Delivery</th><th class="p-3.5">ICS Number</th></tr>
+                                <th class="p-3.5">Property Number</th><th class="p-3.5">Item Name</th><th class="p-3.5">Description</th><th class="p-3.5">Category</th><th class="p-3.5">Quantity</th><th class="p-3.5">Unit</th><th class="p-3.5">Cost</th><th class="p-3.5">Total Cost</th><th class="p-3.5">Arrival</th><th class="p-3.5">Brand</th><th class="p-3.5">Model</th><th class="p-3.5">Serial</th><th class="p-3.5">Reference/Supplier</th><th class="p-3.5">PO/ITR Number</th><th class="p-3.5">Lot Number</th><th class="p-3.5">Delivery</th><th class="p-3.5">ICS Number</th></tr>
                         </thead>
                         <tbody id="publicResultsTableBody" class="divide-y divide-slate-100"></tbody>
                     </table>
@@ -229,7 +229,12 @@
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
                     <div>
-                        <label for="inputAmount" class="block text-xs font-bold uppercase text-slate-600 mb-1">Total</label>
+                        <label for="inputCost" class="block text-xs font-bold uppercase text-slate-600 mb-1">Cost</label>
+                        <input type="number" id="inputCost" min="0" step="0.01" placeholder="e.g., 1760.00"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="inputAmount" class="block text-xs font-bold uppercase text-slate-600 mb-1">Total Cost</label>
                         <input type="number" id="inputAmount" min="0" step="0.01" placeholder="e.g., 15000.00"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
@@ -254,8 +259,8 @@
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
                     <div>
-                        <label for="inputReferenceSep" class="block text-xs font-bold uppercase text-slate-600 mb-1">Reference/SEP</label>
-                        <input type="text" id="inputReferenceSep" placeholder="Reference/SEP"
+                        <label for="inputReferenceSep" class="block text-xs font-bold uppercase text-slate-600 mb-1">Reference/Supplier</label>
+                        <input type="text" id="inputReferenceSep" placeholder="Reference/Supplier"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
                     <div>
@@ -316,7 +321,7 @@
                     <table class="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead>
                             <tr class="bg-slate-50 text-slate-500 font-semibold text-xs uppercase border-b border-slate-200">
-                                <th class="p-3.5">Property Number</th><th class="p-3.5">Item Name</th><th class="p-3.5">Description</th><th class="p-3.5">Category</th><th class="p-3.5">Quantity</th><th class="p-3.5">Unit</th><th class="p-3.5">Total</th><th class="p-3.5">Arrival</th><th class="p-3.5">Brand</th><th class="p-3.5">Model</th><th class="p-3.5">Serial</th><th class="p-3.5">Reference/SEP</th><th class="p-3.5">PO/ITR Number</th><th class="p-3.5">Lot Number</th><th class="p-3.5">Delivery</th><th class="p-3.5">ICS Number</th><th class="p-3.5 text-right">Actions</th>
+                                <th class="p-3.5">Property Number</th><th class="p-3.5">Item Name</th><th class="p-3.5">Description</th><th class="p-3.5">Category</th><th class="p-3.5">Quantity</th><th class="p-3.5">Unit</th><th class="p-3.5">Cost</th><th class="p-3.5">Total Cost</th><th class="p-3.5">Arrival</th><th class="p-3.5">Brand</th><th class="p-3.5">Model</th><th class="p-3.5">Serial</th><th class="p-3.5">Reference/Supplier</th><th class="p-3.5">PO/ITR Number</th><th class="p-3.5">Lot Number</th><th class="p-3.5">Delivery</th><th class="p-3.5">ICS Number</th><th class="p-3.5 text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="adminInventoryTableBody" class="divide-y divide-slate-100"></tbody>
@@ -419,7 +424,12 @@
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
                     <div>
-                        <label for="editAmount" class="block text-xs font-bold uppercase text-slate-600 mb-1">Total</label>
+                        <label for="editCost" class="block text-xs font-bold uppercase text-slate-600 mb-1">Cost</label>
+                        <input type="number" id="editCost" min="0" step="0.01"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="editAmount" class="block text-xs font-bold uppercase text-slate-600 mb-1">Total Cost</label>
                         <input type="number" id="editAmount" min="0" step="0.01"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
@@ -444,7 +454,7 @@
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
                     <div>
-                        <label for="editReferenceSep" class="block text-xs font-bold uppercase text-slate-600 mb-1">Reference/SEP</label>
+                        <label for="editReferenceSep" class="block text-xs font-bold uppercase text-slate-600 mb-1">Reference/Supplier</label>
                         <input type="text" id="editReferenceSep"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
@@ -516,8 +526,8 @@
             }[ch]));
         }
 
-        function normalizePersonName(val) {
-            return String(val ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+        function normalizeText(val) {
+            return String(val ?? "").replace(/\s+/g, " ").trim();
         }
 
         function showToast(message, type = "info") {
@@ -624,27 +634,33 @@
         }
 
         function expandMergedCellsInRows(worksheet, rows) {
-            const merges = (worksheet && worksheet["!merges"]) || [];
-            if (!merges.length || !rows.length) return rows;
-
-            merges.forEach(range => {
+            if (!worksheet || !Array.isArray(worksheet["!merges"]) || !Array.isArray(rows)) {
+                return rows;
+            }
+            worksheet["!merges"].forEach(range => {
                 if (!range || !range.s || !range.e) return;
                 const topRow = rows[range.s.r];
-                if (!topRow) return;
-                const topValue = topRow[range.s.c];
-                if (topValue === undefined || topValue === null || String(topValue).trim() === "") return;
-
+                const topVal = topRow ? topRow[range.s.c] : "";
+                if (topVal === undefined || topVal === null || String(topVal).trim() === "") return;
                 for (let r = range.s.r; r <= range.e.r; r++) {
                     if (!rows[r]) rows[r] = [];
                     for (let c = range.s.c; c <= range.e.c; c++) {
+                        if (r === range.s.r && c === range.s.c) continue;
                         if (rows[r][c] === undefined || rows[r][c] === null || String(rows[r][c]).trim() === "") {
-                            rows[r][c] = topValue;
+                            rows[r][c] = topVal;
                         }
                     }
                 }
             });
-
             return rows;
+        }
+
+        function parseNumberOrText(rawVal) {
+            if (rawVal === "" || rawVal === null || rawVal === undefined) return "";
+            const cleaned = String(rawVal).replace(/[₱,\s]/g, "");
+            return cleaned !== "" && !isNaN(Number(cleaned))
+                ? Number(cleaned)
+                : normalizeText(rawVal);
         }
 
         function parseWorkbookBase64ToRecords(base64Data) {
@@ -679,20 +695,21 @@
                 ],
                 accountable: [
                     "Accountable", "Accountable Personnel", "Accountable Person",
-                    "Accountable Teacher", "Accountable Officer / End User",
-                    "Accountable Officer", "End User", "Personnel", "Teacher", "Issued To"
+                    "Accountable Officer / End User", "Accountable Officer", "End User",
+                    "Accountable Teacher", "Personnel", "Teacher", "Issued To"
                 ],
                 itemName: ["Item Name", "Name of Item", "Particulars", "Item"],
                 description: ["Description", "Item Description", "Specifications"],
                 category: ["Category", "Classification", "Property Category"],
                 quantity: ["Quantity", "Qty", "QTY"],
-                unit: ["Unit", "UOM", "Unit of Measurement"],
-                amount: ["Total", "Total Cost", "Amount", "Total Amount", "Cost", "Value"],
+                unit: ["Unit", "UOM", "Unit of Measurement", "Unit Measure"],
+                cost: ["Cost", "Unit Cost", "Unit Price", "Cost per Unit", "Price"],
+                amount: ["Total Cost", "Total", "Amount", "Total Amount", "Value"],
                 dateIssued: ["Arrival", "Arrival Date", "Date Issued", "Date of Arrival", "Date Received"],
                 brand: ["Brand", "Manufacturer"],
                 model: ["Model", "Model Number"],
                 serial: ["Serial", "Serial Number", "Serial No."],
-                referenceSep: ["Reference/SEP", "Reference/Sep", "Reference SEP", "Reference", "SEP"],
+                referenceSep: ["Reference/Supplier", "Reference / Supplier", "Reference Supplier", "Supplier", "Reference", "Reference/SEP", "SEP"],
                 poItrNumber: ["PO/ITR Number", "PO/ITR No.", "PO ITR Number", "PO Number", "ITR Number"],
                 lotNumber: ["Lot Number", "Lot No."],
                 delivery: ["Delivery", "Delivery Receipt", "Delivery Details"],
@@ -720,12 +737,12 @@
                     header: 1,
                     defval: "",
                     raw: false,
-                    blankrows: true
+                    blankrows: false
                 });
 
-                if (!rawRows || !rawRows.length) continue;
-
                 const rows = expandMergedCellsInRows(worksheet, rawRows);
+
+                if (!rows || !rows.length) continue;
 
                 let headerIndex = -1;
                 let headerMap = {};
@@ -771,25 +788,18 @@
                 for (let rowIndex = headerIndex + 1; rowIndex < rows.length; rowIndex++) {
                     const row = rows[rowIndex] || [];
 
-                    const propertyNumber = String(getField(row, "inventoryNumber") ?? "").replace(/\s+/g, " ").trim();
-                    const accountable = String(getField(row, "accountable") ?? "").replace(/\s+/g, " ").trim();
-                    const itemName = String(getField(row, "itemName") ?? "").replace(/\s+/g, " ").trim();
-                    const description = String(getField(row, "description") ?? "").replace(/\s+/g, " ").trim();
-                    const category = String(getField(row, "category") ?? "").replace(/\s+/g, " ").trim();
+                    const propertyNumber = normalizeText(getField(row, "inventoryNumber"));
+                    const accountable = normalizeText(getField(row, "accountable"));
+                    const itemName = normalizeText(getField(row, "itemName"));
+                    const description = normalizeText(getField(row, "description"));
+                    const category = normalizeText(getField(row, "category"));
 
                     const rawQuantity = String(getField(row, "quantity") ?? "").replace(/,/g, "").trim();
                     const quantity = rawQuantity === "" ? 0 : (Number(rawQuantity) || 0);
 
-                    const rawAmount = getField(row, "amount");
-                    let amount = "";
-
-                    if (rawAmount !== "" && rawAmount !== null && rawAmount !== undefined) {
-                        const cleanedAmount = String(rawAmount).replace(/[₱,\s]/g, "");
-                        amount = cleanedAmount !== "" && !isNaN(Number(cleanedAmount))
-                            ? Number(cleanedAmount)
-                            : String(rawAmount).trim();
-                    }
-
+                    const unit = normalizeText(getField(row, "unit"));
+                    const cost = parseNumberOrText(getField(row, "cost"));
+                    const amount = parseNumberOrText(getField(row, "amount"));
                     const rawDate = getField(row, "dateIssued");
 
                     const record = {
@@ -799,17 +809,18 @@
                         description,
                         category,
                         quantity,
-                        unit: String(getField(row, "unit") ?? "").trim(),
+                        unit,
+                        cost,
                         amount,
                         dateIssued: rawDate ? normalizeExcelDate(rawDate) : "",
-                        brand: String(getField(row, "brand") ?? "").trim(),
-                        model: String(getField(row, "model") ?? "").trim(),
-                        serial: String(getField(row, "serial") ?? "").trim(),
-                        referenceSep: String(getField(row, "referenceSep") ?? "").trim(),
-                        poItrNumber: String(getField(row, "poItrNumber") ?? "").trim(),
-                        lotNumber: String(getField(row, "lotNumber") ?? "").trim(),
-                        delivery: String(getField(row, "delivery") ?? "").trim(),
-                        icsNumber: String(getField(row, "icsNumber") ?? "").trim(),
+                        brand: normalizeText(getField(row, "brand")),
+                        model: normalizeText(getField(row, "model")),
+                        serial: normalizeText(getField(row, "serial")),
+                        referenceSep: normalizeText(getField(row, "referenceSep")),
+                        poItrNumber: normalizeText(getField(row, "poItrNumber")),
+                        lotNumber: normalizeText(getField(row, "lotNumber")),
+                        delivery: normalizeText(getField(row, "delivery")),
+                        icsNumber: normalizeText(getField(row, "icsNumber")),
                         inventoryNumber: propertyNumber
                     };
 
@@ -1029,10 +1040,7 @@
                 if (result.fileBase64) {
                     inventoryRecords = parseWorkbookBase64ToRecords(result.fileBase64);
                 } else if (Array.isArray(result.records)) {
-                    inventoryRecords = result.records.map((rec, index) => ({
-                        ...rec,
-                        id: rec.id || `inv_record_${index + 1}`
-                    }));
+                    inventoryRecords = result.records;
                 } else {
                     inventoryRecords = [];
                 }
@@ -1054,6 +1062,9 @@
         }
 
         function mapRecordForExcel(rec) {
+            const cost = (rec.cost === "" || rec.cost === null || rec.cost === undefined)
+                ? ""
+                : (isNaN(Number(rec.cost)) ? rec.cost : Number(rec.cost));
             const total = (rec.amount === "" || rec.amount === null || rec.amount === undefined)
                 ? ""
                 : (isNaN(Number(rec.amount)) ? rec.amount : Number(rec.amount));
@@ -1064,12 +1075,13 @@
                 "Category": rec.category || "",
                 "Quantity": Number(rec.quantity) || 0,
                 "Unit": rec.unit || "",
-                "Total": total,
-                "Arrival": rec.dateIssued || "",
+                "Cost": cost,
+                "Total Cost": total,
+                "Arrival Date": rec.dateIssued || "",
                 "Brand": rec.brand || "",
                 "Model": rec.model || "",
                 "Serial": rec.serial || "",
-                "Reference/SEP": rec.referenceSep || "",
+                "Reference/Supplier": rec.referenceSep || "",
                 "PO/ITR Number": rec.poItrNumber || "",
                 "Lot Number": rec.lotNumber || "",
                 "Delivery": rec.delivery || "",
@@ -1083,18 +1095,18 @@
             const rows = sorted.map(mapRecordForExcel);
             const headers = [
                 "Property Number", "Item Name", "Description", "Category", "Quantity",
-                "Unit", "Total", "Arrival", "Brand", "Model", "Serial",
-                "Reference/SEP", "PO/ITR Number", "Lot Number", "Delivery", "ICS Number",
+                "Unit", "Cost", "Total Cost", "Arrival Date", "Brand", "Model", "Serial",
+                "Reference/Supplier", "PO/ITR Number", "Lot Number", "Delivery", "ICS Number",
                 "Accountable"
             ];
             const worksheet = XLSX.utils.json_to_sheet(rows.length ? rows : [Object.fromEntries(headers.map(h => [h, ""]))], { header: headers });
             worksheet["!cols"] = [
                 { wch: 22 }, { wch: 24 }, { wch: 32 }, { wch: 18 },
-                { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 14 },
-                { wch: 16 }, { wch: 18 }, { wch: 20 }, { wch: 20 },
+                { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 14 }, { wch: 14 },
+                { wch: 16 }, { wch: 18 }, { wch: 20 }, { wch: 22 },
                 { wch: 22 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 24 }
             ];
-            worksheet["!cols"][16] = { wch: 24, hidden: true };
+            worksheet["!cols"][17] = { wch: 24, hidden: true };
             const workbook = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(workbook, worksheet, "Inventory");
             return XLSX.write(workbook, { bookType: "xlsx", type: "base64" });
@@ -1141,15 +1153,15 @@
             const rows = sortRecordsLowestInventoryBelow(inventoryRecords).map(mapRecordForExcel);
             const headers = [
                 "Property Number", "Item Name", "Description", "Category", "Quantity",
-                "Unit", "Total", "Arrival", "Brand", "Model", "Serial",
-                "Reference/SEP", "PO/ITR Number", "Lot Number", "Delivery", "ICS Number",
+                "Unit", "Cost", "Total Cost", "Arrival Date", "Brand", "Model", "Serial",
+                "Reference/Supplier", "PO/ITR Number", "Lot Number", "Delivery", "ICS Number",
                 "Accountable"
             ];
             const ws = XLSX.utils.json_to_sheet(rows.length ? rows : [Object.fromEntries(headers.map(h => [h, ""]))], { header: headers });
             ws["!cols"] = [
                 { wch: 22 }, { wch: 24 }, { wch: 32 }, { wch: 18 },
-                { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 14 },
-                { wch: 16 }, { wch: 18 }, { wch: 20 }, { wch: 20 },
+                { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 14 }, { wch: 14 },
+                { wch: 16 }, { wch: 18 }, { wch: 20 }, { wch: 22 },
                 { wch: 22 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 24, hidden: true }
             ];
             const wb = XLSX.utils.book_new();
@@ -1242,11 +1254,11 @@
         function getUniqueAccountableNames() {
             const map = new Map();
             inventoryRecords.forEach(rec => {
-                const rawName = String(rec.accountable || "").replace(/\s+/g, " ").trim();
-                if (!rawName) return;
-                const key = normalizePersonName(rawName);
+                const name = normalizeText(rec.accountable);
+                if (!name) return;
+                const key = name.toLowerCase();
                 if (!map.has(key)) {
-                    map.set(key, { name: rawName, count: 0, totalQty: 0 });
+                    map.set(key, { name, count: 0, totalQty: 0 });
                 }
                 const entry = map.get(key);
                 entry.count += 1;
@@ -1261,7 +1273,7 @@
             if (!input || !dropdown) return;
 
             selectedTeacherExact = "";
-            const query = normalizePersonName(input.value);
+            const query = normalizeText(input.value).toLowerCase();
 
             if (!query) {
                 dropdown.classList.add("hidden");
@@ -1271,7 +1283,12 @@
             }
 
             const allTeachers = getUniqueAccountableNames();
-            const matchingTeachers = allTeachers.filter(t => normalizePersonName(t.name).includes(query));
+            const exactMatch = allTeachers.find(t => t.name.toLowerCase() === query);
+            if (exactMatch) {
+                selectedTeacherExact = exactMatch.name;
+            }
+
+            const matchingTeachers = allTeachers.filter(t => t.name.toLowerCase().includes(query));
 
             if (matchingTeachers.length) {
                 dropdown.classList.remove("hidden");
@@ -1314,21 +1331,28 @@
             const status = document.getElementById("publicSearchStatus");
             const badge = document.getElementById("publicMatchCountBadge");
             if (!input || !wrapper || !tbody) return;
-            const chosenAccountable = String(selectedTeacherExact || "").replace(/\s+/g, " ").trim();
+            const chosenAccountable = normalizeText(selectedTeacherExact || input.value);
             if (!chosenAccountable) {
                 wrapper.classList.add("hidden");
                 tbody.innerHTML = "";
                 return;
             }
+            const allTeachers = getUniqueAccountableNames();
+            const matchedTeacher = allTeachers.find(t => t.name.toLowerCase() === chosenAccountable.toLowerCase());
+            if (!matchedTeacher && !selectedTeacherExact) {
+                wrapper.classList.add("hidden");
+                tbody.innerHTML = "";
+                return;
+            }
+            const displayTeacher = matchedTeacher ? matchedTeacher.name : chosenAccountable;
             wrapper.classList.remove("hidden");
-            const normalizedChosen = normalizePersonName(chosenAccountable);
             const matches = sortRecordsLowestInventoryBelow(inventoryRecords.filter(
-                rec => normalizePersonName(rec.accountable) === normalizedChosen
+                rec => normalizeText(rec.accountable).toLowerCase() === displayTeacher.toLowerCase()
             ));
             badge.textContent = `${matches.length} ${matches.length === 1 ? "item" : "items"}`;
-            status.textContent = `Showing items issued to ${chosenAccountable}`;
+            status.textContent = `Showing items issued to ${displayTeacher}`;
             if (!matches.length) {
-                tbody.innerHTML = `<tr><td colspan="16" class="p-8 text-center text-slate-400 text-sm">No issued items found for "<strong>${escapeHtml(chosenAccountable)}</strong>".</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="17" class="p-8 text-center text-slate-400 text-sm">No issued items found for "<strong>${escapeHtml(displayTeacher)}</strong>".</td></tr>`;
                 return;
             }
             tbody.innerHTML = matches.map(rec => `
@@ -1339,6 +1363,7 @@
                     <td class="p-3.5 whitespace-nowrap">${escapeHtml(rec.category || "-")}</td>
                     <td class="p-3.5">${escapeHtml(rec.quantity ?? 0)}</td>
                     <td class="p-3.5">${escapeHtml(rec.unit || "-")}</td>
+                    <td class="p-3.5">${escapeHtml(formatAmountDisplay(rec.cost))}</td>
                     <td class="p-3.5">${escapeHtml(formatAmountDisplay(rec.amount))}</td>
                     <td class="p-3.5 whitespace-nowrap">${escapeHtml(rec.dateIssued || "-")}</td>
                     <td class="p-3.5">${escapeHtml(rec.brand || "-")}</td>
@@ -1393,8 +1418,8 @@
             const inventoryNumber = document.getElementById("inputInventoryNumber").value.trim();
             const unit = document.getElementById("inputUnit").value.trim();
             const quantity = parseInt(document.getElementById("inputQuantity").value, 10) || 1;
-            const rawAmount = document.getElementById("inputAmount").value.trim();
-            const amount = rawAmount === "" ? "" : (isNaN(Number(rawAmount)) ? rawAmount : Number(rawAmount));
+            const cost = parseNumberOrText(document.getElementById("inputCost").value.trim());
+            const amount = parseNumberOrText(document.getElementById("inputAmount").value.trim());
             const poItrNumber = document.getElementById("inputPoItrNumber").value.trim();
             const dateIssued = document.getElementById("inputDateIssued").value || getTodayIsoDate();
             const referenceSep = document.getElementById("inputReferenceSep").value.trim();
@@ -1431,6 +1456,7 @@
                     inventoryNumber,
                     unit,
                     quantity,
+                    cost,
                     amount,
                     poItrNumber,
                     dateIssued,
@@ -1482,6 +1508,7 @@
             document.getElementById("editInventoryNumber").value = item.inventoryNumber || "";
             document.getElementById("editUnit").value = item.unit || "";
             document.getElementById("editQuantity").value = item.quantity || 1;
+            document.getElementById("editCost").value = (item.cost === "" || item.cost === undefined) ? "" : item.cost;
             document.getElementById("editAmount").value = (item.amount === "" || item.amount === undefined) ? "" : item.amount;
             document.getElementById("editPoItrNumber").value = item.poItrNumber || "";
             document.getElementById("editDateIssued").value = item.dateIssued || getTodayIsoDate();
@@ -1512,8 +1539,8 @@
             const inventoryNumber = document.getElementById("editInventoryNumber").value.trim();
             const unit = document.getElementById("editUnit").value.trim();
             const quantity = parseInt(document.getElementById("editQuantity").value, 10) || 1;
-            const rawEditAmount = document.getElementById("editAmount").value.trim();
-            const amount = rawEditAmount === "" ? "" : (isNaN(Number(rawEditAmount)) ? rawEditAmount : Number(rawEditAmount));
+            const cost = parseNumberOrText(document.getElementById("editCost").value.trim());
+            const amount = parseNumberOrText(document.getElementById("editAmount").value.trim());
             const poItrNumber = document.getElementById("editPoItrNumber").value.trim();
             const dateIssued = document.getElementById("editDateIssued").value || getTodayIsoDate();
             const referenceSep = document.getElementById("editReferenceSep").value.trim();
@@ -1540,7 +1567,8 @@
                 const updatedFields = {
                     id,
                     accountable, itemName, description, category, brand, model,
-                    serial, inventoryNumber, unit, quantity, amount, poItrNumber, dateIssued,
+                    serial, inventoryNumber, unit, quantity,
+                    cost, amount, poItrNumber, dateIssued,
                     referenceSep, lotNumber, delivery, icsNumber
                 };
 
@@ -1596,7 +1624,7 @@
             const totalRecords = inventoryRecords.length;
             const totalQuantity = inventoryRecords.reduce((sum, r) => sum + (Number(r.quantity) || 0), 0);
             const uniqueTeachers = new Set(
-                inventoryRecords.map(r => normalizePersonName(r.accountable)).filter(Boolean)
+                inventoryRecords.map(r => String(r.accountable || "").trim().toLowerCase()).filter(Boolean)
             ).size;
 
             document.getElementById("statTotalRecords").textContent = totalRecords;
@@ -1614,13 +1642,13 @@
                 if (!q) return true;
                 return [
                     rec.accountable, rec.itemName, rec.description, rec.category, rec.brand,
-                    rec.model, rec.serial, rec.inventoryNumber, rec.unit, rec.amount,
+                    rec.model, rec.serial, rec.inventoryNumber, rec.unit, rec.cost, rec.amount,
                     rec.poItrNumber, rec.dateIssued, rec.referenceSep, rec.lotNumber,
                     rec.delivery, rec.icsNumber
                 ].join(" ").toLowerCase().includes(q);
             });
             if (!filtered.length) {
-                tbody.innerHTML = `<tr><td colspan="17" class="p-8 text-center text-slate-400 text-sm">No inventory records found.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="18" class="p-8 text-center text-slate-400 text-sm">No inventory records found.</td></tr>`;
                 return;
             }
             tbody.innerHTML = filtered.map(rec => `
@@ -1631,6 +1659,7 @@
                     <td class="p-3.5 whitespace-nowrap">${escapeHtml(rec.category || "-")}</td>
                     <td class="p-3.5 font-bold text-sky-700">${escapeHtml(rec.quantity ?? 0)}</td>
                     <td class="p-3.5">${escapeHtml(rec.unit || "-")}</td>
+                    <td class="p-3.5">${escapeHtml(formatAmountDisplay(rec.cost))}</td>
                     <td class="p-3.5">${escapeHtml(formatAmountDisplay(rec.amount))}</td>
                     <td class="p-3.5 whitespace-nowrap">${escapeHtml(rec.dateIssued || "-")}</td>
                     <td class="p-3.5">${escapeHtml(rec.brand || "-")}</td>
