@@ -198,110 +198,89 @@
                         <input type="text" id="inputAccountable" list="dlAccountable" required placeholder="e.g., Maria Santos"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
-
+                    <div>
+                        <label for="inputInventoryNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">Property Number <span class="text-rose-600">*</span></label>
+                        <input type="text" id="inputInventoryNumber" list="dlInventoryNumber" required placeholder="e.g., KIS-PROP-2026-001"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
                     <div>
                         <label for="inputItemName" class="block text-xs font-bold uppercase text-slate-600 mb-1">Item Name <span class="text-rose-600">*</span></label>
                         <input type="text" id="inputItemName" list="dlItemName" required placeholder="e.g., Laptop / Projector / Chair"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
-
+                    <div>
+                        <label for="inputDescription" class="block text-xs font-bold uppercase text-slate-600 mb-1">Description</label>
+                        <input type="text" id="inputDescription" list="dlDescription" placeholder="e.g., Classroom multimedia projector"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
                     <div>
                         <label for="inputCategory" class="block text-xs font-bold uppercase text-slate-600 mb-1">Category <span class="text-rose-600">*</span></label>
                         <input type="text" id="inputCategory" list="dlCategory" required placeholder="e.g., ICT Equipment / Furniture"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
-
                     <div>
-                        <label for="inputBrand" class="block text-xs font-bold uppercase text-slate-600 mb-1">Brand</label>
-                        <input type="text" id="inputBrand" list="dlBrand" placeholder="e.g., Epson / HP / Brother"
+                        <label for="inputQuantity" class="block text-xs font-bold uppercase text-slate-600 mb-1">Quantity <span class="text-rose-600">*</span></label>
+                        <input type="number" id="inputQuantity" min="1" step="1" value="1" required
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
-
-                    <div>
-                        <label for="inputModel" class="block text-xs font-bold uppercase text-slate-600 mb-1">Model</label>
-                        <input type="text" id="inputModel" list="dlModel" placeholder="e.g., EB-X51 / ProBook 450"
-                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                    </div>
-
-                    <div>
-                        <label for="inputSerial" class="block text-xs font-bold uppercase text-slate-600 mb-1">Serial <span class="text-slate-400 font-normal lowercase">(unique if provided)</span></label>
-                        <input type="text" id="inputSerial" list="dlSerial" placeholder="e.g., SN-99887766"
-                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
-                    </div>
-
-                    <div>
-                        <label for="inputInventoryNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">Property Number <span class="text-rose-600">*</span> <span class="text-slate-400 font-normal lowercase">(unique)</span></label>
-                        <input type="text" id="inputInventoryNumber" list="dlInventoryNumber" required placeholder="e.g., KIS-PROP-2026-001"
-                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
-                    </div>
-
                     <div>
                         <label for="inputUnit" class="block text-xs font-bold uppercase text-slate-600 mb-1">Unit <span class="text-rose-600">*</span></label>
                         <input type="text" id="inputUnit" list="dlUnit" required placeholder="e.g., unit / pc / set / box"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
-
-                    <div>
-                        <label for="inputQuantity" class="block text-xs font-bold uppercase text-slate-600 mb-1">Quantity <span class="text-rose-600">*</span></label>
-                        <input type="number" id="inputQuantity" required min="1" step="1" value="1"
-                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                    </div>
-
                     <div>
                         <label for="inputAmount" class="block text-xs font-bold uppercase text-slate-600 mb-1">Total</label>
                         <input type="number" id="inputAmount" min="0" step="0.01" placeholder="e.g., 15000.00"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
-
                     <div>
-                        <label for="inputPoItrNumber"                    <div>
+                        <label for="inputDateIssued" class="block text-xs font-bold uppercase text-slate-600 mb-1">Arrival</label>
+                        <input type="date" id="inputDateIssued"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="inputBrand" class="block text-xs font-bold uppercase text-slate-600 mb-1">Brand</label>
+                        <input type="text" id="inputBrand" list="dlBrand" placeholder="e.g., Epson / HP / Brother"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="inputModel" class="block text-xs font-bold uppercase text-slate-600 mb-1">Model</label>
+                        <input type="text" id="inputModel" list="dlModel" placeholder="e.g., EB-X51 / ProBook 450"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="inputSerial" class="block text-xs font-bold uppercase text-slate-600 mb-1">Serial</label>
+                        <input type="text" id="inputSerial" list="dlSerial" placeholder="e.g., SN-99887766"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <div>
                         <label for="inputReferenceSep" class="block text-xs font-bold uppercase text-slate-600 mb-1">Reference/SEP</label>
                         <input type="text" id="inputReferenceSep" placeholder="Reference/SEP"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
-
+                    <div>
+                        <label for="inputPoItrNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">PO/ITR Number</label>
+                        <input type="text" id="inputPoItrNumber" list="dlPoItrNumber" placeholder="e.g., PO-2026-014 / ITR-2026-009"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
                     <div>
                         <label for="inputLotNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">Lot Number</label>
                         <input type="text" id="inputLotNumber" placeholder="Lot Number"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
-
                     <div>
                         <label for="inputDelivery" class="block text-xs font-bold uppercase text-slate-600 mb-1">Delivery</label>
                         <input type="text" id="inputDelivery" placeholder="Delivery details/date"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
-
                     <div>
                         <label for="inputIcsNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">ICS Number</label>
                         <input type="text" id="inputIcsNumber" placeholder="ICS Number"
                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                     </div>
-
- class="block text-xs font-bold uppercase text-slate-600 mb-1">PO/ITR Number</label>
-                        <input type="text" id="inputPoItrNumber" list="dlPoItrNumber" placeholder="e.g., PO-2026-014 / ITR-2026-009"
-                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
-                    </div>
-
-                    <div>
-                        <label for="inputDateIssued" class="block text-xs font-bold uppercase text-slate-600 mb-1">Arrival <span class="text-rose-600">*</span></label>
-                        <input type="date" id="inputDateIssued" required
-                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                    </div>
-
-                    <div class="sm:col-span-2">
-                        <label for="inputDescription" class="block text-xs font-bold uppercase text-slate-600 mb-1">Description</label>
-                        <input type="text" id="inputDescription" list="dlDescription" placeholder="e.g., Classroom multimedia projector with HDMI cable and remote"
-                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                    </div>
-
                     <div class="sm:col-span-2 lg:col-span-3 flex justify-end gap-2 pt-2">
-                        <button type="reset" onclick="setDefaultIssueDate()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
-                            Clear
-                        </button>
-                        <button type="submit" id="saveInventoryBtn" class="px-6 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-sky-500/25 transition">
-                            <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save to Google Drive
-                        </button>
+                        <button type="reset" onclick="setDefaultIssueDate()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">Clear</button>
+                        <button type="submit" id="saveInventoryBtn" class="px-6 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-sky-500/25 transition"><i class="fa-solid fa-floppy-disk mr-1.5"></i> Save to Google Drive</button>
                     </div>
                 </form>
             </div>
@@ -404,109 +383,91 @@
 
             <form onsubmit="handleUpdateInventoryItem(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <input type="hidden" id="editItemId">
-
-                <div>
-                    <label for="editAccountable" class="block text-xs font-bold uppercase text-slate-600 mb-1">Accountable Personnel <span class="text-rose-600">*</span></label>
-                    <input type="text" id="editAccountable" list="dlAccountable" required
-                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                </div>
-
-                <div>
-                    <label for="editItemName" class="block text-xs font-bold uppercase text-slate-600 mb-1">Item Name <span class="text-rose-600">*</span></label>
-                    <input type="text" id="editItemName" list="dlItemName" required
-                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                </div>
-
-                <div>
-                    <label for="editCategory" class="block text-xs font-bold uppercase text-slate-600 mb-1">Category <span class="text-rose-600">*</span></label>
-                    <input type="text" id="editCategory" list="dlCategory" required
-                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                </div>
-
-                <div>
-                    <label for="editBrand" class="block text-xs font-bold uppercase text-slate-600 mb-1">Brand</label>
-                    <input type="text" id="editBrand" list="dlBrand"
-                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                </div>
-
-                <div>
-                    <label for="editModel" class="block text-xs font-bold uppercase text-slate-600 mb-1">Model</label>
-                    <input type="text" id="editModel" list="dlModel"
-                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                </div>
-
-                <div>
-                    <label for="editSerial" class="block text-xs font-bold uppercase text-slate-600 mb-1">Serial <span class="text-slate-400 font-normal lowercase">(unique if provided)</span></label>
-                    <input type="text" id="editSerial" list="dlSerial"
-                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
-                </div>
-
-                <div>
-                    <label for="editInventoryNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">Property Number <span class="text-rose-600">*</span> <span class="text-slate-400 font-normal lowercase">(unique)</span></label>
-                    <input type="text" id="editInventoryNumber" list="dlInventoryNumber" required
-                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
-                </div>
-
-                <div>
-                    <label for="editUnit" class="block text-xs font-bold uppercase text-slate-600 mb-1">Unit <span class="text-rose-600">*</span></label>
-                    <input type="text" id="editUnit" list="dlUnit" required
-                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                </div>
-
-                <div>
-                    <label for="editQuantity" class="block text-xs font-bold uppercase text-slate-600 mb-1">Quantity <span class="text-rose-600">*</span></label>
-                    <input type="number" id="editQuantity" required min="1" step="1"
-                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                </div>
-
-                <div>
-                    <label for="editAmount" class="block text-xs font-bold uppercase text-slate-600 mb-1">Total</label>
-                    <input type="number" id="editAmount" min="0" step="0.01"
-                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                </div>
-
-                <div>
-                    <label for="editPoItrNumber"                <div>
-                    <label for="editReferenceSep" class="block text-xs font-bold uppercase text-slate-600 mb-1">Reference/SEP</label>
-                    <input type="text" id="editReferenceSep"
-                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                </div>
-
-                <div>
-                    <label for="editLotNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">Lot Number</label>
-                    <input type="text" id="editLotNumber"
-                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                </div>
-
-                <div>
-                    <label for="editDelivery" class="block text-xs font-bold uppercase text-slate-600 mb-1">Delivery</label>
-                    <input type="text" id="editDelivery"
-                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                </div>
-
-                <div>
-                    <label for="editIcsNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">ICS Number</label>
-                    <input type="text" id="editIcsNumber"
-                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                </div>
-
- class="block text-xs font-bold uppercase text-slate-600 mb-1">PO/ITR Number</label>
-                    <input type="text" id="editPoItrNumber" list="dlPoItrNumber"
-                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
-                </div>
-
-                <div>
-                    <label for="editDateIssued" class="block text-xs font-bold uppercase text-slate-600 mb-1">Arrival <span class="text-rose-600">*</span></label>
-                    <input type="date" id="editDateIssued" required
-                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                </div>
-
-                <div class="sm:col-span-2">
-                    <label for="editDescription" class="block text-xs font-bold uppercase text-slate-600 mb-1">Description</label>
-                    <input type="text" id="editDescription" list="dlDescription"
-                           class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                </div>
-
+                    <div>
+                        <label for="editAccountable" class="block text-xs font-bold uppercase text-slate-600 mb-1">Accountable Personnel <span class="text-rose-600">*</span></label>
+                        <input type="text" id="editAccountable" list="dlAccountable" required
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="editInventoryNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">Property Number <span class="text-rose-600">*</span></label>
+                        <input type="text" id="editInventoryNumber" list="dlInventoryNumber" required
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="editItemName" class="block text-xs font-bold uppercase text-slate-600 mb-1">Item Name <span class="text-rose-600">*</span></label>
+                        <input type="text" id="editItemName" list="dlItemName" required
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="editDescription" class="block text-xs font-bold uppercase text-slate-600 mb-1">Description</label>
+                        <input type="text" id="editDescription" list="dlDescription"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="editCategory" class="block text-xs font-bold uppercase text-slate-600 mb-1">Category <span class="text-rose-600">*</span></label>
+                        <input type="text" id="editCategory" list="dlCategory" required
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="editQuantity" class="block text-xs font-bold uppercase text-slate-600 mb-1">Quantity <span class="text-rose-600">*</span></label>
+                        <input type="number" id="editQuantity" min="1" step="1" required
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="editUnit" class="block text-xs font-bold uppercase text-slate-600 mb-1">Unit <span class="text-rose-600">*</span></label>
+                        <input type="text" id="editUnit" list="dlUnit" required
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="editAmount" class="block text-xs font-bold uppercase text-slate-600 mb-1">Total</label>
+                        <input type="number" id="editAmount" min="0" step="0.01"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="editDateIssued" class="block text-xs font-bold uppercase text-slate-600 mb-1">Arrival</label>
+                        <input type="date" id="editDateIssued"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="editBrand" class="block text-xs font-bold uppercase text-slate-600 mb-1">Brand</label>
+                        <input type="text" id="editBrand" list="dlBrand"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="editModel" class="block text-xs font-bold uppercase text-slate-600 mb-1">Model</label>
+                        <input type="text" id="editModel" list="dlModel"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="editSerial" class="block text-xs font-bold uppercase text-slate-600 mb-1">Serial</label>
+                        <input type="text" id="editSerial" list="dlSerial"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="editReferenceSep" class="block text-xs font-bold uppercase text-slate-600 mb-1">Reference/SEP</label>
+                        <input type="text" id="editReferenceSep"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="editPoItrNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">PO/ITR Number</label>
+                        <input type="text" id="editPoItrNumber" list="dlPoItrNumber"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="editLotNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">Lot Number</label>
+                        <input type="text" id="editLotNumber"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="editDelivery" class="block text-xs font-bold uppercase text-slate-600 mb-1">Delivery</label>
+                        <input type="text" id="editDelivery"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="editIcsNumber" class="block text-xs font-bold uppercase text-slate-600 mb-1">ICS Number</label>
+                        <input type="text" id="editIcsNumber"
+                               class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
                 <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeEditInventoryModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
                         Cancel
